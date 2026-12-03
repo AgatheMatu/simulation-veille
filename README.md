@@ -47,10 +47,12 @@ La simulation permet notamment de travailler :
 
 La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni configuration technique. Dans **Séance en direct**, l'enseignant choisit le point de départ voulu :
 
-- **Temps 1 · 3 h :** départ de l'aéroport et progression jusqu'aux abords de l'installation suspecte ;
+- **Temps 1 · 3 h :** départ sous tension, rumeurs de manifestation et d'embuscades, allégation de tirs sur un bus humanitaire et avertissement diplomatique de RED ;
 - **Temps 2 · 3 h :** arrivée devant l'usine, analyse d'indices contradictoires, confirmation progressive de son usage par DIISH, puis destruction du site et bataille des récits sur ses conséquences.
 
 Après le lancement, l'enseignant transmet le lien court affiché puis pilote la chronologie avec pause, reprise, vitesse et sauts de cinq minutes. Il peut publier autant de messages improvisés qu'il le souhaite depuis n'importe quel compte du scénario. Les nouvelles publications sont transmises immédiatement aux appareils connectés, sans modification des fichiers et sans redéploiement GitHub Pages.
+
+Les nouveaux profils REDLAND (Donald Tromp, Maya Caldwell, Adrian Mercer et Leïla Darwish) sont disponibles dans **Créer un post**. Les images importées depuis un ordinateur sont hébergées temporairement pour le direct. Pour conserver un visuel disponible plus longtemps, privilégier la banque d'images du site.
 
 ## Actualités réelles automatiques
 
@@ -63,8 +65,10 @@ Le fichier `actualites.json` est reconstruit puis le site est republié automati
 Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non dans un dossier supplémentaire. Le dépôt doit notamment contenir :
 
 - `index.html`
+- `e.html`
 - `eleve.html`
 - `app.js`
+- `redland-phase-one.js`
 - `redland-phase-two.js`
 - `styles.css`
 - `actualites.json`

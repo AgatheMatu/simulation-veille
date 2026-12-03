@@ -9,7 +9,8 @@ La seance ne demande aucun compte, aucune adresse et aucune configuration.
 5. Envoyer ce lien aux eleves. Ils n'ont aucun code a saisir.
 
 TEMPS 1 - 3 HEURES
-Depart de l'aeroport et progression jusqu'aux abords de l'installation suspecte.
+Depart sous tension, rumeurs de rassemblement et d'embuscades, accusation
+liee a un bus et avertissement diplomatique de RED.
 
 TEMPS 2 - 3 HEURES
 Arrivee devant l'usine, analyse d'indices contradictoires, confirmation de son
@@ -26,3 +27,5 @@ la chronologie sont egalement partages entre les ordinateurs.
 Le direct utilise un canal public protege uniquement par un identifiant aleatoire
 integre au lien. Ne jamais y placer de donnees personnelles, sensibles ou
 operationnelles. Les publications doivent rester entierement simulees.
+Les images importees sur le canal direct sont temporaires. Pour un visuel
+qui doit rester disponible, utiliser de preference la banque d'images du site.
