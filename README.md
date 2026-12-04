@@ -56,9 +56,13 @@ Les nouveaux profils REDLAND (Donald Tromp, Maya Caldwell, Adrian Mercer et Leï
 
 ## Actualités réelles automatiques
 
-VEILLE-ILI importe uniquement les titres, dates et liens issus des flux RSS officiels de France 24, RFI, franceinfo et Le Monde. Ils apparaissent dans le fil sous des comptes médias identifiés et servent de bruit d'actualité autour du scénario. Les titres ne sont ni réécrits ni présentés comme des éléments du scénario.
+VEILLE-ILI importe les titres, dates et liens issus des flux RSS de France 24, RFI, franceinfo et Le Monde. REDLAND inclut en plus une sélection datée de nouvelles institutionnelles vérifiées, résumées et reliées à leur source. Ces éléments portent la mention **Actualité réelle** et ne sont pas des événements du scénario.
 
 Le fichier `actualites.json` est reconstruit puis le site est republié automatiquement toutes les quatre heures par le workflow GitHub Actions fourni dans `.github/workflows`. Une panne temporaire d'un flux conserve le dernier fichier valide. Dans un onglet déjà ouvert, le bouton **Actualiser** relit la dernière version disponible sans recharger automatiquement toute la page.
+
+## Dossiers REDLAND
+
+De nouveaux comptes locaux et internationaux publient dans leur langue, avec traduction française. Les dossiers intégrés traitent de la protection du bus, de l'accès des secours, des précautions et de la proportionnalité, ainsi que des affirmations sur les Rafale. Les faits du scénario et les sources juridiques ou techniques réelles sont distingués. Les signalements liés à DIISH ne reproduisent pas les contenus de recrutement.
 
 ## Mise en ligne avec GitHub Pages
 
@@ -70,6 +74,7 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `app.js`
 - `redland-phase-one.js`
 - `redland-phase-two.js`
+- `redland-voices.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`

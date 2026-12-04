@@ -1530,6 +1530,24 @@ body {
 }
 .live-news-source:hover { color: var(--blue); text-decoration: underline; }
 
+.post-article {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.post-article summary {
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.post-article p { margin: 10px 0 0; line-height: 1.5; }
+.post-article ul { margin: 10px 0 0; padding-inline-start: 20px; font-size: 13px; }
+.post-article a { color: var(--blue); }
+.sidebar-news a { color: inherit; overflow-wrap: anywhere; }
+.sidebar-news a:hover { color: var(--blue); }
+
 .avatar {
   width: 46px;
   height: 46px;

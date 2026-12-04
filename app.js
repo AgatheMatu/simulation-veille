@@ -34446,6 +34446,7 @@ const avatarAssets = {"avatar_org_canal_officiel_espace.jpg":"data:image/jpeg;ba
 const redlandScenario = builtInScenarios.find((scenario) => scenario.id === "deir-ez-zor-convoi-francais");
 const redlandPhaseOneData = window.redlandPhaseOneData;
 const redlandPhaseTwoData = window.redlandPhaseTwoData;
+const redlandVoicesData = window.redlandVoicesData;
 
 if (redlandScenario && redlandPhaseOneData) {
   for (const actor of redlandPhaseOneData.actors) {
@@ -34465,6 +34466,15 @@ if (redlandScenario && redlandPhaseTwoData) {
   redlandScenario.mediaLabels.push(...redlandPhaseTwoData.mediaLabels);
   redlandScenario.fixedPosts.push(...redlandPhaseTwoData.fixedPosts);
   redlandScenario.clues.push(...redlandPhaseTwoData.clues);
+}
+
+if (redlandScenario && redlandVoicesData) {
+  const offSeasonTags = new Set(["#Rentrée", "#FortesChaleurs", "#Sécheresse2026", "#FeuxDeForêt"]);
+  redlandScenario.trends = redlandScenario.trends.filter((trend) => !offSeasonTags.has(trend.tag));
+  redlandScenario.actors.push(...redlandVoicesData.actors);
+  redlandScenario.fixedPosts.push(...redlandVoicesData.fixedPosts);
+  redlandScenario.clues.push(...redlandVoicesData.clues);
+  Object.assign(avatarAssets, redlandVoicesData.avatarSources);
 }
 
 evidenceAssets["deir-ez-zor-convoi-francais_126.jpg"] = "./assets/evidence/deir-ez-zor-convoi-francais_126.jpg";
@@ -36326,6 +36336,7 @@ function accountLanguageLabel(actor) {
     de: "Deutsch",
     es: "Español",
     ar: "العربية",
+    fa: "فارسی",
     zh: "中文"
   }[actor?.language] || "Français";
 }
@@ -37332,12 +37343,14 @@ function safeLiveNewsUrl(value) {
 
 function liveNewsPostsForScenario(scenario, now = parisNow()) {
   if (!scenario || !Array.isArray(liveNewsCache.items)) return [];
-  return liveNewsCache.items.slice(0, 32).flatMap((item, index) => {
+  const editorial = scenario.id === redlandScenario?.id ? redlandVoicesData?.news || [] : [];
+  return [...editorial, ...liveNewsCache.items].flatMap((item, index) => {
     const actor = scenario.actors.find((candidate) => candidate.handle === item.handle && isLiveNewsActor(candidate));
     const title = String(item.title || "").replace(/\s+/g, " ").trim().slice(0, 260);
     const published = new Date(item.publishedAt || "");
     if (!actor || !title || Number.isNaN(published.getTime())) return [];
-    const liveDate = published > new Date(now.getTime() + 5 * 60000) ? now : published;
+    if (published > now) return [];
+    const liveDate = published;
     const ageMinutes = Math.max(0, Math.floor((now - liveDate) / 60000));
     if (ageMinutes > 72 * 60) return [];
     const seed = hashSeed(`live-news:${item.id || title}`);
@@ -37363,10 +37376,11 @@ function liveNewsPostsForScenario(scenario, now = parisNow()) {
       liveNews: true,
       sourceUrl: safeLiveNewsUrl(item.url),
       sourceName: String(item.source || actor.name).slice(0, 80),
+      sourceDate: /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? item.date : "",
       category: String(item.category || "actualite").slice(0, 40)
     };
     return [normalizePostEngagement(post, now)];
-  });
+  }).slice(0, 32);
 }
 
 function mergeLiveNewsPosts(posts, scenario) {
@@ -37377,13 +37391,7 @@ function mergeLiveNewsPosts(posts, scenario) {
 
 function renderLiveNewsSource(post) {
   if (!post.liveNews || !post.sourceUrl) return "";
-  let domain = post.sourceName || "Source";
-  try {
-    domain = new URL(post.sourceUrl).hostname.replace(/^www\./, "");
-  } catch (error) {
-    // Le lien a deja ete filtre ; le nom du media reste le repli lisible.
-  }
-  return `<a class="live-news-source" href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(domain)}</a>`;
+  return `<a class="live-news-source" href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">Actualité réelle · ${escapeHtml(post.sourceName || "Source")}</a>`;
 }
 
 async function loadLiveNews(force = false) {
@@ -37639,7 +37647,7 @@ function renderProfile(profile) {
         <h2>${escapeHtml(actor.name)} ${actor.verified ? `<span class="badge" title="Compte certifié" aria-label="Compte certifié">&#10003;</span>` : ""}</h2>
         <p>${escapeHtml(actor.handle)}</p>
       </div>
-      <p class="x-bio" lang="${escapeHtml(actor.language || "fr")}">${escapeHtml(profile.bio)}</p>
+      <p class="x-bio" lang="${escapeHtml(actor.language || "fr")}" dir="auto">${escapeHtml(profile.bio)}</p>
       <div class="x-profile-meta">
         <span>${escapeHtml(profile.created)}</span>
         <span>${formatCompact(profile.following)} abonnements</span>
@@ -37663,7 +37671,7 @@ function renderProfile(profile) {
                 <span class="handle">${escapeHtml(actor.handle)}</span>
                 <span class="time">&middot; ${escapeHtml(post.relativeTime || post.time)}</span>
               </div>
-              <p lang="${escapeHtml(post.language || actor.language || "fr")}">${escapeHtml(post.content)}</p>
+              <p lang="${escapeHtml(post.language || actor.language || "fr")}" dir="auto">${escapeHtml(post.content)}</p>
             </div>
           </article>
         `).join("") : '<p class="x-empty">Aucune publication récente.</p>'}
@@ -37793,6 +37801,29 @@ function renderScenarioInfo() {
   els.trendList.innerHTML = (scenario.trends || [])
     .map((trend) => `<div class="trend"><span>${escapeHtml(trend.tag)}</span><span>${escapeHtml(trend.count)}</span></div>`)
     .join("");
+  renderSidebarNews();
+}
+
+function renderSidebarNews() {
+  const sidebar = document.querySelector(".sidebar-news");
+  if (!sidebar) return;
+  sidebar.dataset.original ??= sidebar.innerHTML;
+  if (state.scenario.id !== redlandScenario?.id) {
+    sidebar.innerHTML = sidebar.dataset.original;
+    return;
+  }
+  const news = state.posts.filter((post) => post.liveNews && post.sourceUrl).slice(0, 5);
+  sidebar.innerHTML = news.length ? news.map((post) => `
+    <article>
+      <span>${escapeHtml(post.sourceName)}</span>
+      <strong><a href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.content)}</a></strong>
+      <small>${escapeHtml(formatNewsDate(post.liveDate))} · Actualité réelle</small>
+    </article>
+  `).join("") : '<article><strong>Aucune actualité récente disponible.</strong></article>';
+}
+
+function formatNewsDate(date) {
+  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
 }
 
 function normalizeSearchText(value) {
@@ -37810,23 +37841,28 @@ function filteredPosts() {
       state.filter === "all" ||
       (state.filter === "flagged" && state.flags.has(post.id)) ||
       (state.filter === "media" && post.media);
+    if (!matchesFilter || !q) return matchesFilter;
     const haystack = normalizeSearchText([
       post.actor?.name,
       post.actor?.handle,
       post.actor?.bio,
       post.content,
       post.translation,
+      post.article?.title,
+      ...(Array.isArray(post.article?.paragraphs) ? post.article.paragraphs : []),
       post.media?.title,
       post.media?.caption,
       post.media?.label,
-      post.source
+      post.sourceName
     ].filter(Boolean).join(" "));
-    return matchesFilter && (!q || haystack.includes(q));
+    return haystack.includes(q);
   });
 }
 
 function renderFeed() {
   const posts = simulationVisiblePosts(filteredPosts());
+  const openArticles = new Set([...els.feed.querySelectorAll(".post-article[open]")]
+    .map((article) => article.closest(".post")?.dataset.postId));
   const feedKey = `${state.scenario?.id || "none"}:${state.filter}:${state.query.trim().toLowerCase()}`;
   if (state.feedKey !== feedKey) {
     state.feedKey = feedKey;
@@ -37845,7 +37881,7 @@ function renderFeed() {
     return;
   }
   const remaining = posts.length - visiblePosts.length;
-  els.feed.innerHTML = visiblePosts.map(renderPost).join("") + (remaining > 0 ? `
+  els.feed.innerHTML = visiblePosts.map((post) => renderPost(post, openArticles.has(post.id))).join("") + (remaining > 0 ? `
     <div class="feed-load-more">
       <button type="button" id="loadMorePosts" class="text-button">Afficher 72 publications supplémentaires</button>
       <span>${visiblePosts.length} sur ${posts.length} publications affichées</span>
@@ -38125,13 +38161,29 @@ function renderPostTranslation(post) {
   return `
     <button type="button" class="translate-post-button" data-action="translate-post" aria-expanded="false">Traduire le post</button>
     <div class="post-translation" lang="fr" hidden>
-      <span>Traduit du ${escapeHtml(accountLanguageLabel(post.actor))}</span>
+      <span>Traduction · ${escapeHtml(accountLanguageLabel(post.actor))}</span>
       <p>${linkify(escapeHtml(post.translation))}</p>
     </div>
   `;
 }
 
-function renderPost(post) {
+function renderPostArticle(article, open) {
+  if (!article || !Array.isArray(article.paragraphs)) return "";
+  const links = Array.isArray(article.sources) ? article.sources.flatMap((source) => {
+    const url = safeLiveNewsUrl(source?.url);
+    return url ? [`<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label || url)}</a></li>`] : [];
+  }) : [];
+  return `
+    <details class="post-article"${open ? " open" : ""}>
+      <summary>${escapeHtml(article.title || "Lire l'article")}</summary>
+      ${article.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}
+      ${links.length ? `<ul aria-label="Sources de l'article">${links.join("")}</ul>` : ""}
+    </details>
+  `;
+}
+
+function renderPost(post, articleOpen = false) {
+  const timestamp = post.sourceDate ? formatNewsDate(post.liveDate) : `${post.relativeTime} · ${post.time}`;
   return `
     <article class="post ${post.teacherCreated ? "teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
       ${renderAvatarButton(post.actor, "avatar-feed")}
@@ -38140,12 +38192,13 @@ function renderPost(post) {
           <button class="profile-name" data-action="profile" data-handle="${escapeHtml(post.actor.handle)}">${escapeHtml(post.actor.name)}</button>
           ${post.actor.verified ? `<span class="badge" title="Compte certifié" aria-label="Compte certifié">&#10003;</span>` : ""}
           <span class="handle">${escapeHtml(post.actor.handle)}</span>
-          <span class="time">· ${escapeHtml(post.relativeTime)} · ${escapeHtml(post.time)}</span>
+          <span class="time">· ${escapeHtml(timestamp)}</span>
           ${post.teacherCreated && document.body.dataset.mode === "teacher" ? `<span class="teacher-post-label">Créé par l'enseignant</span>` : ""}
         </div>
-        <p class="post-content" lang="${escapeHtml(post.language || post.actor.language || "fr")}">${linkify(escapeHtml(post.content))}</p>
+        <p class="post-content" lang="${escapeHtml(post.language || post.actor.language || "fr")}" dir="auto">${linkify(escapeHtml(post.content))}</p>
         ${renderPostTranslation(post)}
         ${renderLiveNewsSource(post)}
+        ${renderPostArticle(post.article, articleOpen)}
         ${renderMedia(post.media, post)}
         <div class="post-foot">
           <div class="stats">
@@ -40338,6 +40391,7 @@ function updateComposePreview(src = "") {
 function openPostComposer() {
   if (!state.scenario || !els.composeDialog) return;
   els.composeActorSelect.innerHTML = state.scenario.actors
+    .filter((actor) => !actor.readOnly)
     .map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`)
     .join("");
   const mediaGroups = new Map();
@@ -40370,7 +40424,10 @@ function generateComposeText() {
   const suspect = composeSuspect(actor);
   const media = composeSelectedMedia();
   let content = "";
-  const redlandPrompts = state.scenario.id === STUDENT_SCENARIO_ID && redlandPhaseOneData?.composePrompts[actor.handle];
+  const redlandPrompts = state.scenario.id === STUDENT_SCENARIO_ID && (
+    redlandPhaseOneData?.composePrompts[actor.handle]
+    || redlandVoicesData?.fixedPosts.filter((post) => post.actor === actor.handle).map((post) => post.content)
+  );
   if (redlandPrompts?.length) {
     content = pick(redlandPrompts, random);
   } else if (isTeacherOnlyActor(actor)) {
