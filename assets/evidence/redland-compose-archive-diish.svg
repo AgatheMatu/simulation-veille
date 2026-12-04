@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="archive-title archive-desc">
+  <title id="archive-title">Archive de veille : publication retirée</title>
+  <desc id="archive-desc">Carte d'exercice. Le contenu d'origine, le compte et le média sont masqués.</desc>
+  <rect width="1280" height="720" fill="#e9eef2"/>
+  <rect x="174" y="46" width="932" height="628" rx="8" fill="#fff" stroke="#c7d1db" stroke-width="2"/>
+  <rect x="174" y="46" width="932" height="91" rx="8" fill="#233745"/>
+  <path d="M225 77h28v29h-28zM231 84h16m-16 7h16m-16 7h10" stroke="#d7e6ea" stroke-width="2" fill="none"/>
+  <text x="273" y="103" font-family="Arial,sans-serif" font-weight="700" font-size="29" fill="#fff">ARCHIVE DE VEILLE</text>
+  <text x="1032" y="102" text-anchor="end" font-family="Arial,sans-serif" font-size="21" fill="#d7e6ea">EXERCICE</text>
+  <text x="232" y="200" font-family="Arial,sans-serif" font-weight="700" font-size="38" fill="#1e303d">Publication retirée</text>
+  <text x="234" y="237" font-family="Arial,sans-serif" font-size="24" fill="#4a6070">Signalement d'un contenu attribué à DIISH. Attribution non vérifiée.</text>
+  <rect x="233" y="271" width="814" height="222" rx="5" fill="#eff3f5"/>
+  <rect x="261" y="298" width="95" height="38" rx="4" fill="#334955"/>
+  <rect x="378" y="298" width="250" height="38" rx="4" fill="#334955"/>
+  <rect x="261" y="363" width="743" height="21" rx="3" fill="#334955"/>
+  <rect x="261" y="398" width="637" height="21" rx="3" fill="#334955"/>
+  <rect x="261" y="433" width="705" height="21" rx="3" fill="#334955"/>
+  <path d="M233 529h814" stroke="#d9e1e6" stroke-width="2"/>
+  <text x="233" y="582" font-family="Arial,sans-serif" font-size="24" fill="#4a6070">Compte, texte et média masqués.</text>
+  <text x="233" y="621" font-family="Arial,sans-serif" font-size="22" fill="#4a6070">Cette fiche ne reproduit aucun contenu d'origine.</text>
+</svg>
