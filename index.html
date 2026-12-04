@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261203b" />
+    <link rel="stylesheet" href="./styles.css?v=20261204a" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -122,13 +122,29 @@
           <label>Compte
             <select id="composeActorSelect"></select>
           </label>
+          <label>Langue du message
+            <select id="composeLanguage">
+              <option value="fr">Français</option>
+              <option value="ar">Arabe</option>
+              <option value="en">Anglais</option>
+              <option value="ru">Russe</option>
+              <option value="fa">Persan</option>
+              <option value="zh">Mandarin</option>
+              <option value="de">Allemand</option>
+              <option value="es">Espagnol</option>
+              <option value="az">Azéri</option>
+            </select>
+          </label>
         </div>
         <label>Message
-          <textarea id="composeText" rows="5" maxlength="520" placeholder="Rédiger ou générer la publication..."></textarea>
+          <textarea id="composeText" rows="4" maxlength="520" dir="auto" placeholder="Rédiger ou générer la publication…"></textarea>
+        </label>
+        <label id="composeTranslationField" hidden>Traduction française
+          <textarea id="composeTranslation" rows="3" maxlength="520" lang="fr" dir="ltr"></textarea>
         </label>
         <div class="compose-actions">
           <button type="button" id="generateComposeText" class="text-button">Générer le texte</button>
-          <button type="button" id="generateComposeVisual" class="text-button">Générer un visuel</button>
+          <button type="button" id="generateComposeVisual" class="text-button">Proposer un visuel</button>
         </div>
         <label>Banque d'images du scénario
           <select id="composeMediaSelect"><option value="">Sans illustration</option></select>
@@ -204,6 +220,7 @@
     <script src="./redland-phase-one.js?v=20261203a"></script>
     <script src="./redland-phase-two.js?v=20261109a"></script>
     <script src="./redland-voices.js?v=20261203b"></script>
-    <script src="./app.js?v=20261203b"></script>
+    <script src="./redland-composer.js?v=20261204a"></script>
+    <script src="./app.js?v=20261204a"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 DEPOT GITHUB PAGES
 
 Envoyer a la racine du depot : index.html, e.html, eleve.html, styles.css, app.js,
-redland-phase-one.js, redland-phase-two.js, redland-voices.js, actualites.json,
-.nojekyll, .github, tools et assets.
+redland-phase-one.js, redland-phase-two.js, redland-voices.js, redland-composer.js,
+actualites.json, .nojekyll, .github, tools et assets.
 Ne pas envoyer le dossier parent ni le zip seul.

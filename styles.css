@@ -1638,7 +1638,8 @@ body {
   border-radius: 12px;
   background: #0f1419;
 }
-.compose-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.compose-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+.compose-dialog [hidden] { display: none; }
 .compose-dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
 .teacher-created { box-shadow: inset 3px 0 0 var(--blue); }
 .teacher-post-label { color: var(--blue); font-size: 12px; font-weight: 700; }
@@ -1699,7 +1700,11 @@ body {
 .live-share-grid { display: grid; }
 .live-share-help { margin: -4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 
-.compose-dialog .compose-grid { grid-template-columns: minmax(0, 1fr); }
+.compose-dialog .compose-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+@media (max-width: 520px) {
+  .compose-dialog .compose-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .news-panel { overflow: hidden; padding: 0; }
 .news-panel .panel-heading { padding: 14px 16px 10px; }
 .sidebar-news article {

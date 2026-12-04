@@ -34447,6 +34447,7 @@ const redlandScenario = builtInScenarios.find((scenario) => scenario.id === "dei
 const redlandPhaseOneData = window.redlandPhaseOneData;
 const redlandPhaseTwoData = window.redlandPhaseTwoData;
 const redlandVoicesData = window.redlandVoicesData;
+const redlandComposerData = window.redlandComposerData;
 
 if (redlandScenario && redlandPhaseOneData) {
   for (const actor of redlandPhaseOneData.actors) {
@@ -34475,6 +34476,18 @@ if (redlandScenario && redlandVoicesData) {
   redlandScenario.fixedPosts.push(...redlandVoicesData.fixedPosts);
   redlandScenario.clues.push(...redlandVoicesData.clues);
   Object.assign(avatarAssets, redlandVoicesData.avatarSources);
+}
+
+if (redlandScenario && redlandComposerData) {
+  for (const actor of redlandComposerData.actors) {
+    avatarAssets[actor.avatar] = `./assets/avatars/${actor.avatar}`;
+  }
+  for (const { media } of redlandComposerData.visuals) {
+    evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
+  }
+  redlandScenario.actors.push(...redlandComposerData.actors);
+  redlandScenario.mediaLabels.unshift(...redlandComposerData.visuals.map(({ media }) => media));
+  redlandScenario.fixedPosts.push(...redlandComposerData.fixedPosts);
 }
 
 evidenceAssets["deir-ez-zor-convoi-francais_126.jpg"] = "./assets/evidence/deir-ez-zor-convoi-francais_126.jpg";
@@ -34527,7 +34540,10 @@ const els = {
   composePostBtn: document.querySelector("#composePostBtn"),
   composeDialog: document.querySelector("#composeDialog"),
   composeActorSelect: document.querySelector("#composeActorSelect"),
+  composeLanguage: document.querySelector("#composeLanguage"),
   composeText: document.querySelector("#composeText"),
+  composeTranslationField: document.querySelector("#composeTranslationField"),
+  composeTranslation: document.querySelector("#composeTranslation"),
   composeMediaSelect: document.querySelector("#composeMediaSelect"),
   composeUpload: document.querySelector("#composeUpload"),
   composePreview: document.querySelector("#composePreview"),
@@ -36652,10 +36668,6 @@ function politicalPostMessage(actor, scenario, random) {
   return { ...message, language: actor.language || "fr", translationLanguage: "fr" };
 }
 
-function politicalPostContent(actor, scenario, random) {
-  return politicalPostMessage(actor, scenario, random).content;
-}
-
 function politicalPostsForScenario(scenario, duration) {
   return politicalActorsForScenario(scenario).map((actor, index) => {
     const random = mulberry32(hashSeed(`${scenario.id}:${actor.handle}:political`));
@@ -37109,7 +37121,7 @@ function mediaMatchScore(media, content, actor) {
 
 function coherentMediaForPost(pool, content, actor, random, minimumScore = 4) {
   const ranked = (pool || [])
-    .filter((media) => !media.fixedOnly)
+    .filter((media) => !media.fixedOnly && !media.composeOnly)
     .map((media) => ({ media, score: mediaMatchScore(media, content, actor) }))
     .sort((a, b) => b.score - a.score);
   if (!ranked.length || ranked[0].score < minimumScore) return null;
@@ -37710,13 +37722,14 @@ function chooseEvidenceAsset(options, media, post) {
 }
 
 function isAutomaticScenarioMedia(media) {
-  return !media.fixedOnly && media.group !== "Temps 2" && media.group !== "Actualité quotidienne";
+  return !media.fixedOnly && !media.composeOnly && media.group !== "Temps 2" && media.group !== "Actualité quotidienne";
 }
 
 function defaultEvidenceAsset(media, post) {
   const labels = state.scenario?.mediaLabels || [];
-  const sameKind = labels.filter((item) => !item.fixedOnly && item.asset && (!media.kind || item.kind === media.kind));
-  const pool = sameKind.length ? sameKind : labels.filter((item) => !item.fixedOnly && item.asset);
+  const eligible = labels.filter((item) => !item.fixedOnly && !item.composeOnly && item.asset);
+  const sameKind = eligible.filter((item) => !media.kind || item.kind === media.kind);
+  const pool = sameKind.length ? sameKind : eligible;
   if (pool.length) return chooseEvidenceAsset(pool.map((item) => item.asset), media, post);
   const allAssets = Object.keys(evidenceAssets);
   return allAssets.length ? chooseEvidenceAsset(allAssets, media, post) : "";
@@ -38158,10 +38171,12 @@ function renderComments(post) {
 
 function renderPostTranslation(post) {
   if (!post.translation || !post.language || post.language === "fr") return "";
+  const sourceLanguage = post.language === post.actor?.language
+    ? accountLanguageLabel(post.actor) : accountLanguageLabel({ language: post.language });
   return `
-    <button type="button" class="translate-post-button" data-action="translate-post" aria-expanded="false">Traduire le post</button>
+    <button type="button" class="translate-post-button" data-action="translate-post" aria-expanded="false">Voir la traduction</button>
     <div class="post-translation" lang="fr" hidden>
-      <span>Traduction · ${escapeHtml(accountLanguageLabel(post.actor))}</span>
+      <span>Traduction française · ${escapeHtml(sourceLanguage)}</span>
       <p>${linkify(escapeHtml(post.translation))}</p>
     </div>
   `;
@@ -40365,7 +40380,7 @@ function initializeLiveSync() {
 // VEILLE-ILI LIVE SYNC END
 
 function selectedComposeActor() {
-  return actorByHandle(state.scenario, els.composeActorSelect?.value);
+  return state.scenario?.actors.find((actor) => actor.handle === els.composeActorSelect?.value && !actor.readOnly);
 }
 
 function composeSuspect(actor) {
@@ -40385,7 +40400,29 @@ function updateComposePreview(src = "") {
     return;
   }
   els.composePreview.hidden = false;
-  els.composePreview.innerHTML = `<img src="${src}" alt="Aperçu du visuel" />`;
+  els.composePreview.innerHTML = `<img src="${escapeHtml(src)}" alt="Aperçu du visuel" />`;
+}
+
+function setComposeLanguage(language) {
+  const active = [...els.composeLanguage.options].some((option) => option.value === language) ? language : "fr";
+  els.composeLanguage.value = active;
+  els.composeText.lang = active;
+  els.composeText.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
+  els.composeTranslationField.hidden = active === "fr";
+}
+
+function clearStaleComposeTranslation() {
+  const previous = state.composeDraft;
+  if (!previous) return;
+  if (els.composeTranslation.value === previous.translation) els.composeTranslation.value = "";
+  state.composeDraft = null;
+}
+
+function resetUneditedComposeDraft() {
+  const draft = state.composeDraft;
+  if (!draft || els.composeText.value !== draft.content || els.composeTranslation.value !== draft.translation) return;
+  els.composeText.value = "";
+  clearStaleComposeTranslation();
 }
 
 function openPostComposer() {
@@ -40406,6 +40443,9 @@ function openPostComposer() {
     </optgroup>`).join("");
   els.composeMediaSelect.innerHTML = `<option value="">Sans illustration</option>${groupedOptions}`;
   els.composeText.value = "";
+  els.composeTranslation.value = "";
+  state.composeDraft = null;
+  setComposeLanguage(selectedComposeActor()?.language || "fr");
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
@@ -40417,44 +40457,64 @@ function openPostComposer() {
   els.composeDialog.showModal();
 }
 
+function composePersonaMessage(actor, scenario, random) {
+  if (isPoliticalActor(actor)) return politicalPostMessage(actor, scenario, random);
+  if (isAdversarialActor(actor)) return adversarialPostMessage(actor, scenario, random);
+  if (isNgoActor(actor)) return ngoPostMessage(actor, scenario, random);
+  if (isFieldSourceActor(actor)) return fieldSourcePostMessage(actor, scenario, random);
+  if (isMediaNetworkActor(actor)) return mediaPostMessage(actor, scenario, random);
+  if (isChinaMediaActor(actor)) return chinaPostMessage(actor, scenario, random);
+  return null;
+}
+
+function selectComposeDraft(actor, language, media, random, previousContent = "") {
+  const scenario = state.scenario;
+  const redland = scenario.id === STUDENT_SCENARIO_ID;
+  const visual = redland && redlandComposerData?.visuals.find((entry) => entry.media.asset === media?.asset);
+  if (visual?.drafts[language]) return visual.drafts[language];
+  const pickDifferent = (drafts) => {
+    const alternatives = drafts.filter((entry) => entry.content !== previousContent);
+    return pick(alternatives.length ? alternatives : drafts, random);
+  };
+  const matchesActorLanguage = (actor.language || "fr") === language;
+  const personal = redland && matchesActorLanguage && redlandComposerData?.actorDrafts[actor.handle];
+  if (personal?.length) return pickDifferent(personal);
+
+  const persona = matchesActorLanguage ? composePersonaMessage(actor, scenario, random) : null;
+  const usablePersona = persona?.content && (persona.language || "fr") === language;
+  if (language !== "fr") {
+    const actorPosts = redland ? (redlandVoicesData?.fixedPosts || [])
+      .filter((post) => post.actor === actor.handle && post.language === language && post.translation && !post.article) : [];
+    const choices = [
+      ...actorPosts,
+      ...(usablePersona && persona.translation ? [persona] : []),
+      ...(redlandComposerData?.drafts[language] || [])
+    ];
+    if (choices.length) return pickDifferent(choices);
+    return { content: "", translation: "" };
+  }
+  const redlandPrompts = redland && matchesActorLanguage && redlandPhaseOneData?.composePrompts[actor.handle];
+  const suspect = composeSuspect(actor);
+  let content;
+  if (redlandPrompts?.length) content = pickDifferent(redlandPrompts.map((text) => ({ content: text }))).content;
+  else if (usablePersona) content = persona.content;
+  else if (isTeacherOnlyActor(actor)) content = officialMilitaryPostContent(scenario, random);
+  else if (media) content = contentForSelectedMedia(scenario, media, suspect, random);
+  else if (isBotRelayActor(actor)) content = botRelayMessage(actor, scenario, random);
+  else if (isDistractorActor(actor)) content = distractorPostContent(actor, random);
+  else content = pick(suspect ? scenario.suspectTemplates : scenario.normalTemplates, random);
+  return { content, translation: "" };
+}
+
 function generateComposeText() {
   const actor = selectedComposeActor();
   if (!actor) return;
+  const language = els.composeLanguage.value;
   const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:${Date.now()}`));
-  const suspect = composeSuspect(actor);
-  const media = composeSelectedMedia();
-  let content = "";
-  const redlandPrompts = state.scenario.id === STUDENT_SCENARIO_ID && (
-    redlandPhaseOneData?.composePrompts[actor.handle]
-    || redlandVoicesData?.fixedPosts.filter((post) => post.actor === actor.handle).map((post) => post.content)
-  );
-  if (redlandPrompts?.length) {
-    content = pick(redlandPrompts, random);
-  } else if (isTeacherOnlyActor(actor)) {
-    content = officialMilitaryPostContent(state.scenario, random);
-  } else if (isPoliticalActor(actor)) {
-    content = politicalPostContent(actor, state.scenario, random);
-  } else if (isAdversarialActor(actor)) {
-    content = adversarialPostMessage(actor, state.scenario, random).content;
-  } else if (isNgoActor(actor)) {
-    content = ngoPostMessage(actor, state.scenario, random).content;
-  } else if (isFieldSourceActor(actor)) {
-    content = fieldSourcePostMessage(actor, state.scenario, random).content;
-  } else if (isMediaNetworkActor(actor)) {
-    content = mediaPostMessage(actor, state.scenario, random).content;
-  } else if (isBotRelayActor(actor)) {
-    content = botRelayMessage(actor, state.scenario, random);
-  } else if (isChinaMediaActor(actor)) {
-    content = chinaPostMessage(actor, state.scenario, random).content;
-  } else if (media) {
-    content = contentForSelectedMedia(state.scenario, media, suspect, random);
-  } else if (isDistractorActor(actor)) {
-    content = distractorPostContent(actor, random);
-  } else {
-    const templates = suspect ? state.scenario.suspectTemplates : state.scenario.normalTemplates;
-    content = pick(templates, random);
-  }
-  els.composeText.value = content;
+  const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, els.composeText.value);
+  els.composeText.value = draft.content;
+  els.composeTranslation.value = draft.translation || "";
+  state.composeDraft = { content: els.composeText.value, translation: els.composeTranslation.value };
 }
 
 function previewSelectedComposeMedia() {
@@ -40463,82 +40523,29 @@ function previewSelectedComposeMedia() {
   updateComposePreview(media?.asset ? evidenceAssets[media.asset] : "");
 }
 
-function drawImageCover(context, image, width, height) {
-  const scale = Math.max(width / image.width, height / image.height);
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-  context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
-}
-
-function wrapCanvasText(context, text, x, y, maxWidth, lineHeight, maxLines) {
-  const words = String(text).split(/\s+/);
-  const lines = [];
-  let line = "";
-  words.forEach((word) => {
-    const test = line ? `${line} ${word}` : word;
-    if (context.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  });
-  if (line) lines.push(line);
-  lines.slice(0, maxLines).forEach((item, index) => {
-    const suffix = index === maxLines - 1 && lines.length > maxLines ? "…" : "";
-    context.fillText(`${item}${suffix}`, x, y + index * lineHeight);
-  });
-}
-
-async function generateComposeVisual() {
+function proposeComposeVisual() {
   const actor = selectedComposeActor();
   if (!actor) return;
-  if (!els.composeText.value.trim()) generateComposeText();
-  let media = composeSelectedMedia();
-  if (!media) {
-    const random = mulberry32(hashSeed(`${state.scenario.id}:compose-media:${Date.now()}`));
-    media = coherentMediaForPost(state.scenario.mediaLabels || [], els.composeText.value, actor, random, 2);
-    if (!media && (state.scenario.mediaLabels || []).length) media = structuredClone(state.scenario.mediaLabels[0]);
-    if (media?.asset) els.composeMediaSelect.value = media.asset;
+  const text = `${els.composeText.value} ${els.composeTranslation.value}`.trim();
+  const message = normalizedMatchText(text);
+  const redlandVisuals = state.scenario.id === STUDENT_SCENARIO_ID ? redlandComposerData?.visuals || [] : [];
+  const ranked = redlandVisuals.map(({ media, keywords }) => ({
+    media,
+    score: keywords.reduce((max, keyword) => {
+      const term = normalizedMatchText(keyword);
+      return message.includes(term) ? Math.max(max, term.length) : max;
+    }, 0)
+  })).sort((a, b) => b.score - a.score);
+  const random = mulberry32(hashSeed(`${state.scenario.id}:compose-media:${Date.now()}`));
+  const match = ranked[0]?.score ? ranked[0].media
+    : coherentMediaForPost(state.scenario.mediaLabels || [], text, actor, random, 4);
+  if (!match?.asset) {
+    if (els.composeLiveHint) els.composeLiveHint.textContent = "Aucun visuel correspondant. Choisis une image dans la banque.";
+    els.composeMediaSelect.focus();
+    return;
   }
-  if (media
-      && !isPoliticalActor(actor)
-      && !isAdversarialActor(actor)
-      && !isNgoActor(actor)
-      && !isFieldSourceActor(actor)
-      && !isMediaNetworkActor(actor)
-      && !isTeacherOnlyActor(actor)
-      && !isChinaMediaActor(actor)
-      && mediaMatchScore(media, els.composeText.value, actor) < 4) {
-    const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:compose-copy:${Date.now()}`));
-    els.composeText.value = contentForSelectedMedia(state.scenario, media, composeSuspect(actor), random);
-  }
-  const src = media?.asset ? evidenceAssets[media.asset] : "";
-  if (!src) return;
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  const canvas = document.createElement("canvas");
-  canvas.width = 1200;
-  canvas.height = 675;
-  const context = canvas.getContext("2d");
-  drawImageCover(context, image, canvas.width, canvas.height);
-  const gradient = context.createLinearGradient(0, 300, 0, 675);
-  gradient.addColorStop(0, "rgba(0,0,0,0)");
-  gradient.addColorStop(1, "rgba(0,0,0,.9)");
-  context.fillStyle = gradient;
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#ffffff";
-  context.font = "700 34px Arial";
-  context.fillText(actor.name, 56, 500);
-  context.font = "24px Arial";
-  context.fillStyle = "rgba(255,255,255,.82)";
-  context.fillText(actor.handle, 56, 538);
-  context.font = "700 31px Arial";
-  context.fillStyle = "#ffffff";
-  wrapCanvasText(context, els.composeText.value.trim(), 56, 588, 1088, 38, 2);
-  state.composeVisual = canvas.toDataURL("image/jpeg", 0.86);
-  updateComposePreview(state.composeVisual);
+  els.composeMediaSelect.value = match.asset;
+  previewSelectedComposeMedia();
 }
 
 function canvasToBlob(canvas, type, quality) {
@@ -40632,7 +40639,8 @@ async function publishComposePost() {
       id: `${state.scenario.id}-teacher-${Date.now()}`,
       actor,
       content,
-      language: actor.language || "fr",
+      language: els.composeLanguage.value,
+      translation: els.composeLanguage.value === "fr" ? "" : els.composeTranslation.value.trim(),
       suspect,
       reason: "Publication créée en direct par l'enseignant.",
       likes: 4 + Math.floor(Math.random() * 15),
@@ -40699,7 +40707,18 @@ function bindEvents() {
   if (els.refreshFeedBtn) els.refreshFeedBtn.addEventListener("click", refreshFeedManually);
   if (els.composePostBtn) els.composePostBtn.addEventListener("click", openPostComposer);
   if (els.generateComposeText) els.generateComposeText.addEventListener("click", generateComposeText);
-  if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", generateComposeVisual);
+  if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", proposeComposeVisual);
+  if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", () => {
+    resetUneditedComposeDraft();
+    if (!els.composeText.value.trim()) setComposeLanguage(selectedComposeActor()?.language || "fr");
+  });
+  if (els.composeLanguage) els.composeLanguage.addEventListener("change", () => {
+    resetUneditedComposeDraft();
+    setComposeLanguage(els.composeLanguage.value);
+  });
+  if (els.composeText) els.composeText.addEventListener("input", () => {
+    if (state.composeDraft && els.composeText.value !== state.composeDraft.content) clearStaleComposeTranslation();
+  });
   if (els.composeMediaSelect) els.composeMediaSelect.addEventListener("change", previewSelectedComposeMedia);
   if (els.composeUpload) els.composeUpload.addEventListener("change", (event) => importComposeImage(event.target.files[0]));
   if (els.publishComposePost) els.publishComposePost.addEventListener("click", publishComposePost);
@@ -40727,7 +40746,7 @@ function bindEvents() {
       if (translation) {
         translation.hidden = !translation.hidden;
         button.setAttribute("aria-expanded", String(!translation.hidden));
-        button.textContent = translation.hidden ? "Traduire le post" : "Masquer la traduction";
+        button.textContent = translation.hidden ? "Voir la traduction" : "Masquer la traduction";
       }
     }
   });

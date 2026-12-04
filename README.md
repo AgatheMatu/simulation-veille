@@ -64,6 +64,10 @@ Le fichier `actualites.json` est reconstruit puis le site est republié automati
 
 De nouveaux comptes locaux et internationaux publient dans leur langue, avec traduction française. Les dossiers intégrés traitent de la protection du bus, de l'accès des secours, des précautions et de la proportionnalité, ainsi que des affirmations sur les Rafale. Les faits du scénario et les sources juridiques ou techniques réelles sont distingués. Les signalements liés à DIISH ne reproduisent pas les contenus de recrutement.
 
+Dans **Créer un post**, la langue suit par défaut le compte choisi et peut être changée. **Générer le texte** propose un brouillon avec traduction française intégrée pour les langues étrangères. Les deux champs sont modifiables. Pour un texte libre, saisis ta propre traduction dans le second champ. Elle est attachée au post et disponible via **Voir la traduction** côté élève.
+
+Le groupe **REDLAND · Visuels enseignant** contient les nouvelles illustrations, réservées à la composition manuelle. **Proposer un visuel** recherche une illustration pertinente sans réécrire le texte ni la traduction. Les scènes et portraits de ce groupe sont des créations pour l'exercice et ne documentent pas de faits réels.
+
 ## Mise en ligne avec GitHub Pages
 
 Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non dans un dossier supplémentaire. Le dépôt doit notamment contenir :
@@ -75,6 +79,7 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `redland-phase-one.js`
 - `redland-phase-two.js`
 - `redland-voices.js`
+- `redland-composer.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`
