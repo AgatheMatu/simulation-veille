@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261204a" />
+    <link rel="stylesheet" href="./styles.css?v=20261204d" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -147,9 +147,14 @@
           <button type="button" id="generateComposeText" class="text-button">Générer le texte</button>
           <button type="button" id="generateComposeVisual" class="text-button">Proposer un visuel</button>
         </div>
-        <label>Banque d'images du scénario
-          <select id="composeMediaSelect"><option value="">Sans illustration</option></select>
-        </label>
+        <div class="compose-grid">
+          <label>Banque d'images du scénario
+            <select id="composeMediaSelect"><option value="">Sans illustration</option></select>
+          </label>
+          <label>Rechercher un visuel
+            <input id="composeMediaSearch" type="search" placeholder="Reaper, Rafale, otages…" />
+          </label>
+        </div>
         <label class="upload-control">Importer une image
           <input id="composeUpload" type="file" accept="image/jpeg,image/png,image/webp" />
         </label>
@@ -221,7 +226,7 @@
     <script src="./redland-phase-one.js?v=20261204c"></script>
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
-    <script src="./redland-composer.js?v=20261204b"></script>
-    <script src="./app.js?v=20261204c"></script>
+    <script src="./redland-composer.js?v=20261204d"></script>
+    <script src="./app.js?v=20261204d"></script>
   </body>
 </html>

@@ -66,7 +66,7 @@ De nouveaux comptes locaux et internationaux publient dans leur langue, avec tra
 
 Dans **Créer un post**, choisis d'abord la langue du message. **Générer le texte** propose alors un brouillon lié à REDLAND, avec traduction française intégrée pour les langues étrangères. Les deux champs sont modifiables. Pour un texte libre, saisis ta propre traduction dans le second champ. Elle est attachée au post et disponible via **Voir la traduction** côté élève.
 
-Le groupe **REDLAND · Visuels enseignant** contient les nouvelles illustrations, réservées à la composition manuelle. **Proposer un visuel** recherche une illustration pertinente sans réécrire le texte ni la traduction. Les scènes et portraits de ce groupe sont des créations pour l'exercice et ne documentent pas de faits réels.
+Dans la banque, les groupes **REDLAND · Aviation**, **Incidents et évacuation**, **Personnes retenues et secours** et **Archives et vérification** proposent les visuels dédiés à la composition manuelle. **Rechercher un visuel** filtre la liste par mot-clé. **Proposer un visuel** ne réécrit ni le texte ni la traduction. Les scènes sont des créations pour l'exercice et ne documentent pas des événements réels. La fiche de signalement DIISH masque intégralement le contenu attribué au groupe.
 
 Actuellement, REDLAND est le seul scénario proposé à l'ouverture et dans le menu. Les autres scénarios sont conservés dans le fichier source. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans la banque.
 

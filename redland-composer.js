@@ -130,13 +130,29 @@
     "protest-wide": ["Manifestation à REDLAND : plan large de la place", ["plan large", "taille du rassemblement", "ampleur de la manifestation", "wide shot of the protest", "لقطة واسعة", "общий план", "نمای باز"],
       "Le plan large montre la place et les espaces restés vides. Le cadrage serré diffusé plus tôt ne permettait pas d'évaluer la taille du rassemblement.",
       "تُظهر اللقطة الواسعة الساحة والمساحات الخالية. لم يكن بالإمكان تقدير حجم التجمع من اللقطة الضيقة التي نُشرت سابقاً.",
-      "The wide shot shows the square and the areas that remained empty. The closer image shared earlier did not show the size of the gathering."]
+      "The wide shot shows the square and the areas that remained empty. The closer image shared earlier did not show the size of the gathering."],
+    bombardement: ["Bombardement : panache vu de loin", ["bombardement", "panache", "قصف", "bombing"],
+      "Plusieurs comptes attribuent ce panache à un bombardement à REDLAND. La photo montre la fumée, mais pas la cause du sinistre ni son auteur.",
+      "تنسب عدة حسابات هذا الدخان إلى قصف في ريدلاند. تُظهر الصورة الدخان فقط، ولا تُبيّن سبب الحادث أو الجهة المسؤولة عنه.",
+      "Several accounts attribute the plume to a bombardment in REDLAND. The image shows smoke, but not its cause or who was responsible."],
+    fuite: ["Civils qui courent pour fuir", ["civils en fuite", "evacuation", "fleeing", "فرار"],
+      "Des habitants courent dans une rue et de la fumée est visible derrière les bâtiments. Cette image ne permet pas de confirmer l'ampleur de la fuite ni l'origine de la fumée.",
+      "يركض سكان في الشارع ويظهر دخان خلف المباني. لا تسمح الصورة بتحديد حجم الفرار أو مصدر الدخان.",
+      "Residents are running down a street with smoke visible behind the buildings. The image does not establish how many fled or what caused the smoke."],
+    "mains-tete": ["Personnes présentées comme otages : mains sur la tête", ["mains sur la tête", "mains derrière la tête", "hands on head", "رهائن"],
+      "Deux personnes vues de dos ont les mains sur la tête. Des comptes les présentent comme des otages, mais leur geste ne suffit pas à établir leur identité ou les circonstances de la prise de vue.",
+      "يظهر شخصان من الخلف وأيديهما فوق رأسيهما. تصفهما بعض الحسابات بأنهما رهينتان، لكن وضعية الجسد لا تثبت هويتهما أو ظروف التقاط الصورة.",
+      "Two people are pictured from behind with their hands on their heads. Some accounts describe them as hostages, but the posture does not establish their identities or the circumstances."],
+    "archive-diish": ["DIISH : archive de signalement masquée", ["diish", "contenu retiré", "propagande", "دييش"],
+      "Une fiche de veille signale le retrait d'une publication attribuée à DIISH. Le contenu a été masqué et l'identité de son auteur n'est pas établie.",
+      "تشير بطاقة رصد إلى إزالة منشور نُسب إلى دييش. حُجب المحتوى ولم تُثبت هوية ناشره.",
+      "A monitoring record notes the removal of a post attributed to DIISH. The content is redacted and the author has not been identified."]
   };
 
   const visuals = Object.entries(subjects).map(([id, [title, keywords, fr, ar, en]]) => ({
     media: {
-      kind: id === "satellite" ? "satellite" : "photo", title, caption: "",
-      group: "REDLAND · Visuels enseignant", asset: `redland-compose-${id}.jpg`, composeOnly: true
+      kind: id === "archive-diish" ? "document" : id === "satellite" ? "satellite" : "photo", title, caption: "",
+      group: "REDLAND · Visuels enseignant", asset: `redland-compose-${id}.${id === "archive-diish" ? "svg" : "jpg"}`, composeOnly: true
     },
     keywords,
     drafts: { fr: pair(fr, ""), ar: pair(ar, fr), en: pair(en, fr) }

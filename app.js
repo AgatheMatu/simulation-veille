@@ -34448,6 +34448,37 @@ const redlandPhaseOneData = window.redlandPhaseOneData;
 const redlandPhaseTwoData = window.redlandPhaseTwoData;
 const redlandVoicesData = window.redlandVoicesData;
 const redlandComposerData = window.redlandComposerData;
+const redlandFeaturedMedia = [
+  ["reaper.jpg", "Reaper MQ-9 en vol", "Aviation", ["reaper", "mq-9", "drone", "مسيّرة"]],
+  ["crash.jpg", "Crash de Rafale : épave au sol", "Aviation", ["crash de rafale", "rafale crash", "rafale abattu", "rafale au sol", "épave", "تحطم طائرة"]],
+  ["rafale.jpg", "Rafale en vol", "Aviation", ["rafale", "chasseur", "رافال"]],
+  ["bombardement.jpg", "Bombardement : panache vu de loin", "Incidents et évacuation", ["bombardement", "frappe", "bombing", "قصف", "panache"]],
+  ["fuite.jpg", "Civils qui courent pour fuir", "Incidents et évacuation", ["civils qui courent", "fuir", "civils en fuite", "evacuation", "fleeing", "فرار", "مدنيون يركضون"]],
+  ["satellite.jpg", "Vue satellite : fumée sur un site industriel", "Incidents et évacuation", ["image satellite", "usine", "factory", "satellite", "مصنع"]],
+  ["chaos.jpg", "Marché perturbé", "Incidents et évacuation", ["marché", "étals", "market", "سوق"]],
+  ["population.jpg", "Habitants inquiets sur une place", "Incidents et évacuation", ["habitants", "familles", "inquiets", "سكان"]],
+  ["mains-tete.jpg", "Personnes présentées comme otages : mains sur la tête", "Personnes retenues et secours", ["mains sur la tete", "mains derrière la tête", "hands on head", "ايديهم فوق رؤوسهم"]],
+  ["hostages.jpg", "Deux habitants présentés comme des otages", "Personnes retenues et secours", ["otages", "hostage", "رهائن"]],
+  ["released.jpg", "Accueil de civils annoncés libérés", "Personnes retenues et secours", ["otages liberes", "liberation", "released", "إطلاق سراح"]],
+  ["protest.jpg", "Manifestation contre BLUE, avec drapeaux russes", "Manifestations et déplacements", ["manifestation", "drapeaux russes", "أعلام روسية"]],
+  ["protest-wide.jpg", "Manifestation à REDLAND : plan large du village", "Manifestations et déplacements", ["plan large", "ampleur de la manifestation", "لقطة واسعة"]],
+  ["pickups.jpg", "File de pick-up", "Manifestations et déplacements", ["pick-up", "pickup", "camionnettes"]],
+  ["archive-diish.svg", "DIISH : archive de signalement masquée", "Archives et vérification", ["diish", "propagande", "contenu retire", "signalement", "دييش"]]
+].map(([file, title, group, keywords]) => ({
+  media: {
+    asset: `redland-compose-${file}`, title, group: `REDLAND · ${group}`,
+    kind: file.endsWith(".svg") ? "document" : file === "satellite.jpg" ? "satellite" : "photo",
+    composeOnly: true
+  },
+  keywords
+}));
+
+if (redlandScenario) {
+  for (const { media } of redlandFeaturedMedia) {
+    evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
+  }
+  redlandScenario.mediaLabels.unshift(...redlandFeaturedMedia.map(({ media }) => media));
+}
 
 if (redlandScenario && redlandPhaseOneData) {
   for (const actor of redlandPhaseOneData.actors) {
@@ -34480,15 +34511,10 @@ if (redlandScenario && redlandVoicesData) {
 
 if (redlandScenario && redlandComposerData) {
   const actors = redlandComposerData.actors || [];
-  const visuals = redlandComposerData.visuals || [];
   for (const actor of actors) {
     avatarAssets[actor.avatar] = `./assets/avatars/${actor.avatar}`;
   }
-  for (const { media } of visuals) {
-    evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
-  }
   redlandScenario.actors.push(...actors);
-  redlandScenario.mediaLabels.unshift(...visuals.map(({ media }) => media));
   redlandScenario.mediaLabels.push(...(redlandComposerData.extraBankMedia || []));
   redlandScenario.fixedPosts.push(...(redlandComposerData.fixedPosts || []));
 }
@@ -34548,6 +34574,7 @@ const els = {
   composeTranslationField: document.querySelector("#composeTranslationField"),
   composeTranslation: document.querySelector("#composeTranslation"),
   composeMediaSelect: document.querySelector("#composeMediaSelect"),
+  composeMediaSearch: document.querySelector("#composeMediaSearch"),
   composeUpload: document.querySelector("#composeUpload"),
   composePreview: document.querySelector("#composePreview"),
   composeLiveHint: document.querySelector("#composeLiveHint"),
@@ -40568,7 +40595,7 @@ function composeSelectedMedia() {
 
 function composeMediaOptions(scenario) {
   const redland = scenario?.id === STUDENT_SCENARIO_ID;
-  const extraAssets = new Set((redlandComposerData?.visuals || []).map(({ media }) => media.asset));
+  const extraAssets = new Set(redlandFeaturedMedia.map(({ media }) => media.asset));
   const seen = new Set();
   return (scenario?.mediaLabels || []).filter((media) => {
     if (!media.asset || !evidenceAssets[media.asset] || seen.has(media.asset)) return false;
@@ -40577,6 +40604,31 @@ function composeMediaOptions(scenario) {
     seen.add(media.asset);
     return true;
   });
+}
+
+function composeMediaKeywords(asset) {
+  const featured = redlandFeaturedMedia.find((entry) => entry.media.asset === asset);
+  const companion = redlandComposerData?.visuals?.find((entry) => entry.media.asset === asset);
+  return [...(featured?.keywords || []), ...(companion?.keywords || [])];
+}
+
+function renderComposeMediaOptions() {
+  const query = normalizeSearchText(els.composeMediaSearch?.value);
+  const previous = els.composeMediaSelect.value;
+  const mediaGroups = new Map();
+  for (const media of composeMediaOptions(state.scenario)) {
+    const searchable = normalizeSearchText([media.title, media.group, ...composeMediaKeywords(media.asset)].join(" "));
+    if (query && media.asset !== previous && !query.split(/\s+/).every((word) => searchable.includes(word))) continue;
+    const group = media.group || "Illustrations du scénario";
+    if (!mediaGroups.has(group)) mediaGroups.set(group, []);
+    mediaGroups.get(group).push(media);
+  }
+  const options = [...mediaGroups].map(([group, list]) => `<optgroup label="${escapeHtml(group)}">
+    ${list.map((media) => `<option value="${escapeHtml(media.asset)}">${escapeHtml(media.title || media.asset)}</option>`).join("")}
+  </optgroup>`).join("");
+  els.composeMediaSelect.innerHTML = '<option value="">Sans illustration</option>' + (options
+    || '<option disabled>Aucun visuel trouvé</option>');
+  els.composeMediaSelect.value = previous || "";
 }
 
 function updateComposePreview(src = "") {
@@ -40633,17 +40685,9 @@ function openPostComposer() {
     ${entries.map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`).join("")}
   </optgroup>`).join("");
   if (actors.length) els.composeActorSelect.value = actors[0].handle;
-  const mediaGroups = new Map();
-  composeMediaOptions(state.scenario).forEach((media) => {
-    const group = media.group || "Illustrations du scénario";
-    if (!mediaGroups.has(group)) mediaGroups.set(group, []);
-    mediaGroups.get(group).push(media);
-  });
-  const groupedOptions = [...mediaGroups.entries()].map(([group, mediaList]) => `
-    <optgroup label="${escapeHtml(group)}">
-      ${mediaList.map((media) => `<option value="${escapeHtml(media.asset || "")}">${escapeHtml(media.title || media.asset || "Illustration")}</option>`).join("")}
-    </optgroup>`).join("");
-  els.composeMediaSelect.innerHTML = `<option value="">Sans illustration</option>${groupedOptions}`;
+  els.composeMediaSelect.value = "";
+  if (els.composeMediaSearch) els.composeMediaSearch.value = "";
+  renderComposeMediaOptions();
   els.composeText.value = "";
   els.composeTranslation.value = "";
   state.composeDraft = null;
@@ -40789,10 +40833,10 @@ function proposeComposeVisual() {
   const message = normalizedMatchText(text);
   const bank = composeMediaOptions(state.scenario);
   const assets = new Set(bank.map((media) => media.asset));
-  const redlandVisuals = (redlandComposerData?.visuals || []).filter(({ media }) => assets.has(media.asset));
-  const ranked = redlandVisuals.map(({ media, keywords }) => ({
+  const redlandVisuals = redlandFeaturedMedia.filter(({ media }) => assets.has(media.asset));
+  const ranked = redlandVisuals.map(({ media }) => ({
     media,
-    score: keywords.reduce((max, keyword) => {
+    score: composeMediaKeywords(media.asset).reduce((max, keyword) => {
       const term = normalizedMatchText(keyword);
       return message.includes(term) ? Math.max(max, term.length) : max;
     }, 0)
@@ -40805,6 +40849,8 @@ function proposeComposeVisual() {
     els.composeMediaSelect.focus();
     return;
   }
+  if (els.composeMediaSearch) els.composeMediaSearch.value = "";
+  renderComposeMediaOptions();
   els.composeMediaSelect.value = match.asset;
   previewSelectedComposeMedia();
 }
@@ -40983,6 +41029,12 @@ function bindEvents() {
     if (state.composeDraft && els.composeText.value !== state.composeDraft.content) clearStaleComposeTranslation();
   });
   if (els.composeMediaSelect) els.composeMediaSelect.addEventListener("change", previewSelectedComposeMedia);
+  if (els.composeMediaSearch) {
+    els.composeMediaSearch.addEventListener("input", renderComposeMediaOptions);
+    els.composeMediaSearch.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+  }
   if (els.composeUpload) els.composeUpload.addEventListener("change", (event) => importComposeImage(event.target.files[0]));
   if (els.publishComposePost) els.publishComposePost.addEventListener("click", publishComposePost);
   if (els.liveSessionBtn) els.liveSessionBtn.addEventListener("click", openLiveDialog);

@@ -1620,6 +1620,7 @@ body {
 .compose-dialog label { display: grid; gap: 6px; font-weight: 700; }
 .compose-dialog select,
 .compose-dialog textarea,
+.compose-dialog input[type="search"],
 .compose-dialog input[type="file"] {
   width: 100%;
   box-sizing: border-box;
