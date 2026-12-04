@@ -34487,6 +34487,7 @@ if (redlandScenario && redlandComposerData) {
   }
   redlandScenario.actors.push(...redlandComposerData.actors);
   redlandScenario.mediaLabels.unshift(...redlandComposerData.visuals.map(({ media }) => media));
+  redlandScenario.mediaLabels.push(...redlandComposerData.extraBankMedia);
   redlandScenario.fixedPosts.push(...redlandComposerData.fixedPosts);
 }
 
@@ -37796,8 +37797,13 @@ function simulatedMetadata(media, post) {
 function renderScenarioOptions() {
   if (!els.scenarioSelect) return;
   els.scenarioSelect.innerHTML = state.scenarios
+    .filter(isSelectableScenario)
     .map((scenario) => `<option value="${escapeHtml(scenario.id)}">${escapeHtml(scenario.title)}</option>`)
     .join("");
+}
+
+function isSelectableScenario(scenario) {
+  return scenario.id === STUDENT_SCENARIO_ID;
 }
 
 function renderScenarioInfo() {
@@ -38368,7 +38374,9 @@ function renderAnswerKey() {
 }
 
 function loadScenario(id) {
-  const scenario = state.scenarios.find((item) => item.id === id) || state.scenarios[0];
+  const selectable = state.scenarios.filter(isSelectableScenario);
+  const scenario = selectable.find((item) => item.id === id) || selectable[0];
+  if (!scenario) return;
   state.scenario = structuredClone(scenario);
   if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
   const studentPageLink = document.querySelector("#studentPageLink");
@@ -38438,10 +38446,11 @@ async function importScenario(file) {
   const text = await file.text();
   const parsed = JSON.parse(text);
   const scenarios = Array.isArray(parsed) ? parsed : [parsed];
-  scenarios.forEach(addScenario);
+  const redland = scenarios.find((scenario) => scenario?.id === STUDENT_SCENARIO_ID);
+  if (!redland) throw new Error("Seul le scénario REDLAND est actif actuellement.");
+  addScenario(redland);
   renderScenarioOptions();
-  if (els.scenarioSelect) els.scenarioSelect.value = scenarios[0].id;
-  loadScenario(scenarios[0].id);
+  loadScenario(redland.id);
 }
 
 function addScenario(scenario) {
@@ -38465,6 +38474,7 @@ function validateScenario(scenario) {
 function applyScenarioJson() {
   try {
     const scenario = JSON.parse(els.scenarioEditor.value);
+    if (scenario?.id !== STUDENT_SCENARIO_ID) throw new Error("Seul le scénario REDLAND est actif actuellement.");
     addScenario(scenario);
     renderScenarioOptions();
     if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
@@ -40389,7 +40399,18 @@ function composeSuspect(actor) {
 
 function composeSelectedMedia() {
   const asset = els.composeMediaSelect?.value || "";
-  return (state.scenario?.mediaLabels || []).find((media) => media.asset === asset) || null;
+  return composeMediaOptions(state.scenario).find((media) => media.asset === asset) || null;
+}
+
+function composeMediaOptions(scenario) {
+  const approved = scenario?.id === STUDENT_SCENARIO_ID ? redlandComposerData?.bankAssets ?? new Set() : null;
+  const seen = new Set();
+  return (scenario?.mediaLabels || []).filter((media) => {
+    if (!media.asset || !evidenceAssets[media.asset] || seen.has(media.asset)) return false;
+    if (approved && (!approved.has(media.asset) || media.daily || media.group === "Actualité quotidienne")) return false;
+    seen.add(media.asset);
+    return true;
+  });
 }
 
 function updateComposePreview(src = "") {
@@ -40427,12 +40448,22 @@ function resetUneditedComposeDraft() {
 
 function openPostComposer() {
   if (!state.scenario || !els.composeDialog) return;
-  els.composeActorSelect.innerHTML = state.scenario.actors
-    .filter((actor) => !actor.readOnly)
-    .map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`)
-    .join("");
+  const actors = state.scenario.actors.filter((actor) => !actor.readOnly);
+  const actorGroups = new Map();
+  for (const actor of actors) {
+    const group = actor.composeGroup || "Autres comptes";
+    if (!actorGroups.has(group)) actorGroups.set(group, []);
+    actorGroups.get(group).push(actor);
+  }
+  const otherActors = actorGroups.get("Autres comptes");
+  actorGroups.delete("Autres comptes");
+  if (otherActors) actorGroups.set("Autres comptes", otherActors);
+  els.composeActorSelect.innerHTML = [...actorGroups].map(([group, entries]) => `<optgroup label="${escapeHtml(group)}">
+    ${entries.map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`).join("")}
+  </optgroup>`).join("");
+  if (actors.length) els.composeActorSelect.value = actors[0].handle;
   const mediaGroups = new Map();
-  (state.scenario.mediaLabels || []).forEach((media) => {
+  composeMediaOptions(state.scenario).forEach((media) => {
     const group = media.group || "Illustrations du scénario";
     if (!mediaGroups.has(group)) mediaGroups.set(group, []);
     mediaGroups.get(group).push(media);
@@ -40481,10 +40512,12 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   if (personal?.length) return pickDifferent(personal);
 
   const persona = matchesActorLanguage ? composePersonaMessage(actor, scenario, random) : null;
+  const actorPosts = redland && matchesActorLanguage ? (redlandVoicesData?.fixedPosts || [])
+    .filter((post) => post.actor === actor.handle && post.language === language && !post.article
+      && (language === "fr" || post.translation)) : [];
   const usablePersona = persona?.content && (persona.language || "fr") === language;
+  if (actor.scriptedOnly && actorPosts.length) return pickDifferent(actorPosts);
   if (language !== "fr") {
-    const actorPosts = redland ? (redlandVoicesData?.fixedPosts || [])
-      .filter((post) => post.actor === actor.handle && post.language === language && post.translation && !post.article) : [];
     const choices = [
       ...actorPosts,
       ...(usablePersona && persona.translation ? [persona] : []),
@@ -40528,7 +40561,9 @@ function proposeComposeVisual() {
   if (!actor) return;
   const text = `${els.composeText.value} ${els.composeTranslation.value}`.trim();
   const message = normalizedMatchText(text);
-  const redlandVisuals = state.scenario.id === STUDENT_SCENARIO_ID ? redlandComposerData?.visuals || [] : [];
+  const bank = composeMediaOptions(state.scenario);
+  const assets = new Set(bank.map((media) => media.asset));
+  const redlandVisuals = (redlandComposerData?.visuals || []).filter(({ media }) => assets.has(media.asset));
   const ranked = redlandVisuals.map(({ media, keywords }) => ({
     media,
     score: keywords.reduce((max, keyword) => {
@@ -40538,7 +40573,7 @@ function proposeComposeVisual() {
   })).sort((a, b) => b.score - a.score);
   const random = mulberry32(hashSeed(`${state.scenario.id}:compose-media:${Date.now()}`));
   const match = ranked[0]?.score ? ranked[0].media
-    : coherentMediaForPost(state.scenario.mediaLabels || [], text, actor, random, 4);
+    : coherentMediaForPost(bank, text, actor, random, 4);
   if (!match?.asset) {
     if (els.composeLiveHint) els.composeLiveHint.textContent = "Aucun visuel correspondant. Choisis une image dans la banque.";
     els.composeMediaSelect.focus();
@@ -40783,13 +40818,7 @@ function bindEvents() {
 renderScenarioOptions();
 bindEvents();
 // VEILLE-ILI BOOTSTRAP START
-const requestedScenario = new URLSearchParams(window.location.search).get("scenario");
-const initialScenarioId = isTeacherPage() && state.scenarios.some((item) => item.id === requestedScenario)
-  ? requestedScenario
-  : isTeacherPage()
-    ? builtInScenarios[0].id
-    : STUDENT_SCENARIO_ID;
-loadScenario(initialScenarioId);
+loadScenario(STUDENT_SCENARIO_ID);
 initializeLiveSync();
 initializeStudentSessionCode();
 void loadLiveNews(false);

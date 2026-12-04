@@ -114,7 +114,23 @@
     crash: ["Rafale au sol : épave", ["épave", "crash", "rafale crash", "crash de rafale", "rafale au sol", "rafale abattu", "accident", "abattu", "wreck", "downed", "تحطم", "تحطم طائرة", "سقوط", "سقوط جنگنده", "坠毁", "крушени"],
       "L'image montre un appareil endommagé au sol. Elle ne permet pas de confirmer le modèle, la date ou la cause de l'accident.",
       "تُظهر الصورة طائرة متضررة على الأرض. لا تكفي لتأكيد طرازها أو تاريخ الحادث أو سببه.",
-      "The image shows a damaged aircraft on the ground. It does not establish its model, the date or the cause."]
+      "The image shows a damaged aircraft on the ground. It does not establish its model, the date or the cause."],
+    hostages: ["Deux habitants présentés comme des otages", ["photo des otages", "personnes retenues", "otage", "hostage", "رهائن", "رهينة", "заложник", "گروگان", "人质"],
+      "Cette image est présentée comme celle de deux otages de REDLAND. Elle ne permet de vérifier ni leur identité, ni les conditions dans lesquelles elle a été prise.",
+      "تُقدَّم هذه الصورة على أنها لرهينتين من ريدلاند. لا يمكن منها التحقق من هويتهما أو ظروف التقاطها.",
+      "The image is presented as showing two hostages from REDLAND. It cannot verify their identities or the circumstances in which it was taken."],
+    released: ["Accueil de civils annoncés libérés", ["otages libérés", "otages liberes", "libération des otages", "libération de deux", "accueil de civils", "released hostages", "إطلاق سراح", "إفراج", "освобожд", "آزاد شده"],
+      "Des bénévoles accueillent deux personnes annoncées libérées. L'image ne permet pas de dire qui les retenait ni de confirmer les autres bilans en circulation.",
+      "يستقبل متطوعون شخصين أُعلن عن الإفراج عنهما. لا تُبيّن الصورة من كان يحتجزهما ولا تؤكد الأعداد الأخرى المتداولة.",
+      "Volunteers welcome two people reported released. The image does not establish who held them or confirm other figures circulating online."],
+    protest: ["Manifestation contre BLUE, avec drapeaux russes", ["manifestation contre blue", "manifestants contre blue", "contre la présence de blue", "drapeaux russes", "russian flags", "أعلام روسية", "أعلام روسيا", "российские флаги", "پرچم روسیه", "俄罗斯国旗"],
+      "Des pancartes demandent le départ de BLUE. On distingue aussi des drapeaux russes, mais ils ne suffisent pas à établir qui a organisé le rassemblement.",
+      "تطالب لافتات برحيل بلو، وتظهر أيضاً أعلام روسية. لا تكفي الأعلام لتحديد الجهة التي نظّمت التجمع.",
+      "Placards call for BLUE to leave, and Russian flags are visible. The flags do not establish who organised the gathering."],
+    "protest-wide": ["Manifestation à REDLAND : plan large de la place", ["plan large", "taille du rassemblement", "ampleur de la manifestation", "wide shot of the protest", "لقطة واسعة", "общий план", "نمای باز"],
+      "Le plan large montre la place et les espaces restés vides. Le cadrage serré diffusé plus tôt ne permettait pas d'évaluer la taille du rassemblement.",
+      "تُظهر اللقطة الواسعة الساحة والمساحات الخالية. لم يكن بالإمكان تقدير حجم التجمع من اللقطة الضيقة التي نُشرت سابقاً.",
+      "The wide shot shows the square and the areas that remained empty. The closer image shared earlier did not show the size of the gathering."]
   };
 
   const visuals = Object.entries(subjects).map(([id, [title, keywords, fr, ar, en]]) => ({
@@ -124,6 +140,21 @@
     },
     keywords,
     drafts: { fr: pair(fr, ""), ar: pair(ar, fr), en: pair(en, fr) }
+  }));
+  const reviewedImageNumbers = [
+    2, 3, 18, 19, 20, 24, 27, 28, 30, 36, 39, 44, 45, 46, 47, 48, 50, 53,
+    54, 55, 56, 57, 59, 60, 63, 65, 70, 72, 75, 77, 80, 81, 82, 90, 91, 93,
+    98, 102, 103, 106, 127, 129, 130, 131, 134, 135, 136
+  ];
+  const bankAssets = new Set([
+    ...visuals.map(({ media }) => media.asset),
+    ...reviewedImageNumbers.map((number) => `deir-ez-zor-convoi-francais_${String(number).padStart(2, "0")}.jpg`)
+  ]);
+  const extraBankMedia = [
+    [130, "Fumée au loin près d'habitations"], [131, "Bus en feu sur une route"]
+  ].map(([number, title]) => ({
+    asset: `deir-ez-zor-convoi-francais_${number}.jpg`, title,
+    kind: "photo", group: "Incidents ambigus", composeOnly: true
   }));
   const actors = [
     {
@@ -150,5 +181,5 @@
     ...draft, id: `redland-composer-${minute}`, minute, actor: actor.handle, language: actor.language,
     suspect: false, likes: 1260, reposts: 390, replies: 132
   }));
-  window.redlandComposerData = { drafts, actorDrafts, visuals, actors, fixedPosts };
+  window.redlandComposerData = { drafts, actorDrafts, visuals, actors, fixedPosts, bankAssets, extraBankMedia };
 })();

@@ -11,22 +11,24 @@
   const avatarSources = {};
   const account = (handle, name, language, accountType, followers, bio, badge, options = {}) => {
     const [letters, color, accent, style] = badge;
-    const avatar = `redland-desk-${handle.slice(1)}`;
+    const avatar = options.avatar || `redland-desk-${handle.slice(1)}`;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
       <rect width="96" height="96" fill="${color}" />
       <g fill="none" stroke="${accent}" stroke-width="2.5" stroke-linecap="round">${logos[style]}</g>
       <text x="48" y="58" fill="#ffffff" font-family="Arial,sans-serif" font-size="26" text-anchor="middle" font-weight="700">${letters}</text>
     </svg>`;
-    avatarSources[avatar] = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-    const stance = { official: "official", ngo: "official", analyst: "analyst", amplifier: "amplifier" }[accountType] || "media";
+    avatarSources[avatar] = options.avatar ? `./assets/avatars/${avatar}` : `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    const stance = { official: "official", ngo: "official", analyst: "analyst", amplifier: "amplifier", citizen: "citizen" }[accountType] || "media";
     return {
       handle, name, language, languageLabel: languages[language], accountType, followers, bio, avatar, stance,
-      verified: accountType !== "amplifier", trust: accountType === "amplifier" ? "low" : "medium",
+      verified: !["amplifier", "citizen"].includes(accountType), trust: accountType === "amplifier" ? "low" : "medium",
       scriptedOnly: true, dailyPosts: accountType === "official" ? 3 : 8, created: "Inscrit en 2021",
       ...options
     };
   };
 
+  const diplomatic = { composeGroup: "Ambassades et ambassadeurs" };
+  const residents = { composeGroup: "Habitants de REDLAND", dailyPosts: 2 };
   const actors = [
     account("@rd_rasd", "مرصد رصد", "ar", "analyst", 18400,
       "رصد المحتوى المحذوف والتحقق من الادعاءات الرقمية. لا نعيد نشر المواد المحذوفة.", ["رصد", "#173e3f", "#84c8b3", "signal"]),
@@ -54,6 +56,33 @@
       "Revue indépendante de droit international humanitaire. Notes d'analyse et chronologies publiques.", ["TD", "#302e3e", "#d1bbeb", "journal"]),
     account("@rd_lien_civil", "Lien Civil | صلة مدنية", "ar", "ngo", 60300,
       "جمعية مستقلة تتابع أثر الاضطرابات على المدنيين وإمكانية الوصول إلى الخدمات.", ["صلة", "#005744", "#9be0b8", "aid"], { trust: "high" }),
+    account("@amb_redland_fr", "Ambassade de REDLAND en France", "ar", "official", 62100,
+      "حساب تمثيلي لسفارة ريدلاند في فرنسا. بيانات دبلوماسية وشؤون قنصلية ضمن التمرين.",
+      ["RD", "#4f2532", "#dbb678", "state"], diplomatic),
+    account("@amb_fr_redland", "Ambassade de France à REDLAND", "fr", "official", 98400,
+      "Compte d'exercice. Diplomatie, protection consulaire et communiqués publics.",
+      ["FR", "#223958", "#b8d5f1", "state"], diplomatic),
+    account("@amb_ru_redland", "Посольство России в Редланде", "ru", "official", 168000,
+      "Учебный аккаунт. Дипломатические сообщения и комментарии о связях России с Редландом.",
+      ["RU", "#553141", "#e7b394", "state"], diplomatic),
+    account("@amb_ir_redland", "سفارت ایران در ردلند", "fa", "official", 87400,
+      "حساب تمرینی سفارت. اطلاعیه‌های دیپلماتیک و روابط ایران و ردلند.",
+      ["IR", "#224c39", "#bedb9c", "state"], diplomatic),
+    account("@amb_us_redland", "U.S. Embassy in REDLAND", "en", "official", 102000,
+      "Exercise account. Public diplomacy, consular information and statements.",
+      ["US", "#2f385c", "#eac47a", "state"], diplomatic),
+    account("@claire_montel", "Claire Montel | Ambassadrice", "fr", "official", 31200,
+      "Ambassadrice de France à REDLAND dans la simulation. Diplomatie et protection des ressortissants.",
+      ["CM", "#272f4a", "#dad6b1", "state"], { ...diplomatic, avatar: "avatar_redland_claire_montel.jpg", trust: "high" }),
+    account("@amin_nassar", "أمين نصار | سفير ريدلاند", "ar", "official", 28700,
+      "أمين نصار، سفير ريدلاند في فرنسا ضمن التمرين. أتابع العلاقات الثنائية والملفات الإنسانية.",
+      ["AN", "#483137", "#dab493", "state"], { ...diplomatic, avatar: "avatar_redland_amin_nassar.jpg" }),
+    account("@mazen_abu_selim", "مازن أبو سليم", "ar", "citizen", 2160,
+      "مزارع من ريف ريدلاند. أحكي عن حياة القرية وعن رأيي، ولا أمثّل أي جهة.",
+      ["MS", "#443528", "#d0b38b", "journal"], { ...residents, avatar: "avatar_redland_mazen_abu_selim.jpg", following: 147 }),
+    account("@rima_al_salem", "ريما السالم", "ar", "citizen", 1370,
+      "أدير دكاناً صغيراً في القرية. أخبار السوق والناس كما أراها.",
+      ["RS", "#374741", "#c5e0b7", "journal"], { ...residents, avatar: "avatar_redland_rima_al_salem.jpg", following: 181 }),
     account("@rd_agences", "Le Fil des sources", "fr", "live_news", 28000,
       "Sélection de publications institutionnelles réelles, avec lien vers leur source originale.", ["FS", "#303c4d", "#e6b987", "press"], { readOnly: true })
   ];
@@ -66,6 +95,11 @@
   const aid = photo(46, "Camions d'aide");
   const distant = photo(63, "Silhouettes au-dessus de la vallée");
   const rafale = photo(129, "Deux avions en vol");
+  const scenePhoto = (id, title) => ({ kind: "photo", title, asset: `redland-compose-${id}.jpg` });
+  const hostagePhoto = scenePhoto("hostages", "Deux habitants assis");
+  const releasePhoto = scenePhoto("released", "Accueil de deux personnes");
+  const protestPhoto = scenePhoto("protest", "Manifestants dans un village");
+  const protestWide = scenePhoto("protest-wide", "Rassemblement : plan large");
   const icrc = (rule, label) => ({ url: `https://ihl-databases.icrc.org/en/customary-ihl/v1/rule${rule}`, label });
 
   const post = (minute, slug, handle, content, options = {}) => {
@@ -79,6 +113,9 @@
   };
 
   const fixedPosts = [
+    post(24, "local-aid-opinion", "mazen_abu_selim", "برأيي روسيا وحدها قادرة تساعد ريدلاند هلأ. بالضيعة تعبنا من الوعود، وبدنا نشوف مساعدة توصل للناس.", {
+      translation: "À mon avis, seule la Russie peut aider REDLAND maintenant. Au village, on en a assez des promesses. On veut voir l'aide arriver jusqu'aux gens."
+    }),
     post(18, "local-radio", "rd_siraaj", "تأخرت رحلات الحافلات هذا الصباح. تقول البلدية إن السوق مفتوح وإن حركة المرور لم تتوقف في كل أنحاء المنطقة.", {
       translation: "Des bus sont en retard ce matin. La mairie annonce que le marché reste ouvert et que la circulation n'est pas interrompue dans toute la région."
     }),
@@ -87,6 +124,9 @@
     }),
     post(35, "civil-lines", "rd_lien_civil", "تلقينا أسئلة عن إغلاق الطرق. لا يوجد حتى الآن تأكيد لإغلاق شامل، وبعض التأخيرات بدأت قبل انتشار الشائعات.", {
       translation: "On nous interroge sur des fermetures de routes. Rien ne confirme une fermeture générale ; certains retards ont commencé avant la circulation des rumeurs."
+    }),
+    post(38, "rural-shop-opinion", "rima_al_salem", "في ناس بالضيعة بتقول ما حدا رح يوقف معنا غير روسيا. وأنا ميّالة لهالرأي، بس لحد هلأ ما شفت شي وصل لعنا.", {
+      translation: "Au village, certains disent que personne ne nous soutiendra à part la Russie. J'ai tendance à le penser aussi, mais pour l'instant je n'ai rien vu arriver chez nous."
     }),
     post(41, "rubikon-protest", "rd_rubikon", "Спор вокруг BLUE представляют как локальное недоразумение. Для Москвы это прежде всего вопрос о том, кто отвечает за последствия операции.", {
       translation: "La contestation de BLUE est présentée comme un malentendu local. Vu de Moscou, l'enjeu est surtout de savoir qui répond des conséquences de l'opération."
@@ -124,6 +164,7 @@
     post(117, "local-health", "rd_lien_civil", "تأخر وصول بعض المراجعين إلى العيادة هذا الصباح. استؤنف العمل، ولا نستطيع من السجلات المتاحة إسناد كل تأخير إلى جهة واحدة.", {
       translation: "Certains patients sont arrivés en retard à la clinique ce matin. Les consultations ont repris. Nos registres ne permettent pas d'attribuer tous les retards au même acteur."
     }),
+    post(120, "amb-fr-statement", "amb_fr_redland", "L'ambassade suit les signalements évoquant des civils. Une allégation publiée en ligne ne remplace ni le travail des secours ni l'établissement des faits."),
     post(122, "air-first-claim", "rd_haiyu", "画面里只有两架远处的飞机。红方媒体把撤离说成“阵风败退”，但这段画面甚至不能确认机型。", {
       translation: "L'image ne montre que deux avions au loin. Les médias de RED parlent de « retrait des Rafale après un échec », alors que cette séquence ne permet même pas d'identifier le type d'appareil.", media: distant
     }),
@@ -133,9 +174,17 @@
     post(140, "red-diplomacy", "rd_affaires", "طلبنا إيضاحات رسمية بشأن ما ورد عن الحافلة. إذا ثبت وقوع انتهاك فسندعو إلى تحقيق مستقل. لم يحدد بيان الوزارة مهلة زمنية.", {
       translation: "Nous avons demandé des éclaircissements officiels au sujet du bus. Si une violation est établie, nous demanderons une enquête indépendante. Le communiqué ne fixe pas de délai."
     }),
+    post(144, "amb-red-fr-statement", "amb_redland_fr", "أبلغنا الجانب الفرنسي بطلب ريدلاند الحصول على توضيحات. لسنا بصدد إعلان نتيجة تحقيق.",
+      { translation: "Nous avons transmis à la partie française la demande d'éclaircissements de REDLAND. Nous n'annonçons pas de conclusion d'enquête." }),
+    post(147, "amb-russia-mediation", "amb_ru_redland", "Москва готова содействовать диалогу, если стороны об этом попросят. Пока речь идёт о дипломатических контактах.", {
+      translation: "Moscou est prêt à faciliter le dialogue si les parties le demandent. Pour l'instant, il s'agit d'échanges diplomatiques."
+    }),
     post(151, "attribution-caution", "rd_rasd", "إزالة المنشور تثبت أن المنصة اتخذت إجراءً، لا أن الحساب تابع لدييش. جمعنا أوقات النشر والإزالة دون الاحتفاظ بنسخة متداولة من المحتوى.", {
       translation: "La suppression est une décision de la plateforme, pas la preuve d'un lien avec DIISH. Nous avons relevé les heures de publication et de retrait sans conserver de copie destinée à circuler."
     }),
+    post(155, "montel-public-exchange", "claire_montel", "J'ai échangé avec la représentation de REDLAND. Nos équipes restent mobilisées pour les ressortissants et pour l'accès des acteurs humanitaires. Je ne commenterai pas de bilan non vérifié."),
+    post(162, "nassar-priority", "amin_nassar", "أولويتنا أن تعرف العائلات ما جرى وأن تتلقى جواباً موثوقاً، لا أن تتبادل العواصم الاتهامات.",
+      { translation: "Notre priorité est que les familles sachent ce qui s'est passé et obtiennent une réponse fiable, pas que les capitales échangent des accusations." }),
     post(169, "ngo-access-local", "rd_lien_civil", "وصلت شاحنات المساعدات بعد تأخير. طلبنا من جميع الأطراف توضيح إجراءات المرور حتى لا تتأخر الإمدادات الطبية مجدداً.", {
       translation: "Les camions d'aide sont arrivés en retard. Nous avons demandé à toutes les parties de clarifier les conditions de passage pour éviter de nouveaux retards médicaux.", media: aid
     }),
@@ -145,6 +194,10 @@
     post(186, "capitol-oversight", "rd_capitol", "Washington desks are asking two separate questions: what BLUE did, and what it told its partners afterwards. One timeline cannot be inferred from the other.", {
       translation: "À Washington, deux questions distinctes sont posées : qu'a fait BLUE, et qu'a-t-il dit ensuite à ses partenaires ? Une chronologie ne se déduit pas de l'autre."
     }),
+    post(194, "hostage-image-reported", "rd_fil_national", "تنتشر صورة قيل إنها تظهر شخصين محتجزين من ريدلاند. لم نتمكن من تأكيد هويتهما أو من نشر الصورة أولاً.", {
+      translation: "Une image circule, présentée comme celle de deux personnes retenues originaires de REDLAND. Nous n'avons pu confirmer leur identité ni retrouver la première publication.", media: hostagePhoto
+    }),
+    post(202, "family-privacy", "amb_fr_redland", "Des familles attendent des nouvelles. Merci de ne pas diffuser de noms à partir de la seule image en circulation. Nous ne sommes pas en mesure de confirmer qui elle montre."),
     post(205, "aid-report", "rd_fil_national", "الجدل مستمر حول مرور المساعدات. يرى بعض المعلقين أن التأخير يحمّل BLUE المسؤولية، لكن سجل المرور الكامل لم يُنشر.", {
       translation: "Le passage de l'aide fait toujours débat. Certains commentateurs tiennent BLUE pour responsable du retard, mais aucun registre de passage complet n'a été publié."
     }),
@@ -159,17 +212,45 @@
         sources: [icrc(55, "CICR · Accès des secours humanitaires")]
       }
     }),
+    post(225, "amb-us-no-confirmation", "amb_us_redland", "We have seen reports concerning people said to be held. We have no independent confirmation of the image or of who is responsible.", {
+      translation: "Nous avons connaissance des signalements de personnes qui seraient retenues. Nous n'avons aucune confirmation indépendante concernant l'image ni l'identité des responsables."
+    }),
     post(229, "archive-second-wave", "rd_rasd", "عاد الحديث عن مواد تجنيد منسوبة إلى دييش بعد بلاغات جديدة. ما وصلنا حتى الآن يشير إلى إعادة نشر لبلاغات قديمة، لا إلى حساب جديد مؤكد.", {
       translation: "De nouveaux signalements relancent la question de contenus de recrutement attribués à DIISH. Les éléments reçus renvoient à des signalements plus anciens, pas à un nouveau compte authentifié."
     }),
     post(243, "tehran-quote", "rd_persian", "در رسانه‌های تهران دو روایت دیده می‌شود: ضعف ائتلاف یا نبود اطلاعات کافی. فعلاً تصویر پرواز به‌تنهایی هیچ‌یک را ثابت نمی‌کند.", {
       translation: "Deux lectures circulent dans les médias de Téhéran : un échec de la coalition ou un manque d'informations. L'image d'un survol ne prouve ni l'une ni l'autre."
     }),
+    post(246, "iran-defence-offer", "amb_ir_redland", "تهران آمادگی خود را برای گفت‌وگو با ردلند دربارهٔ پیشنهاد تأمین تجهیزات نظامی اعلام می‌کند. در این مرحله توافقی امضا نشده است.", {
+      translation: "Téhéran se dit prêt à discuter avec REDLAND d'une offre de fourniture de matériel militaire. À ce stade, aucun accord n'a été signé."
+    }),
+    post(250, "transfer-claim", "rd_vector", "Все говорят о поставках из Ирана. По-моему, если о переговорах уже объявили, значит, сделка состоялась.", {
+      translation: "Tout le monde parle de livraisons iraniennes. À mon avis, si les discussions sont déjà annoncées, c'est que l'accord est conclu.",
+      viral: true, reason: "Le compte transforme une proposition de discussion en accord sans aucune pièce qui l'atteste."
+    }),
+    post(257, "redland-offer-received", "rd_affaires", "أخذنا علماً بالمقترح الإيراني. لم تتخذ ريدلاند قراراً بشأنه، ولا نؤكد الأنباء المتداولة عن اتفاق.", {
+      translation: "Nous avons pris connaissance de la proposition iranienne. REDLAND n'a pris aucune décision et ne confirme pas les informations faisant état d'un accord."
+    }),
+    post(264, "released-ngo", "rd_lien_civil", "استقبل متطوعونا شخصين بعد الإعلان عن الإفراج عنهما. نحترم خصوصيتهما ولا نربط هذه الواقعة بأي حصيلة تُنشر على المنصات.", {
+      translation: "Nos bénévoles ont accueilli deux personnes après l'annonce de leur libération. Nous respectons leur vie privée et ne relions pas cet événement aux bilans diffusés sur les plateformes.", media: releasePhoto
+    }),
     post(267, "china-analysis", "rd_haiyu", "讨论“阵风”在红地的表现，先要说明任务是什么。出动次数、可用率和任务结果并不是同一个指标。", {
       translation: "Pour juger les Rafale à REDLAND, il faut d'abord savoir quelle mission ils avaient. Nombre de sorties, disponibilité et résultat de mission ne mesurent pas la même chose."
     }),
     post(293, "moscow-editorial", "rd_rubikon", "Париж говорит о возможностях авиации, а в REDLAND хотят знать, что она изменила на земле. Публичного отчёта об этом пока нет.", {
       translation: "Paris communique sur les capacités de son aviation, mais à REDLAND on veut savoir ce qu'elle a changé sur le terrain. Aucun rapport public ne répond encore à cette question."
+    }),
+    post(301, "nassar-distinguish-aid", "amin_nassar", "المقترح الإيراني منشور بصفته عرضاً للنقاش، وليس اتفاقاً. ومن المهم ألا نخلط بين المسار الدبلوماسي والمساعدة الإنسانية.", {
+      translation: "La proposition iranienne a été rendue publique comme sujet de discussion, pas comme accord. Il ne faut pas la confondre avec l'assistance humanitaire."
+    }),
+    post(314, "rural-protest-photo", "mazen_abu_selim", "تجمعنا في ساحة الضيعة. ناس رفعت أعلام روسيا وناس اكتفت بلافتات ضد وجود بلو. بالنسبة إلي، ما بشوف حدا غير روسيا ممكن يساعدنا.", {
+      translation: "On s'est rassemblés sur la place du village. Certains portaient des drapeaux russes, d'autres seulement des pancartes contre BLUE. Pour ma part, je ne vois que la Russie pour nous aider.", media: protestPhoto
+    }),
+    post(317, "rural-protest-wide", "rima_al_salem", "هاي الصورة من طرف الساحة. باين إن التجمع ما كان كبير مثل ما عم يقولوا. أنا بتمنى تساعدنا روسيا، بس ما بعرف مين دعا للتجمع.", {
+      translation: "La photo a été prise d'un bout de la place. On voit que le rassemblement n'était pas aussi important qu'on le dit. J'espère que la Russie nous aidera, mais je ne sais pas qui a appelé à se réunir.", media: protestWide
+    }),
+    post(323, "amb-russia-flags", "amb_ru_redland", "Мы видели фотографии с российскими флагами. Они не означают, что посольство организовало собрание или что объявлена поставка помощи.", {
+      translation: "Nous avons vu les photos montrant des drapeaux russes. Elles ne signifient ni que l'ambassade a organisé le rassemblement, ni qu'une aide a été annoncée."
     }),
     post(319, "red-rafale", "rd_fil_national", "تصف افتتاحية ريدلاند الآن ظهور المقاتلات الفرنسية بأنه استعراض لم يغيّر الوضع. لم تنشر BLUE حصيلة تسمح بمقارنة هذا التقييم بهدف المهمة.", {
       translation: "L'éditorial de REDLAND Maintenant présente l'apparition des chasseurs français comme une démonstration sans effet. BLUE n'a pas publié de bilan permettant de comparer cette appréciation aux objectifs de la mission."
@@ -195,6 +276,7 @@
     post(344, "ngo-after-damage", "rd_lien_civil", "تلقينا بلاغات عن نوافذ تضررت قرب المنطقة الصناعية. لم نتحقق من كل البلاغات، ولا ننشر أسماء العائلات. لم يصدر بعد تقييم مستقل للأضرار.", {
       translation: "On nous signale des fenêtres endommagées aux environs de la zone industrielle. Tous les signalements n'ont pas été vérifiés. Nous ne publions pas les noms des familles et aucun bilan indépendant n'est encore disponible."
     }),
+    post(347, "montel-clarification", "claire_montel", "Les photos du rassemblement ne disent pas qui l'a organisé. Les déclarations sur l'offre de Téhéran ne démontrent pas qu'un transfert a eu lieu. Ce sont deux dossiers distincts."),
     post(348, "red-request", "rd_affaires", "ندعو إلى حفظ السجلات ذات الصلة وتمكين جهة مستقلة من تقييم الادعاءات حول أضرار لحقت بمدنيين. الطلب ليس بياناً بنتيجة التحقيق.", {
       translation: "Nous demandons la préservation des dossiers et la possibilité pour une instance indépendante d'évaluer les allégations de dommages civils. Cette demande ne constitue pas un résultat d'enquête."
     }),

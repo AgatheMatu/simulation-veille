@@ -68,6 +68,10 @@ Dans **Créer un post**, la langue suit par défaut le compte choisi et peut êt
 
 Le groupe **REDLAND · Visuels enseignant** contient les nouvelles illustrations, réservées à la composition manuelle. **Proposer un visuel** recherche une illustration pertinente sans réécrire le texte ni la traduction. Les scènes et portraits de ce groupe sont des créations pour l'exercice et ne documentent pas de faits réels.
 
+Actuellement, REDLAND est le seul scénario proposé à l'ouverture et dans le menu. Les autres scénarios sont conservés dans le fichier source. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans la banque.
+
+Les nouveaux profils sont regroupés sous **Ambassades et ambassadeurs** et **Habitants de REDLAND** dans le sélecteur de publication. Les prises de parole sur une éventuelle offre iranienne distinguent la proposition, la rumeur d'accord et l'absence de transfert confirmé.
+
 ## Mise en ligne avec GitHub Pages
 
 Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non dans un dossier supplémentaire. Le dépôt doit notamment contenir :
