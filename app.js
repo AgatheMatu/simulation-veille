@@ -34479,16 +34479,18 @@ if (redlandScenario && redlandVoicesData) {
 }
 
 if (redlandScenario && redlandComposerData) {
-  for (const actor of redlandComposerData.actors) {
+  const actors = redlandComposerData.actors || [];
+  const visuals = redlandComposerData.visuals || [];
+  for (const actor of actors) {
     avatarAssets[actor.avatar] = `./assets/avatars/${actor.avatar}`;
   }
-  for (const { media } of redlandComposerData.visuals) {
+  for (const { media } of visuals) {
     evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
   }
-  redlandScenario.actors.push(...redlandComposerData.actors);
-  redlandScenario.mediaLabels.unshift(...redlandComposerData.visuals.map(({ media }) => media));
-  redlandScenario.mediaLabels.push(...redlandComposerData.extraBankMedia);
-  redlandScenario.fixedPosts.push(...redlandComposerData.fixedPosts);
+  redlandScenario.actors.push(...actors);
+  redlandScenario.mediaLabels.unshift(...visuals.map(({ media }) => media));
+  redlandScenario.mediaLabels.push(...(redlandComposerData.extraBankMedia || []));
+  redlandScenario.fixedPosts.push(...(redlandComposerData.fixedPosts || []));
 }
 
 evidenceAssets["deir-ez-zor-convoi-francais_126.jpg"] = "./assets/evidence/deir-ez-zor-convoi-francais_126.jpg";
@@ -37478,11 +37480,13 @@ function generatePosts(scenario) {
     const suspect = random() < suspectChance;
     const candidates = regularActors.filter((actor) => suspect ? actor.trust === "low" : actor.trust !== "low");
     const actor = pick(candidates.length ? candidates : regularActors, random);
-    const templates = suspect ? scenario.suspectTemplates : scenario.normalTemplates;
     const minute = random() * duration;
+    const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
+    const templates = earlyRedland ? redlandTimeOneTemplates(minute, suspect)
+      : suspect ? scenario.suspectTemplates : scenario.normalTemplates;
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
     const hasMedia = random() > (suspect ? 0.10 : 0.48);
-    const media = hasMedia && mediaDeck.length ? structuredClone(mediaDeck[i % mediaDeck.length]) : null;
+    const media = !earlyRedland && hasMedia && mediaDeck.length ? structuredClone(mediaDeck[i % mediaDeck.length]) : null;
     const baseContent = pick(templates, random);
     const spike = suspect ? 18 + random() * 26 : actor.trust === "high" ? 0.55 + random() * 0.9 : 1.2 + random() * 2.4;
     const likes = Math.floor((20 + random() * 560) * spike);
@@ -37495,7 +37499,7 @@ function generatePosts(scenario) {
       actor: actor.handle,
       content: `${media ? contentForSelectedMedia(scenario, media, suspect, random) : baseContent} ${random() > 0.62 ? trend : ""}`.trim(),
       suspect,
-      reason: suspect ? inferReason(actor, hasMedia) : "",
+      reason: suspect ? inferReason(actor, Boolean(media)) : "",
       likes,
       reposts,
       replies,
@@ -37514,7 +37518,12 @@ function generatePosts(scenario) {
     minute: Number.isFinite(Number(post.minute)) ? Number(post.minute) : index * 12
   }));
 
-  return [...generated, ...politicalPosts, ...ngoPosts, ...adversarialPosts, ...fieldSourcePosts, ...mediaPosts, ...botPosts, ...chinaPosts, ...normalizedFixed]
+  const secondaryPosts = [...politicalPosts, ...ngoPosts, ...adversarialPosts, ...fieldSourcePosts, ...mediaPosts, ...botPosts, ...chinaPosts]
+    .map((post) => scenario.id === STUDENT_SCENARIO_ID && duration > 180 && post.minute < 180
+      ? { ...post, minute: 180 + (post.minute / 180) * (duration - 180) }
+      : post);
+
+  return [...generated, ...secondaryPosts, ...normalizedFixed]
     .map((post) => {
       const liveDate = livePostDate(post.minute, duration, now);
       return { ...post, liveDate };
@@ -37530,6 +37539,33 @@ function generatePosts(scenario) {
         actor
       }, now);
     });
+}
+
+function redlandTimeOneTemplates(minute, suspect) {
+  const neutral = [
+    "Des témoins décrivent un passage de véhicules. L'unité et la destination ne sont pas établies.",
+    "Les deux vidéos du convoi semblent montrer la même scène. Il manque toujours la publication d'origine.",
+    "Le passage du convoi ne confirme ni la fermeture générale des routes ni un incident dans les villages.",
+    "Plusieurs habitants signalent un trafic irrégulier. Les témoignages ne décrivent pas tous le même secteur.",
+    "On parle de plusieurs véhicules, mais les témoins ne s'accordent pas sur leur nombre.",
+    "Des publications annoncent la présence d'un convoi français. Aucune source vérifiable n'a confirmé son appartenance."
+  ];
+  const rumours = [
+    "Une vidéo circule comme preuve du passage d'un convoi français. La version d'origine n'a pas été retrouvée.",
+    "Des comptes annoncent l'arrêt du convoi. Aucun d'entre eux ne publie de constat direct.",
+    "Le même message est repris comme si plusieurs témoins confirmaient le passage de BLUE.",
+    "Un compte parle d'une coupure totale des routes. On n'a pour l'instant qu'une file de véhicules dans la vidéo.",
+    "Une capture est présentée comme une déclaration du convoi, sans compte d'origine ni date."
+  ];
+  if (minute >= 24) {
+    neutral.push("Un rassemblement est évoqué. Les témoignages distinguent les critiques du gouvernement de REDLAND et celles visant la présence française.");
+    rumours.push("Une photo de personnes qui attendent est présentée comme un rassemblement contre le gouvernement de REDLAND et la France.");
+  }
+  if (minute >= 65) {
+    neutral.push("Une piste industrielle circule pour la destination du convoi. Elle n'a pas été confirmée.");
+    rumours.push("Selon un message anonyme, le convoi se dirigerait vers une usine. Rien n'établit qu'il y est arrivé.");
+  }
+  return suspect ? rumours : neutral;
 }
 
 function inferReason(actor, hasMedia) {
@@ -38278,8 +38314,10 @@ function createLivePost(renderImmediately = true) {
   );
   const candidates = regularActors.filter((actor) => suspect ? actor.trust === "low" : actor.trust !== "low");
   const actor = pick(candidates.length ? candidates : regularActors, random);
-  const templates = suspect ? state.scenario.suspectTemplates : state.scenario.normalTemplates;
-  const mediaPool = (state.scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
+  const earlyRedland = state.scenario.id === STUDENT_SCENARIO_ID && releaseMinute < 180;
+  const templates = earlyRedland ? redlandTimeOneTemplates(releaseMinute, suspect)
+    : suspect ? state.scenario.suspectTemplates : state.scenario.normalTemplates;
+  const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
   const media = mediaPool.length && random() > (suspect ? 0.12 : 0.55) ? structuredClone(pick(mediaPool, random)) : null;
@@ -39554,7 +39592,8 @@ function restoreTeacherPosts(scenario) {
 }
 
 function refreshPostsStorageKey(scenarioId = state.scenario?.id || "scenario") {
-  return `veille-ili:refresh-posts:${scenarioId}`;
+  const revision = scenarioId === STUDENT_SCENARIO_ID ? ":convoi-v2" : "";
+  return `veille-ili:refresh-posts:${scenarioId}${revision}`;
 }
 
 function serializeRefreshPost(post) {
@@ -40389,6 +40428,131 @@ function initializeLiveSync() {
 }
 // VEILLE-ILI LIVE SYNC END
 
+const composeLanguages = {
+  fr: "Français", ar: "Arabe", en: "Anglais", ru: "Russe", fa: "Persan",
+  zh: "Mandarin", de: "Allemand", es: "Espagnol", az: "Azéri"
+};
+const redlandCoreBank = new Set([
+  2, 3, 18, 19, 20, 24, 27, 28, 30, 36, 39, 44, 45, 46, 47, 48, 50, 53,
+  54, 55, 56, 57, 59, 60, 63, 65, 70, 72, 75, 77, 80, 81, 82, 90, 91, 93,
+  98, 102, 103, 106, 127, 129, 130, 131, 134, 135, 136
+].map((number) => `deir-ez-zor-convoi-francais_${String(number).padStart(2, "0")}.jpg`));
+
+// Every locale follows the same topic order as French.
+const redlandDraftTopics = ["convoy", "convoy-check", "aid", "protest", "air", "diplomacy", "industry", "verification"];
+const redlandDraftRelease = { convoy: 0, "convoy-check": 0, aid: 70, protest: 29, air: 120, diplomacy: 246, industry: 64, verification: 0 };
+const redlandDrafts = {
+  fr: [
+    "Un convoi a été aperçu à REDLAND. Les personnes interrogées décrivent les véhicules, mais aucune ne connaît leur destination.",
+    "Deux signalements de convoi à REDLAND renvoient à la même vidéo. L'identité des personnes à bord reste inconnue.",
+    "À REDLAND, des équipes locales ont documenté un retard dans l'arrivée de l'aide. Rien ne permet encore de l'attribuer à BLUE.",
+    "Des habitants se sont rassemblés à REDLAND. Certains contestent la présence française, d'autres demandent des comptes aux autorités locales.",
+    "Deux avions ont été signalés au-dessus de REDLAND. Une photo en vol ne suffit pas à confirmer qu'il s'agit de Rafale, ni à évaluer une mission.",
+    "Téhéran a évoqué une offre de matériel militaire à REDLAND. Les déclarations publiques ne confirment ni accord signé ni livraison.",
+    "Une image de fumée près de bâtiments industriels circule à REDLAND. Son heure et la cause de l'incendie restent à vérifier.",
+    "Cette image circule dans le fil REDLAND avec plusieurs légendes. Rien ne permet encore de confirmer laquelle correspond à la prise de vue."
+  ],
+  ar: [
+    "شوهد رتل من المركبات في ريدلاند. يصف الشهود المركبات، لكن أياً منهم لا يعرف وجهتها.",
+    "يشير بلاغان عن رتل في ريدلاند إلى الفيديو نفسه. ما زالت هوية من كانوا داخل المركبات مجهولة.",
+    "وثّقت فرق محلية تأخراً في وصول المساعدات في ريدلاند. لا يوجد ما يكفي حتى الآن لنسب التأخير إلى بلو.",
+    "تجمع سكان في ريدلاند. يعترض بعضهم على الوجود الفرنسي، فيما يطالب آخرون السلطات المحلية بتوضيحات.",
+    "وردت بلاغات عن طائرتين فوق ريدلاند. لا تكفي صورة لطائرتين في الجو لتأكيد أنهما من طراز رافال أو لتقييم مهمة.",
+    "تحدثت طهران عن عرض معدات عسكرية على ريدلاند. ولا تؤكد التصريحات العلنية توقيع اتفاق أو تسليم أي معدات.",
+    "تتداول حسابات في ريدلاند صورة دخان قرب مبانٍ صناعية. ما زال توقيت التقاطها وسبب الحريق بحاجة إلى تحقق.",
+    "تنتشر هذه الصورة في ريدلاند مع تعليقات مختلفة. لا نعرف بعد أي وصف يطابق ظروف التقاطها."
+  ],
+  en: [
+    "A convoy was seen in REDLAND. Witnesses described the vehicles, but none knew where they were headed.",
+    "Two reports of a convoy in REDLAND cite the same video. We still don't know who was in the vehicles.",
+    "Local teams documented a delay in aid reaching communities in REDLAND. There is still no basis to attribute it to BLUE.",
+    "Residents gathered in REDLAND. Some objected to the French presence, while others asked local authorities for answers.",
+    "Two aircraft were reported over REDLAND. A photograph of aircraft in flight cannot establish whether they were Rafales or assess a mission.",
+    "Tehran raised a possible offer of military equipment to REDLAND. Public statements confirm neither a signed deal nor any delivery.",
+    "An image of smoke near industrial buildings is circulating in REDLAND. The time it was taken and the cause of the fire are still unverified.",
+    "This image is circulating in the REDLAND feed with several captions. It remains unclear which one describes the original scene."
+  ],
+  ru: [
+    "В Редланде заметили колонну машин. Свидетели описывают автомобили, но не знают, куда они направлялись.",
+    "Два сообщения о колонне в Редланде ссылаются на одно и то же видео. Пока неизвестно, кто был в машинах.",
+    "Местные группы зафиксировали задержку гуманитарной помощи в Редланде. Пока нет оснований возлагать ответственность на BLUE.",
+    "Жители Редланда вышли на собрание. Одни выступили против французского присутствия, другие потребовали объяснений от местных властей.",
+    "Над Редландом заметили два самолёта. По одному снимку нельзя подтвердить, что это Rafale, или оценить выполнение задачи.",
+    "Тегеран заявил о возможности предложить Редланду военное оборудование. Публичные заявления не подтверждают ни подписания договора, ни поставки.",
+    "В Редланде распространяется снимок дыма рядом с промышленными зданиями. Время съёмки и причина пожара пока не установлены.",
+    "Этот снимок распространяется в Редланде с разными подписями. Пока неясно, какая из них соответствует исходной сцене."
+  ],
+  fa: [
+    "یک کاروان خودرو در ردلند دیده شده است. شاهدان خودروها را توصیف می‌کنند، اما مقصدشان را نمی‌دانند.",
+    "دو گزارش دربارهٔ یک کاروان در ردلند به یک ویدئو استناد می‌کنند. هویت سرنشینان هنوز معلوم نیست.",
+    "گروه‌های محلی تأخیر در رسیدن کمک‌ها به ردلند را ثبت کرده‌اند. هنوز شواهدی برای نسبت دادن آن به بلو وجود ندارد.",
+    "شماری از ساکنان ردلند تجمع کردند. برخی به حضور فرانسه اعتراض داشتند و برخی از مقام‌های محلی توضیح خواستند.",
+    "پرواز دو هواپیما بر فراز ردلند گزارش شده است. یک عکس برای تأیید نوع رافال یا ارزیابی نتیجه مأموریت کافی نیست.",
+    "تهران از پیشنهاد احتمالی تجهیزات نظامی به ردلند سخن گفته است. اظهارات علنی نه قرارداد امضاشده‌ای را تأیید می‌کنند و نه تحویل تجهیزات را.",
+    "تصویری از دود کنار ساختمان‌های صنعتی در ردلند منتشر شده است. زمان ثبت تصویر و علت آتش‌سوزی هنوز روشن نیست.",
+    "این تصویر در ردلند با چند توضیح منتشر شده است. هنوز معلوم نیست کدام توضیح با صحنهٔ اصلی مطابقت دارد."
+  ],
+  zh: [
+    "红地有人看到一支车队。目击者描述了车辆，但没人知道车队的目的地。",
+    "两条有关红地车队的消息引用的是同一段视频。车内人员身份仍然不明。",
+    "红地当地团队记录到人道援助延迟抵达。目前还没有证据表明这是蓝方造成的。",
+    "红地居民举行集会。有人反对法国驻留，也有人要求当地政府作出解释。",
+    "有人报告看见两架飞机飞越红地。一张飞行照片不足以确认它们是阵风战斗机，也不能据此评价任务。",
+    "德黑兰提到可能向红地提供军事装备。公开声明并未证实已经签署协议或交付装备。",
+    "红地网上流传一张工业建筑附近冒烟的照片。拍摄时间和起火原因仍待核实。",
+    "这张照片在红地带有不同说明。现在还不能确定哪一条符合照片拍摄时的实际情况。"
+  ],
+  de: [
+    "In REDLAND wurde ein Konvoi gesichtet. Zeugen beschreiben die Fahrzeuge, kennen aber ihr Ziel nicht.",
+    "Zwei Meldungen zu einem Konvoi in REDLAND verweisen auf dasselbe Video. Wer in den Fahrzeugen saß, ist noch unbekannt.",
+    "Lokale Teams haben eine verspätete Hilfslieferung in REDLAND dokumentiert. Eine Verantwortung von BLUE ist bislang nicht belegt.",
+    "In REDLAND versammelten sich Anwohner. Manche kritisierten die französische Präsenz, andere verlangten Antworten von den örtlichen Behörden.",
+    "Über REDLAND wurden zwei Flugzeuge gemeldet. Ein Foto im Flug reicht nicht aus, um Rafale-Jets zu identifizieren oder einen Einsatz zu beurteilen.",
+    "Teheran sprach von einem möglichen Angebot militärischer Ausrüstung an REDLAND. Öffentlich bestätigt ist weder ein Vertrag noch eine Lieferung.",
+    "Ein Foto von Rauch nahe Industriegebäuden macht in REDLAND die Runde. Aufnahmezeit und Brandursache sind noch ungeklärt.",
+    "Dieses Bild wird in REDLAND mit unterschiedlichen Bildunterschriften geteilt. Noch ist unklar, welche die ursprüngliche Szene beschreibt."
+  ],
+  es: [
+    "Se ha visto un convoy en REDLAND. Los testigos describen los vehículos, pero ninguno conoce su destino.",
+    "Dos avisos sobre un convoy en REDLAND remiten al mismo vídeo. Todavía no se sabe quién iba en los vehículos.",
+    "Equipos locales documentaron un retraso en la llegada de ayuda a REDLAND. Todavía no hay pruebas para atribuirlo a BLUE.",
+    "Vecinos de REDLAND se congregaron. Algunos cuestionaron la presencia francesa y otros pidieron explicaciones a las autoridades locales.",
+    "Se informó de dos aviones sobre REDLAND. Una foto en vuelo no basta para identificarlos como Rafale ni para evaluar una misión.",
+    "Teherán planteó una posible oferta de material militar a REDLAND. No hay confirmación pública de un acuerdo firmado ni de una entrega.",
+    "Circula en REDLAND una imagen de humo cerca de edificios industriales. La hora de la toma y la causa del incendio siguen sin verificarse.",
+    "La misma imagen circula en REDLAND con varios pies de foto. Aún no se sabe cuál describe la escena original."
+  ],
+  az: [
+    "REDLAND-da avtomobil karvanı görülüb. Şahidlər maşınları təsvir edir, amma hara getdiklərini bilmirlər.",
+    "REDLAND-da karvanla bağlı iki xəbər eyni videoya istinad edir. Maşınlarda kimlərin olduğu hələ məlum deyil.",
+    "Yerli qruplar REDLAND-da yardımın gecikdiyini qeydə alıblar. Gecikməni BLUE ilə əlaqələndirmək üçün hələ kifayət qədər dəlil yoxdur.",
+    "REDLAND sakinləri toplaşıblar. Bəziləri Fransanın mövcudluğuna etiraz edir, digərləri yerli hakimiyyətdən izahat istəyirlər.",
+    "REDLAND üzərində iki təyyarənin göründüyü bildirilib. Bir foto onların Rafale olduğunu və ya missiyanın nəticəsini təsdiqləmir.",
+    "Tehran REDLAND-a hərbi avadanlıq təklif edə biləcəyini bildirib. Açıq bəyanatlar nə sazişin imzalandığını, nə də avadanlığın çatdırıldığını təsdiqləyir.",
+    "REDLAND-da sənaye binalarının yaxınlığında tüstü göstərən şəkil yayılır. Çəkiliş vaxtı və yanğının səbəbi hələ araşdırılır.",
+    "Bu şəkil REDLAND-da fərqli izahlarla paylaşılır. Hansı təsvirin ilkin görüntüyə uyğun gəldiyi məlum deyil."
+  ]
+};
+
+function ensureComposeLanguageControls() {
+  if (!els.composeDialog) return;
+  if (!els.composeLanguage && els.composeActorSelect) {
+    els.composeActorSelect.closest("label")?.insertAdjacentHTML("afterend",
+      '<label>Langue du message<select id="composeLanguage" aria-required="true"></select></label>');
+    els.composeLanguage = document.querySelector("#composeLanguage");
+  }
+  if (!els.composeTranslation && els.composeText) {
+    els.composeText.closest("label")?.insertAdjacentHTML("afterend",
+      '<label id="composeTranslationField" hidden>Traduction française<textarea id="composeTranslation" rows="3" maxlength="520" lang="fr" dir="ltr"></textarea></label>');
+    els.composeTranslationField = document.querySelector("#composeTranslationField");
+    els.composeTranslation = document.querySelector("#composeTranslation");
+  }
+  if (els.composeLanguage) {
+    els.composeLanguage.innerHTML = '<option value="" selected disabled>Choisir une langue</option>'
+      + Object.entries(composeLanguages).map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
+  }
+}
+
 function selectedComposeActor() {
   return state.scenario?.actors.find((actor) => actor.handle === els.composeActorSelect?.value && !actor.readOnly);
 }
@@ -40403,11 +40567,13 @@ function composeSelectedMedia() {
 }
 
 function composeMediaOptions(scenario) {
-  const approved = scenario?.id === STUDENT_SCENARIO_ID ? redlandComposerData?.bankAssets ?? new Set() : null;
+  const redland = scenario?.id === STUDENT_SCENARIO_ID;
+  const extraAssets = new Set((redlandComposerData?.visuals || []).map(({ media }) => media.asset));
   const seen = new Set();
   return (scenario?.mediaLabels || []).filter((media) => {
     if (!media.asset || !evidenceAssets[media.asset] || seen.has(media.asset)) return false;
-    if (approved && (!approved.has(media.asset) || media.daily || media.group === "Actualité quotidienne")) return false;
+    if (redland && (!(redlandCoreBank.has(media.asset) || extraAssets.has(media.asset))
+        || media.daily || media.group === "Actualité quotidienne")) return false;
     seen.add(media.asset);
     return true;
   });
@@ -40422,14 +40588,19 @@ function updateComposePreview(src = "") {
   }
   els.composePreview.hidden = false;
   els.composePreview.innerHTML = `<img src="${escapeHtml(src)}" alt="Aperçu du visuel" />`;
+  const image = els.composePreview.querySelector?.("img");
+  image?.addEventListener("error", () => {
+    if (!image.isConnected) return;
+    els.composePreview.textContent = "Ce fichier image est introuvable sur le site.";
+  }, { once: true });
 }
 
 function setComposeLanguage(language) {
-  const active = [...els.composeLanguage.options].some((option) => option.value === language) ? language : "fr";
+  const active = Object.hasOwn(composeLanguages, language) ? language : "";
   els.composeLanguage.value = active;
-  els.composeText.lang = active;
+  els.composeText.lang = active || "fr";
   els.composeText.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
-  els.composeTranslationField.hidden = active === "fr";
+  els.composeTranslationField.hidden = !active || active === "fr";
 }
 
 function clearStaleComposeTranslation() {
@@ -40476,7 +40647,7 @@ function openPostComposer() {
   els.composeText.value = "";
   els.composeTranslation.value = "";
   state.composeDraft = null;
-  setComposeLanguage(selectedComposeActor()?.language || "fr");
+  setComposeLanguage("");
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
@@ -40498,39 +40669,74 @@ function composePersonaMessage(actor, scenario, random) {
   return null;
 }
 
+function redlandDraftTopicForMedia(media) {
+  const label = normalizedMatchText(`${media.asset} ${media.title} ${media.group}`);
+  if (/protest|manifestation|drapeaux russes/.test(label)) return "protest";
+  if (/ravitaillement|aide humanitaire|clinique|ambulance|camions d'aide/.test(label)) return "aid";
+  if (/en vol|activite aerienne|au-dessus de la vallee/.test(label)) return "air";
+  if (/industri|usine|raffinerie|manufactur/.test(label)) return "industry";
+  if (/patrouilles et convois|vehicules militaires/.test(label)) return "convoy";
+  return "verification";
+}
+
+function redlandTopicDrafts(language) {
+  return redlandDrafts[language].map((content, index) => ({
+    content,
+    topic: redlandDraftTopics[index],
+    translation: language === "fr" ? "" : redlandDrafts.fr[index]
+  }));
+}
+
 function selectComposeDraft(actor, language, media, random, previousContent = "") {
   const scenario = state.scenario;
   const redland = scenario.id === STUDENT_SCENARIO_ID;
-  const visual = redland && redlandComposerData?.visuals.find((entry) => entry.media.asset === media?.asset);
-  if (visual?.drafts[language]) return visual.drafts[language];
+  if (!Object.hasOwn(composeLanguages, language)) return null;
+  const visual = redland && redlandComposerData?.visuals?.find((entry) => entry.media.asset === media?.asset);
   const pickDifferent = (drafts) => {
     const alternatives = drafts.filter((entry) => entry.content !== previousContent);
     return pick(alternatives.length ? alternatives : drafts, random);
   };
   const matchesActorLanguage = (actor.language || "fr") === language;
-  const personal = redland && matchesActorLanguage && redlandComposerData?.actorDrafts[actor.handle];
-  if (personal?.length) return pickDifferent(personal);
+  if (redland) {
+    const topical = redlandTopicDrafts(language);
+    const releaseMinute = timelineIsActive() ? simulationElapsedSeconds() / 60 : Infinity;
+    if (media) {
+      const topic = redlandDraftTopicForMedia(media);
+      const illustrated = visual?.drafts?.[language];
+      const matched = topical.find((entry) => entry.topic === topic);
+      const neutral = topical.find((entry) => entry.topic === "verification");
+      if (releaseMinute < redlandDraftRelease[topic]) return neutral;
+      if (illustrated) return illustrated.content === previousContent ? neutral : illustrated;
+      return matched || neutral;
+    }
+
+    const personal = matchesActorLanguage ? redlandComposerData?.actorDrafts?.[actor.handle] || [] : [];
+    const actorPosts = matchesActorLanguage ? (scenario.fixedPosts || [])
+      .filter((post) => post.actor === actor.handle && (post.language || actor.language || "fr") === language
+        && !post.article && !post.distractor && Number(post.minute) <= releaseMinute
+        && (language === "fr" || post.translation)) : [];
+    const tailored = [
+      ...(releaseMinute === Infinity ? personal.filter((draft) => language === "fr" || draft.translation) : []),
+      ...actorPosts
+    ];
+    if (actor.scriptedOnly && tailored.some((draft) => draft.content !== previousContent)) return pickDifferent(tailored);
+    return pickDifferent([...tailored, ...topical.filter((draft) => draft.topic !== "verification"
+      && redlandDraftRelease[draft.topic] <= releaseMinute)]);
+  }
 
   const persona = matchesActorLanguage ? composePersonaMessage(actor, scenario, random) : null;
-  const actorPosts = redland && matchesActorLanguage ? (redlandVoicesData?.fixedPosts || [])
-    .filter((post) => post.actor === actor.handle && post.language === language && !post.article
-      && (language === "fr" || post.translation)) : [];
   const usablePersona = persona?.content && (persona.language || "fr") === language;
-  if (actor.scriptedOnly && actorPosts.length) return pickDifferent(actorPosts);
   if (language !== "fr") {
     const choices = [
-      ...actorPosts,
       ...(usablePersona && persona.translation ? [persona] : []),
-      ...(redlandComposerData?.drafts[language] || [])
+      ...(redlandComposerData?.drafts?.[language] || [])
     ];
     if (choices.length) return pickDifferent(choices);
-    return { content: "", translation: "" };
+    return null;
   }
-  const redlandPrompts = redland && matchesActorLanguage && redlandPhaseOneData?.composePrompts[actor.handle];
   const suspect = composeSuspect(actor);
   let content;
-  if (redlandPrompts?.length) content = pickDifferent(redlandPrompts.map((text) => ({ content: text }))).content;
-  else if (usablePersona) content = persona.content;
+  if (usablePersona) content = persona.content;
   else if (isTeacherOnlyActor(actor)) content = officialMilitaryPostContent(scenario, random);
   else if (media) content = contentForSelectedMedia(scenario, media, suspect, random);
   else if (isBotRelayActor(actor)) content = botRelayMessage(actor, scenario, random);
@@ -40539,15 +40745,35 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   return { content, translation: "" };
 }
 
+function chosenComposeLanguage() {
+  const language = els.composeLanguage?.value;
+  if (Object.hasOwn(composeLanguages, language)) return language;
+  if (els.composeLiveHint) els.composeLiveHint.textContent = "Choisis la langue du message.";
+  els.composeLanguage?.focus();
+  return "";
+}
+
 function generateComposeText() {
+  const language = chosenComposeLanguage();
+  if (!language) return false;
   const actor = selectedComposeActor();
-  if (!actor) return;
-  const language = els.composeLanguage.value;
+  if (!actor) {
+    if (els.composeLiveHint) els.composeLiveHint.textContent = "Choisis le compte qui publiera.";
+    els.composeActorSelect?.focus();
+    return false;
+  }
   const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:${Date.now()}`));
   const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, els.composeText.value);
+  if (!draft?.content) {
+    if (els.composeLiveHint) els.composeLiveHint.textContent = "Aucun brouillon disponible dans cette langue.";
+    return false;
+  }
   els.composeText.value = draft.content;
   els.composeTranslation.value = draft.translation || "";
   state.composeDraft = { content: els.composeText.value, translation: els.composeTranslation.value };
+  if (els.composeLiveHint) els.composeLiveHint.textContent = language === "fr"
+    ? "Brouillon généré." : "Brouillon et traduction française générés.";
+  return true;
 }
 
 function previewSelectedComposeMedia() {
@@ -40650,7 +40876,9 @@ async function importComposeImage(file) {
 async function publishComposePost() {
   const actor = selectedComposeActor();
   if (!actor) return;
-  if (!els.composeText?.value.trim()) generateComposeText();
+  const language = chosenComposeLanguage();
+  if (!language) return;
+  if (!els.composeText?.value.trim() && !generateComposeText()) return;
   const content = els.composeText?.value.trim();
   if (!content) {
     if (els.composeLiveHint) els.composeLiveHint.textContent = "Ajoutez un message avant de publier.";
@@ -40674,8 +40902,8 @@ async function publishComposePost() {
       id: `${state.scenario.id}-teacher-${Date.now()}`,
       actor,
       content,
-      language: els.composeLanguage.value,
-      translation: els.composeLanguage.value === "fr" ? "" : els.composeTranslation.value.trim(),
+      language,
+      translation: language === "fr" ? "" : els.composeTranslation.value.trim(),
       suspect,
       reason: "Publication créée en direct par l'enseignant.",
       likes: 4 + Math.floor(Math.random() * 15),
@@ -40718,6 +40946,7 @@ function deleteTeacherPost(postId) {
 }
 
 function bindEvents() {
+  ensureComposeLanguageControls();
   if (els.scenarioSelect) els.scenarioSelect.addEventListener("change", (event) => { loadScenario(event.target.value); announceLiveScenario(); });
   if (els.searchInput) els.searchInput.addEventListener("input", (event) => {
     state.query = event.target.value;
@@ -40745,7 +40974,6 @@ function bindEvents() {
   if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", proposeComposeVisual);
   if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", () => {
     resetUneditedComposeDraft();
-    if (!els.composeText.value.trim()) setComposeLanguage(selectedComposeActor()?.language || "fr");
   });
   if (els.composeLanguage) els.composeLanguage.addEventListener("change", () => {
     resetUneditedComposeDraft();

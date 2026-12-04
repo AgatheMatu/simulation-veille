@@ -47,7 +47,7 @@ La simulation permet notamment de travailler :
 
 La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni configuration technique. Dans **Séance en direct**, l'enseignant choisit le point de départ voulu :
 
-- **Temps 1 · 3 h :** départ sous tension, rumeurs de manifestation et d'embuscades, allégation de tirs sur un bus humanitaire et avertissement diplomatique de RED ;
+- **Temps 1 · 3 h :** convoi sans destination connue et contestations locales pendant la première heure. La piste industrielle apparaît à T+1 h 04 et l'approche n'est annoncée qu'à T+2 h 59 ;
 - **Temps 2 · 3 h :** arrivée devant l'usine, analyse d'indices contradictoires, confirmation progressive de son usage par DIISH, puis destruction du site et bataille des récits sur ses conséquences.
 
 Après le lancement, l'enseignant transmet le lien court affiché puis pilote la chronologie avec pause, reprise, vitesse et sauts de cinq minutes. Il peut publier autant de messages improvisés qu'il le souhaite depuis n'importe quel compte du scénario. Les nouvelles publications sont transmises immédiatement aux appareils connectés, sans modification des fichiers et sans redéploiement GitHub Pages.
@@ -64,7 +64,7 @@ Le fichier `actualites.json` est reconstruit puis le site est republié automati
 
 De nouveaux comptes locaux et internationaux publient dans leur langue, avec traduction française. Les dossiers intégrés traitent de la protection du bus, de l'accès des secours, des précautions et de la proportionnalité, ainsi que des affirmations sur les Rafale. Les faits du scénario et les sources juridiques ou techniques réelles sont distingués. Les signalements liés à DIISH ne reproduisent pas les contenus de recrutement.
 
-Dans **Créer un post**, la langue suit par défaut le compte choisi et peut être changée. **Générer le texte** propose un brouillon avec traduction française intégrée pour les langues étrangères. Les deux champs sont modifiables. Pour un texte libre, saisis ta propre traduction dans le second champ. Elle est attachée au post et disponible via **Voir la traduction** côté élève.
+Dans **Créer un post**, choisis d'abord la langue du message. **Générer le texte** propose alors un brouillon lié à REDLAND, avec traduction française intégrée pour les langues étrangères. Les deux champs sont modifiables. Pour un texte libre, saisis ta propre traduction dans le second champ. Elle est attachée au post et disponible via **Voir la traduction** côté élève.
 
 Le groupe **REDLAND · Visuels enseignant** contient les nouvelles illustrations, réservées à la composition manuelle. **Proposer un visuel** recherche une illustration pertinente sans réécrire le texte ni la traduction. Les scènes et portraits de ce groupe sont des créations pour l'exercice et ne documentent pas de faits réels.
 

@@ -123,7 +123,8 @@
             <select id="composeActorSelect"></select>
           </label>
           <label>Langue du message
-            <select id="composeLanguage">
+            <select id="composeLanguage" aria-required="true">
+              <option value="" selected disabled>Choisir une langue</option>
               <option value="fr">Français</option>
               <option value="ar">Arabe</option>
               <option value="en">Anglais</option>
@@ -217,10 +218,10 @@
     </dialog>
 
     <input id="fileInput" type="file" accept="application/json,.json" hidden />
-    <script src="./redland-phase-one.js?v=20261203a"></script>
+    <script src="./redland-phase-one.js?v=20261204c"></script>
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204b"></script>
-    <script src="./app.js?v=20261204b"></script>
+    <script src="./app.js?v=20261204c"></script>
   </body>
 </html>
