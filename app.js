@@ -40463,6 +40463,8 @@ const composeTranslationWork = {
   models: new Map(),
   failures: new Map()
 };
+const composeFallbackLanguages = new Set(["en", "ru", "de", "es"]);
+let composeFallbackEngine;
 const redlandCoreBank = new Set([
   2, 3, 18, 19, 20, 24, 27, 28, 30, 36, 39, 44, 45, 46, 47, 48, 50, 53,
   54, 55, 56, 57, 59, 60, 63, 65, 70, 72, 75, 77, 80, 81, 82, 90, 91, 93,
@@ -40698,12 +40700,45 @@ function showComposeTranslationError(error) {
     : "Traduction automatique indisponible pour le moment.", !unsupported);
 }
 
-function composeTranslatorFor(language) {
+function canUseComposeFallback(language) {
+  return composeFallbackLanguages.has(language) && typeof Worker === "function" && typeof WebAssembly === "object";
+}
+
+async function composeFallbackTranslator(language) {
+  composeFallbackEngine ||= import("./assets/translation/bergamot/translator.js")
+    .then(({ LatencyOptimisedTranslator }) => new LatencyOptimisedTranslator({ downloadTimeout: 45000 }))
+    .then(async (engine) => {
+      await engine.worker;
+      return engine;
+    })
+    .catch((error) => {
+      composeFallbackEngine = null;
+      throw error;
+    });
+  const engine = await composeFallbackEngine;
+  return {
+    async translate(text) {
+      const result = await engine.translate({ from: "fr", to: language, text, html: false });
+      return result.target.text;
+    }
+  };
+}
+
+function composeTranslatorFor(language, useNative) {
   const { models, failures } = composeTranslationWork;
   if (!models.has(language)) {
     const model = (async () => {
+      let nativeError;
+      if (useNative) {
+        try {
+          return { translator: await globalThis.Translator.create({ sourceLanguage: "fr", targetLanguage: language }) };
+        } catch (error) {
+          nativeError = error;
+        }
+      }
+      if (!canUseComposeFallback(language)) return { error: nativeError || new Error("Traduction indisponible.") };
       try {
-        return { translator: await globalThis.Translator.create({ sourceLanguage: "fr", targetLanguage: language }) };
+        return { translator: await composeFallbackTranslator(language) };
       } catch (error) {
         return { error };
       }
@@ -40728,7 +40763,9 @@ function queueComposeTranslation({ retry = false } = {}) {
     showComposeTranslationStatus();
     return;
   }
-  if (typeof globalThis.Translator?.create !== "function") {
+  const nativeAvailable = typeof globalThis.Translator?.create === "function";
+  const fallbackAvailable = canUseComposeFallback(language);
+  if (!nativeAvailable && !fallbackAvailable) {
     showComposeTranslationStatus("Traduction automatique indisponible dans ce navigateur.");
     return;
   }
@@ -40738,12 +40775,13 @@ function queueComposeTranslation({ retry = false } = {}) {
     showComposeTranslationError(failures.get(language));
     return;
   }
-  if (!models.has(language) && !retry && globalThis.navigator?.userActivation?.isActive === false) {
+  const useNative = nativeAvailable && (retry || globalThis.navigator?.userActivation?.isActive !== false);
+  if (!models.has(language) && !useNative && !fallbackAvailable) {
     showComposeTranslationStatus("Traduction à activer.", true);
     return;
   }
   showComposeTranslationStatus(models.has(language) ? "Traduction en cours…" : "Préparation de la traduction…");
-  const model = composeTranslatorFor(language);
+  const model = composeTranslatorFor(language, useNative);
   composeTranslationWork.timer = setTimeout(async () => {
     const { translator, error } = await model;
     if (revision !== composeTranslationWork.revision) return;
@@ -41150,8 +41188,10 @@ function bindEvents() {
   if (els.composeTranslation) els.composeTranslation.addEventListener("input", () => {
     cancelComposeTranslation();
     const translated = Boolean(els.composeTranslation.value.trim());
+    const language = effectiveComposeLanguage(selectedComposeActor());
     showComposeTranslationStatus(translated ? "Traduction modifiée" : "",
-      !translated && Boolean(els.composeText?.value.trim()) && typeof globalThis.Translator?.create === "function");
+      !translated && Boolean(els.composeText?.value.trim())
+      && (typeof globalThis.Translator?.create === "function" || canUseComposeFallback(language)));
   });
   document.querySelector("#composeTranslate")?.addEventListener("click", () => queueComposeTranslation({ retry: true }));
   els.composeDialog?.addEventListener("close", cancelComposeTranslation);
