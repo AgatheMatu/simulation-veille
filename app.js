@@ -40581,6 +40581,15 @@ function selectedComposeActor() {
   return state.scenario?.actors.find((actor) => actor.handle === els.composeActorSelect?.value && !actor.readOnly);
 }
 
+function composeAccountLanguage(actor) {
+  return Object.hasOwn(composeLanguages, actor?.language) ? actor.language : "fr";
+}
+
+function effectiveComposeLanguage(actor) {
+  const selected = els.composeLanguage?.value;
+  return Object.hasOwn(composeLanguages, selected) ? selected : composeAccountLanguage(actor);
+}
+
 function composeSuspect(actor) {
   return actor?.trust === "low" || actor?.stance === "amplifier";
 }
@@ -40645,11 +40654,17 @@ function updateComposePreview(src = "") {
 }
 
 function setComposeLanguage(language) {
-  const active = Object.hasOwn(composeLanguages, language) ? language : "";
-  els.composeLanguage.value = active;
-  els.composeText.lang = active || "fr";
-  els.composeText.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
-  els.composeTranslationField.hidden = !active || active === "fr";
+  if (els.composeLanguage) els.composeLanguage.value = Object.hasOwn(composeLanguages, language) ? language : "";
+  const actor = selectedComposeActor();
+  const accountLanguage = composeAccountLanguage(actor);
+  const active = effectiveComposeLanguage(actor);
+  const autoOption = els.composeLanguage?.options[0];
+  if (autoOption) autoOption.textContent = `Automatique : ${composeLanguages[accountLanguage]}`;
+  if (els.composeText) {
+    els.composeText.lang = active;
+    els.composeText.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
+  }
+  if (els.composeTranslationField) els.composeTranslationField.hidden = active === "fr";
 }
 
 function clearStaleComposeTranslation() {
@@ -40787,23 +40802,14 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   return { content, translation: "" };
 }
 
-function chosenComposeLanguage() {
-  const language = els.composeLanguage?.value;
-  if (Object.hasOwn(composeLanguages, language)) return language;
-  if (els.composeLiveHint) els.composeLiveHint.textContent = "Choisis la langue du message.";
-  els.composeLanguage?.focus();
-  return "";
-}
-
 function generateComposeText() {
-  const language = chosenComposeLanguage();
-  if (!language) return false;
   const actor = selectedComposeActor();
   if (!actor) {
     if (els.composeLiveHint) els.composeLiveHint.textContent = "Choisis le compte qui publiera.";
     els.composeActorSelect?.focus();
     return false;
   }
+  const language = effectiveComposeLanguage(actor);
   const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:${Date.now()}`));
   const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, els.composeText.value);
   if (!draft?.content) {
@@ -40926,9 +40932,7 @@ async function publishComposePost() {
     els.composeActorSelect?.focus();
     return;
   }
-  const selectedLanguage = els.composeLanguage?.value;
-  const language = Object.hasOwn(composeLanguages, selectedLanguage) ? selectedLanguage
-    : Object.hasOwn(composeLanguages, actor.language) ? actor.language : "fr";
+  const language = effectiveComposeLanguage(actor);
   const content = els.composeText?.value.trim();
   if (!content) {
     if (status) status.textContent = "Rédigez ou générez un message avant de publier.";
@@ -41044,6 +41048,7 @@ function bindEvents() {
   if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", proposeComposeVisual);
   if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", () => {
     resetUneditedComposeDraft();
+    setComposeLanguage(els.composeLanguage?.value);
   });
   if (els.composeLanguage) els.composeLanguage.addEventListener("change", () => {
     resetUneditedComposeDraft();
