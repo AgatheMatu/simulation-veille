@@ -39702,7 +39702,7 @@ const liveSync = {
 };
 
 const STUDENT_SCENARIO_ID = "deir-ez-zor-convoi-francais";
-const PUBLISHED_STUDENT_URL = "https://agathematu.github.io/simulation-veille/e.html";
+const PUBLISHED_STUDENT_URL = "https://agathematu.github.io/simulation-veille/eleve.html";
 const SHARED_LIVE_SERVER = "https://ntfy.sh";
 const SIMULATION_PHASE_SECONDS = 3 * 60 * 60;
 
@@ -39974,7 +39974,7 @@ async function liveRequest(path = "", options = {}) {
 
 function buildStudentBaseUrl() {
   const page = new URL(window.location.href);
-  return page.protocol === "https:" ? new URL("./e.html", page).href : PUBLISHED_STUDENT_URL;
+  return page.protocol === "https:" ? new URL("./eleve.html", page).href : PUBLISHED_STUDENT_URL;
 }
 
 function buildStudentLiveUrl() {
