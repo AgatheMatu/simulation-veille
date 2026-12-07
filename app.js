@@ -39578,10 +39578,10 @@ function persistTeacherPosts() {
     localStorage.setItem(teacherStorageKey(), JSON.stringify(posts));
     return true;
   } catch (error) {
-    const compactPosts = posts.slice(0, 120).map((post) => ({
+    const compactPosts = posts.map((post) => ({
       ...post,
       media: post.media?.dataUrl
-        ? { ...post.media, dataUrl: "", storageLimited: true }
+        ? { ...post.media, dataUrl: "", storageLimited: !post.media.externalUrl }
         : post.media
     }));
     try {
@@ -39996,7 +39996,8 @@ async function publishSharedEvent(type, payload) {
   const response = await fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName()}`, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=UTF-8" },
-    body: envelope
+    body: envelope,
+    signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) throw new Error(`Canal partagé indisponible (${response.status}).`);
 }
@@ -40019,7 +40020,8 @@ async function uploadSharedImage(dataUrl, postId) {
   const response = await fetch(endpoint, {
     method: "PUT",
     headers: { "Content-Type": blob.type || "image/jpeg" },
-    body: blob
+    body: blob,
+    signal: AbortSignal.timeout(20000)
   });
   if (!response.ok) throw new Error(`Envoi de l'image impossible (${response.status}).`);
   const message = await response.json();
@@ -40119,11 +40121,6 @@ function setLiveStatus(kind, label) {
   if (els.liveDialogStatus) {
     els.liveDialogStatus.dataset.kind = kind;
     els.liveDialogStatus.textContent = label;
-  }
-  if (els.composeLiveHint) {
-    els.composeLiveHint.textContent = liveSync.enabled
-      ? "Diffusion immédiate sur les pages élèves connectées."
-      : "Publication locale : démarrez une séance en direct pour la diffuser aux élèves.";
   }
 }
 
@@ -40263,20 +40260,14 @@ async function publishLivePost(post) {
   if (!isTeacherPage() || !liveSync.enabled) return;
   const payload = { ...serializeTeacherPost(post), comments: post.comments || [] };
   const room = liveSync.room;
-  try {
-    if (liveSync.mode === "shared") {
-      const sharedPayload = await prepareSharedPostPayload(payload);
-      if (!liveSync.enabled || liveSync.room !== room) throw new Error("La séance a changé pendant l'envoi.");
-      await publishSharedEvent("post", sharedPayload);
-    } else {
-      await liveRequest(`posts/${post.id}`, { method: "PUT", body: JSON.stringify(payload) });
-      await announceLiveScenario();
-    }
-    setLiveStatus("connected", `Publié dans ${liveSync.room}`);
-  } catch (error) {
-    setLiveStatus("error", "Publication locale uniquement");
-    alert(`Le post est conservé localement, mais sa diffusion en direct a échoué : ${error.message}`);
+  if (liveSync.mode === "shared") {
+    const sharedPayload = await prepareSharedPostPayload(payload);
+    if (!liveSync.enabled || liveSync.room !== room) throw new Error("La séance a changé pendant l'envoi.");
+    await publishSharedEvent("post", sharedPayload);
+    return sharedPayload;
   }
+  await liveRequest(`posts/${post.id}`, { method: "PUT", body: JSON.stringify(payload) });
+  return payload;
 }
 
 async function deleteLivePost(postId) {
@@ -40293,6 +40284,7 @@ function fillLiveDialog() {
   if (!els.liveDialog) return;
   els.liveRoomCode.value = liveSync.room || "------";
   els.liveStudentLink.value = liveSync.room ? buildStudentLiveUrl() : buildStudentBaseUrl();
+  if (els.copyStudentLiveLink) els.copyStudentLiveLink.disabled = !liveSync.enabled;
   const connectedLabel = liveSync.room ? "Séance en direct" : "Séance en cours";
   setLiveStatus(liveSync.enabled ? "connected" : "waiting", liveSync.enabled ? connectedLabel : "Séance hors ligne");
 }
@@ -40329,11 +40321,14 @@ async function startLocalSession(phase = 1) {
     liveSync.signature = "";
     if (els.liveRoomCode) els.liveRoomCode.value = liveSync.room;
     if (els.liveStudentLink) els.liveStudentLink.value = buildStudentLiveUrl();
+    if (els.copyStudentLiveLink) els.copyStudentLiveLink.disabled = false;
     setLiveStatus("connected", `Temps ${selectedPhase} en direct`);
     updateSimulationUi(true);
     connectLiveStream();
   } catch (error) {
     liveSync.enabled = false;
+    liveSync.room = "";
+    fillLiveDialog();
     setSimulationPosition("waiting", 0, 1);
     setLiveStatus("error", error.message || "Lancement local impossible");
   }
@@ -40358,10 +40353,12 @@ async function stopLiveSession() {
   if (liveSync.eventSource) liveSync.eventSource.close();
   liveSync.eventSource = null;
   saveLiveConfig(false);
+  if (els.copyStudentLiveLink) els.copyStudentLiveLink.disabled = true;
   setLiveStatus("waiting", "Séance hors ligne");
 }
 
 async function copyStudentLiveLink() {
+  if (!liveSync.enabled || !liveSync.room) return;
   const link = buildStudentLiveUrl();
   if (!link || !els.liveStudentLink) return;
   const input = els.liveStudentLink;
@@ -40565,7 +40562,7 @@ function ensureComposeLanguageControls() {
   if (!els.composeDialog) return;
   if (!els.composeLanguage && els.composeActorSelect) {
     els.composeActorSelect.closest("label")?.insertAdjacentHTML("afterend",
-      '<label>Langue du message<select id="composeLanguage" aria-required="true"></select></label>');
+      '<label>Langue du message<select id="composeLanguage"></select></label>');
     els.composeLanguage = document.querySelector("#composeLanguage");
   }
   if (!els.composeTranslation && els.composeText) {
@@ -40575,7 +40572,7 @@ function ensureComposeLanguageControls() {
     els.composeTranslation = document.querySelector("#composeTranslation");
   }
   if (els.composeLanguage) {
-    els.composeLanguage.innerHTML = '<option value="" selected disabled>Choisir une langue</option>'
+    els.composeLanguage.innerHTML = '<option value="" selected>Langue du compte par défaut</option>'
       + Object.entries(composeLanguages).map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
   }
 }
@@ -40670,7 +40667,7 @@ function resetUneditedComposeDraft() {
 }
 
 function openPostComposer() {
-  if (!state.scenario || !els.composeDialog) return;
+  if (!isTeacherPage() || !state.scenario || !els.composeDialog) return;
   const actors = state.scenario.actors.filter((actor) => !actor.readOnly);
   const actorGroups = new Map();
   for (const actor of actors) {
@@ -40691,6 +40688,7 @@ function openPostComposer() {
   els.composeText.value = "";
   els.composeTranslation.value = "";
   state.composeDraft = null;
+  state.composePostId = "";
   setComposeLanguage("");
   els.composeUpload.value = "";
   state.composeVisual = null;
@@ -40920,19 +40918,29 @@ async function importComposeImage(file) {
 }
 
 async function publishComposePost() {
+  if (!isTeacherPage() || !state.scenario || els.publishComposePost?.disabled) return;
+  const status = els.composeLiveHint;
   const actor = selectedComposeActor();
-  if (!actor) return;
-  const language = chosenComposeLanguage();
-  if (!language) return;
-  if (!els.composeText?.value.trim() && !generateComposeText()) return;
+  if (!actor) {
+    if (status) status.textContent = "Choisissez le compte qui publiera.";
+    els.composeActorSelect?.focus();
+    return;
+  }
+  const selectedLanguage = els.composeLanguage?.value;
+  const language = Object.hasOwn(composeLanguages, selectedLanguage) ? selectedLanguage
+    : Object.hasOwn(composeLanguages, actor.language) ? actor.language : "fr";
   const content = els.composeText?.value.trim();
   if (!content) {
-    if (els.composeLiveHint) els.composeLiveHint.textContent = "Ajoutez un message avant de publier.";
+    if (status) status.textContent = "Rédigez ou générez un message avant de publier.";
     els.composeText?.focus();
     return;
   }
   const publishButton = els.publishComposePost;
   const originalLabel = publishButton?.textContent || "Publier maintenant";
+  const inLiveSession = liveSync.enabled;
+  const sendError = inLiveSession
+    ? "Envoi aux élèves non confirmé. Votre brouillon est conservé."
+    : "La publication a échoué. Votre brouillon est conservé.";
   if (publishButton) {
     publishButton.disabled = true;
     publishButton.textContent = "Publication…";
@@ -40944,12 +40952,13 @@ async function publishComposePost() {
     const media = state.composeVisual
       ? { kind: "photo", title: "Visuel créé par l'enseignant", caption: "", dataUrl: state.composeVisual, trace: "fr" }
       : selectedMedia ? structuredClone(selectedMedia) : null;
-    let post = {
-      id: `${state.scenario.id}-teacher-${Date.now()}`,
+    state.composePostId ||= `${state.scenario.id}-teacher-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const post = normalizePostEngagement({
+      id: state.composePostId,
       actor,
       content,
       language,
-      translation: language === "fr" ? "" : els.composeTranslation.value.trim(),
+      translation: language === "fr" ? "" : (els.composeTranslation?.value || "").trim(),
       suspect,
       reason: "Publication créée en direct par l'enseignant.",
       likes: 4 + Math.floor(Math.random() * 15),
@@ -40961,20 +40970,35 @@ async function publishComposePost() {
       relativeTime: "à l'instant",
       teacherCreated: true,
       comments: []
-    };
-    post = normalizePostEngagement(post, liveDate);
-    state.posts = [post, ...state.posts];
+    }, liveDate);
+    if (inLiveSession) {
+      if (status) status.textContent = "Envoi aux élèves…";
+      const shared = await publishLivePost(post);
+      if (shared?.media?.externalUrl && post.media?.dataUrl) {
+        const { externalUrl, attachmentExpiresAt } = shared.media;
+        post.media = { ...post.media, externalUrl, attachmentExpiresAt };
+      }
+    }
+    state.posts = [post, ...state.posts.filter((item) => item.id !== post.id)];
+    state.query = "";
+    state.filter = "all";
+    if (els.searchInput) els.searchInput.value = "";
+    if (els.clearSearch) els.clearSearch.hidden = true;
+    document.querySelectorAll(".segment").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.filter === "all");
+    });
     persistTeacherPosts();
     renderScenarioInfo();
     renderFeed();
     els.composeDialog.close();
-    publishLivePost(post).catch((error) => {
-      console.warn("Publication locale réussie, diffusion en direct indisponible.", error);
-      setLiveStatus("error", "Publication locale uniquement");
-    });
+    document.querySelector(".feed-shell")?.scrollIntoView({ block: "start" });
+    state.composePostId = "";
+    setLiveStatus(inLiveSession ? "connected" : "waiting", inLiveSession
+      ? "Publication envoyée aux élèves" : "Publication locale uniquement");
   } catch (error) {
     console.error("Impossible de publier", error);
-    if (els.composeLiveHint) els.composeLiveHint.textContent = "La publication a échoué. Réessayez sans image ou actualisez la page.";
+    const detail = error.name === "TimeoutError" ? "Le service ne répond pas." : error.message;
+    if (status) status.textContent = `${sendError} ${detail || ""}`.trim();
   } finally {
     if (publishButton) {
       publishButton.disabled = false;

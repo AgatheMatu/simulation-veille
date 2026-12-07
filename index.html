@@ -115,7 +115,7 @@
     <dialog id="composeDialog" class="dialog compose-dialog">
       <form method="dialog" id="composeForm">
         <div class="compose-heading">
-          <div><h2>Créer une publication</h2><p id="composeLiveHint" class="helper">Publication ajoutée au scénario actif.</p></div>
+          <div><h2>Créer une publication</h2><p id="composeLiveHint" class="helper" role="status">Publication ajoutée au scénario actif.</p></div>
           <button value="cancel" class="icon-button" title="Fermer" aria-label="Fermer">×</button>
         </div>
         <div class="compose-grid">
@@ -123,8 +123,8 @@
             <select id="composeActorSelect"></select>
           </label>
           <label>Langue du message
-            <select id="composeLanguage" aria-required="true">
-              <option value="" selected disabled>Choisir une langue</option>
+            <select id="composeLanguage">
+              <option value="" selected>Langue du compte par défaut</option>
               <option value="fr">Français</option>
               <option value="ar">Arabe</option>
               <option value="en">Anglais</option>
@@ -227,6 +227,6 @@
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204d"></script>
-    <script src="./app.js?v=20261207a"></script>
+    <script src="./app.js?v=20261207b"></script>
   </body>
 </html>
