@@ -40466,6 +40466,7 @@ const composeTranslationWork = {
   failures: new Map()
 };
 const composeFallbackLanguages = new Set(["en", "ru", "de", "es"]);
+const composeExtendedFallbackLanguages = new Set(["ar", "az", "fa", "zh"]);
 let composeFallbackEngine;
 const redlandCoreBank = new Set([
   2, 3, 18, 19, 20, 24, 27, 28, 30, 36, 39, 44, 45, 46, 47, 48, 50, 53,
@@ -40677,7 +40678,7 @@ function setComposeLanguage(language) {
   if (els.composeTranslation && els.composeTranslation.lang !== active) {
     els.composeTranslation.lang = active;
     els.composeTranslation.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
-    queueComposeTranslation();
+    queueComposeTranslation({ immediate: true });
   }
 }
 
@@ -40703,24 +40704,22 @@ function showComposeTranslationError(error) {
 }
 
 function canUseComposeFallback(language) {
-  return composeFallbackLanguages.has(language) && typeof Worker === "function" && typeof WebAssembly === "object";
+  return typeof Worker === "function" && typeof WebAssembly === "object"
+    && (composeFallbackLanguages.has(language)
+      || (composeExtendedFallbackLanguages.has(language) && typeof DecompressionStream === "function"));
 }
 
 async function composeFallbackTranslator(language) {
-  composeFallbackEngine ||= import("./assets/translation/bergamot/translator.js")
-    .then(({ LatencyOptimisedTranslator }) => new LatencyOptimisedTranslator({ downloadTimeout: 45000 }))
-    .then(async (engine) => {
-      await engine.worker;
-      return engine;
-    })
+  composeFallbackEngine ||= import("./assets/translation/teacher-translator.js?v=20261207g")
+    .then(({ createTeacherTranslator }) => createTeacherTranslator())
     .catch((error) => {
       composeFallbackEngine = null;
       throw error;
     });
   const engine = await composeFallbackEngine;
   return {
-    async translate(text) {
-      const result = await engine.translate({ from: "fr", to: language, text, html: false });
+    async translate(text, { signal } = {}) {
+      const result = await engine.translate({ from: "fr", to: language, text, html: false }, { signal });
       return result.target.text;
     }
   };
@@ -40755,7 +40754,7 @@ function composeTranslatorFor(language, useNative) {
   return models.get(language);
 }
 
-function queueComposeTranslation({ retry = false } = {}) {
+function queueComposeTranslation({ retry = false, immediate = false } = {}) {
   const revision = cancelComposeTranslation();
   const language = effectiveComposeLanguage(selectedComposeActor());
   const source = els.composeText?.value.trim();
@@ -40777,7 +40776,8 @@ function queueComposeTranslation({ retry = false } = {}) {
     showComposeTranslationError(failures.get(language));
     return;
   }
-  const useNative = nativeAvailable && (retry || globalThis.navigator?.userActivation?.isActive !== false);
+  const preferSiteModel = fallbackAvailable && composeExtendedFallbackLanguages.has(language);
+  const useNative = nativeAvailable && (retry || (!preferSiteModel && globalThis.navigator?.userActivation?.isActive !== false));
   if (!models.has(language) && !useNative && !fallbackAvailable) {
     showComposeTranslationStatus("Traduction à activer.", true);
     return;
@@ -40804,7 +40804,7 @@ function queueComposeTranslation({ retry = false } = {}) {
     } finally {
       if (composeTranslationWork.controller === controller) composeTranslationWork.controller = null;
     }
-  }, retry ? 0 : 350);
+  }, retry || immediate ? 0 : 350);
 }
 
 function openPostComposer() {

@@ -1632,10 +1632,13 @@ body {
   padding: 10px 12px;
 }
 .compose-dialog textarea { resize: vertical; line-height: 1.4; }
-.compose-copy { display: grid; gap: 12px; }
-.compose-copy:has(#composeTranslationField:not([hidden])) {
+.compose-copy {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
 }
+.compose-output { display: grid; gap: 10px; min-width: 0; }
 .compose-translation-status {
   display: flex;
   align-items: center;
@@ -1645,7 +1648,7 @@ body {
   margin-top: 6px;
 }
 @media (max-width: 600px) {
-  .compose-copy:has(#composeTranslationField:not([hidden])) { grid-template-columns: 1fr; }
+  .compose-copy { grid-template-columns: 1fr; }
 }
 .compose-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .compose-preview {

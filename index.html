@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261207d" />
+    <link rel="stylesheet" href="./styles.css?v=20261207g" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -122,32 +122,34 @@
           <label>Compte
             <select id="composeActorSelect"></select>
           </label>
-          <label>Langue publiée
-            <select id="composeLanguage">
-              <option value="" selected>Langue du compte par défaut</option>
-              <option value="fr">Français</option>
-              <option value="ar">Arabe</option>
-              <option value="en">Anglais</option>
-              <option value="ru">Russe</option>
-              <option value="fa">Persan</option>
-              <option value="zh">Mandarin</option>
-              <option value="de">Allemand</option>
-              <option value="es">Espagnol</option>
-              <option value="az">Azéri</option>
-            </select>
-          </label>
         </div>
         <div class="compose-copy">
           <label>Message en français
             <textarea id="composeText" rows="4" maxlength="520" lang="fr" dir="ltr"></textarea>
           </label>
-          <div id="composeTranslationField" hidden>
-            <label><span id="composeTranslationLabel">Texte publié</span>
-              <textarea id="composeTranslation" rows="4" maxlength="1040" dir="auto"></textarea>
+          <div class="compose-output">
+            <label>Langue de publication
+              <select id="composeLanguage">
+                <option value="" selected>Langue du compte par défaut</option>
+                <option value="fr">Français</option>
+                <option value="ar">Arabe</option>
+                <option value="en">Anglais</option>
+                <option value="ru">Russe</option>
+                <option value="fa">Persan</option>
+                <option value="zh">Mandarin</option>
+                <option value="de">Allemand</option>
+                <option value="es">Espagnol</option>
+                <option value="az">Azéri</option>
+              </select>
             </label>
-            <div class="compose-translation-status">
-              <span id="composeTranslationStatus" class="helper" role="status"></span>
-              <button type="button" id="composeTranslate" class="text-button" hidden>Traduire</button>
+            <div id="composeTranslationField" hidden>
+              <label><span id="composeTranslationLabel">Texte publié</span>
+                <textarea id="composeTranslation" rows="4" maxlength="1040" dir="auto"></textarea>
+              </label>
+              <div class="compose-translation-status">
+                <span id="composeTranslationStatus" class="helper" role="status"></span>
+                <button type="button" id="composeTranslate" class="text-button" hidden>Traduire</button>
+              </div>
             </div>
           </div>
         </div>
@@ -235,6 +237,6 @@
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204d"></script>
-    <script src="./app.js?v=20261207f"></script>
+    <script src="./app.js?v=20261207g"></script>
   </body>
 </html>
