@@ -40456,6 +40456,13 @@ const composeLanguages = {
   fr: "Français", ar: "Arabe", en: "Anglais", ru: "Russe", fa: "Persan",
   zh: "Mandarin", de: "Allemand", es: "Espagnol", az: "Azéri"
 };
+const composeTranslationWork = {
+  revision: 0,
+  timer: null,
+  controller: null,
+  models: new Map(),
+  failures: new Map()
+};
 const redlandCoreBank = new Set([
   2, 3, 18, 19, 20, 24, 27, 28, 30, 36, 39, 44, 45, 46, 47, 48, 50, 53,
   54, 55, 56, 57, 59, 60, 63, 65, 70, 72, 75, 77, 80, 81, 82, 90, 91, 93,
@@ -40562,12 +40569,12 @@ function ensureComposeLanguageControls() {
   if (!els.composeDialog) return;
   if (!els.composeLanguage && els.composeActorSelect) {
     els.composeActorSelect.closest("label")?.insertAdjacentHTML("afterend",
-      '<label>Langue du message<select id="composeLanguage"></select></label>');
+      '<label>Langue publiée<select id="composeLanguage"></select></label>');
     els.composeLanguage = document.querySelector("#composeLanguage");
   }
   if (!els.composeTranslation && els.composeText) {
     els.composeText.closest("label")?.insertAdjacentHTML("afterend",
-      '<label id="composeTranslationField" hidden>Traduction française<textarea id="composeTranslation" rows="3" maxlength="520" lang="fr" dir="ltr"></textarea></label>');
+      '<label id="composeTranslationField" hidden>Texte publié<textarea id="composeTranslation" rows="4" maxlength="1040" dir="auto"></textarea></label>');
     els.composeTranslationField = document.querySelector("#composeTranslationField");
     els.composeTranslation = document.querySelector("#composeTranslation");
   }
@@ -40660,25 +40667,104 @@ function setComposeLanguage(language) {
   const active = effectiveComposeLanguage(actor);
   const autoOption = els.composeLanguage?.options[0];
   if (autoOption) autoOption.textContent = `Automatique : ${composeLanguages[accountLanguage]}`;
-  if (els.composeText) {
-    els.composeText.lang = active;
-    els.composeText.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
-  }
   if (els.composeTranslationField) els.composeTranslationField.hidden = active === "fr";
+  const label = document.querySelector("#composeTranslationLabel");
+  if (label) label.textContent = `Texte publié · ${composeLanguages[active]}`;
+  if (els.composeTranslation && els.composeTranslation.lang !== active) {
+    els.composeTranslation.lang = active;
+    els.composeTranslation.dir = ["ar", "fa"].includes(active) ? "rtl" : "auto";
+    queueComposeTranslation();
+  }
 }
 
-function clearStaleComposeTranslation() {
-  const previous = state.composeDraft;
-  if (!previous) return;
-  if (els.composeTranslation.value === previous.translation) els.composeTranslation.value = "";
-  state.composeDraft = null;
+function cancelComposeTranslation() {
+  clearTimeout(composeTranslationWork.timer);
+  composeTranslationWork.controller?.abort();
+  composeTranslationWork.controller = null;
+  return ++composeTranslationWork.revision;
 }
 
-function resetUneditedComposeDraft() {
-  const draft = state.composeDraft;
-  if (!draft || els.composeText.value !== draft.content || els.composeTranslation.value !== draft.translation) return;
-  els.composeText.value = "";
-  clearStaleComposeTranslation();
+function showComposeTranslationStatus(message = "", canRetry = false) {
+  const status = document.querySelector("#composeTranslationStatus");
+  const retry = document.querySelector("#composeTranslate");
+  if (status) status.textContent = message;
+  if (retry) retry.hidden = !canRetry;
+}
+
+function showComposeTranslationError(error) {
+  const unsupported = error?.name === "NotSupportedError";
+  showComposeTranslationStatus(unsupported
+    ? "Traduction automatique indisponible pour cette langue."
+    : "Traduction automatique indisponible pour le moment.", !unsupported);
+}
+
+function composeTranslatorFor(language) {
+  const { models, failures } = composeTranslationWork;
+  if (!models.has(language)) {
+    const model = (async () => {
+      try {
+        return { translator: await globalThis.Translator.create({ sourceLanguage: "fr", targetLanguage: language }) };
+      } catch (error) {
+        return { error };
+      }
+    })();
+    models.set(language, model);
+    void model.then(({ error }) => {
+      if (!error) return;
+      models.delete(language);
+      failures.set(language, error);
+    });
+  }
+  return models.get(language);
+}
+
+function queueComposeTranslation({ retry = false } = {}) {
+  const revision = cancelComposeTranslation();
+  const language = effectiveComposeLanguage(selectedComposeActor());
+  const source = els.composeText?.value.trim();
+  if (!els.composeTranslation) return;
+  els.composeTranslation.value = "";
+  if (language === "fr" || !source) {
+    showComposeTranslationStatus();
+    return;
+  }
+  if (typeof globalThis.Translator?.create !== "function") {
+    showComposeTranslationStatus("Traduction automatique indisponible dans ce navigateur.");
+    return;
+  }
+  const { failures, models } = composeTranslationWork;
+  if (retry) failures.delete(language);
+  if (failures.has(language)) {
+    showComposeTranslationError(failures.get(language));
+    return;
+  }
+  if (!models.has(language) && !retry && globalThis.navigator?.userActivation?.isActive === false) {
+    showComposeTranslationStatus("Traduction à activer.", true);
+    return;
+  }
+  showComposeTranslationStatus(models.has(language) ? "Traduction en cours…" : "Préparation de la traduction…");
+  const model = composeTranslatorFor(language);
+  composeTranslationWork.timer = setTimeout(async () => {
+    const { translator, error } = await model;
+    if (revision !== composeTranslationWork.revision) return;
+    if (error) {
+      showComposeTranslationError(error);
+      return;
+    }
+    const controller = new AbortController();
+    composeTranslationWork.controller = controller;
+    try {
+      const output = (await translator.translate(source, { signal: controller.signal })).trim();
+      if (revision !== composeTranslationWork.revision) return;
+      if (!output) throw new Error("Traduction vide.");
+      els.composeTranslation.value = output;
+      showComposeTranslationStatus("Traduction automatique");
+    } catch (error) {
+      if (revision === composeTranslationWork.revision) showComposeTranslationError(error);
+    } finally {
+      if (composeTranslationWork.controller === controller) composeTranslationWork.controller = null;
+    }
+  }, retry ? 0 : 350);
 }
 
 function openPostComposer() {
@@ -40702,7 +40788,8 @@ function openPostComposer() {
   renderComposeMediaOptions();
   els.composeText.value = "";
   els.composeTranslation.value = "";
-  state.composeDraft = null;
+  cancelComposeTranslation();
+  showComposeTranslationStatus();
   state.composePostId = "";
   setComposeLanguage("");
   els.composeUpload.value = "";
@@ -40811,16 +40898,18 @@ function generateComposeText() {
   }
   const language = effectiveComposeLanguage(actor);
   const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:${Date.now()}`));
-  const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, els.composeText.value);
+  const previous = language === "fr" ? els.composeText.value : els.composeTranslation.value;
+  const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, previous);
   if (!draft?.content) {
     if (els.composeLiveHint) els.composeLiveHint.textContent = "Aucun brouillon disponible dans cette langue.";
     return false;
   }
-  els.composeText.value = draft.content;
-  els.composeTranslation.value = draft.translation || "";
-  state.composeDraft = { content: els.composeText.value, translation: els.composeTranslation.value };
+  cancelComposeTranslation();
+  els.composeText.value = language === "fr" ? draft.content : draft.translation;
+  els.composeTranslation.value = language === "fr" ? "" : draft.content;
+  showComposeTranslationStatus(language === "fr" ? "" : "Traduction du brouillon");
   if (els.composeLiveHint) els.composeLiveHint.textContent = language === "fr"
-    ? "Brouillon généré." : "Brouillon et traduction française générés.";
+    ? "Brouillon généré." : "Brouillon bilingue généré.";
   return true;
 }
 
@@ -40933,10 +41022,15 @@ async function publishComposePost() {
     return;
   }
   const language = effectiveComposeLanguage(actor);
-  const content = els.composeText?.value.trim();
-  if (!content) {
+  const french = els.composeText?.value.trim();
+  if (!french) {
     if (status) status.textContent = "Rédigez ou générez un message avant de publier.";
     els.composeText?.focus();
+    return;
+  }
+  const content = language === "fr" ? french : els.composeTranslation?.value.trim();
+  if (!content) {
+    if (status) status.textContent = "Le texte à publier n'est pas encore traduit. Attendez la traduction ou complétez le champ.";
     return;
   }
   const publishButton = els.publishComposePost;
@@ -40962,7 +41056,7 @@ async function publishComposePost() {
       actor,
       content,
       language,
-      translation: language === "fr" ? "" : (els.composeTranslation?.value || "").trim(),
+      translation: language === "fr" ? "" : french,
       suspect,
       reason: "Publication créée en direct par l'enseignant.",
       likes: 4 + Math.floor(Math.random() * 15),
@@ -41047,16 +41141,20 @@ function bindEvents() {
   if (els.generateComposeText) els.generateComposeText.addEventListener("click", generateComposeText);
   if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", proposeComposeVisual);
   if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", () => {
-    resetUneditedComposeDraft();
     setComposeLanguage(els.composeLanguage?.value);
   });
   if (els.composeLanguage) els.composeLanguage.addEventListener("change", () => {
-    resetUneditedComposeDraft();
     setComposeLanguage(els.composeLanguage.value);
   });
-  if (els.composeText) els.composeText.addEventListener("input", () => {
-    if (state.composeDraft && els.composeText.value !== state.composeDraft.content) clearStaleComposeTranslation();
+  if (els.composeText) els.composeText.addEventListener("input", () => queueComposeTranslation());
+  if (els.composeTranslation) els.composeTranslation.addEventListener("input", () => {
+    cancelComposeTranslation();
+    const translated = Boolean(els.composeTranslation.value.trim());
+    showComposeTranslationStatus(translated ? "Traduction modifiée" : "",
+      !translated && Boolean(els.composeText?.value.trim()) && typeof globalThis.Translator?.create === "function");
   });
+  document.querySelector("#composeTranslate")?.addEventListener("click", () => queueComposeTranslation({ retry: true }));
+  els.composeDialog?.addEventListener("close", cancelComposeTranslation);
   if (els.composeMediaSelect) els.composeMediaSelect.addEventListener("change", previewSelectedComposeMedia);
   if (els.composeMediaSearch) {
     els.composeMediaSearch.addEventListener("input", renderComposeMediaOptions);

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261204d" />
+    <link rel="stylesheet" href="./styles.css?v=20261207d" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -122,7 +122,7 @@
           <label>Compte
             <select id="composeActorSelect"></select>
           </label>
-          <label>Langue du message
+          <label>Langue publiée
             <select id="composeLanguage">
               <option value="" selected>Langue du compte par défaut</option>
               <option value="fr">Français</option>
@@ -137,12 +137,20 @@
             </select>
           </label>
         </div>
-        <label>Message
-          <textarea id="composeText" rows="4" maxlength="520" dir="auto" placeholder="Rédiger ou générer la publication…"></textarea>
-        </label>
-        <label id="composeTranslationField" hidden>Traduction française
-          <textarea id="composeTranslation" rows="3" maxlength="520" lang="fr" dir="ltr"></textarea>
-        </label>
+        <div class="compose-copy">
+          <label>Message en français
+            <textarea id="composeText" rows="4" maxlength="520" lang="fr" dir="ltr"></textarea>
+          </label>
+          <div id="composeTranslationField" hidden>
+            <label><span id="composeTranslationLabel">Texte publié</span>
+              <textarea id="composeTranslation" rows="4" maxlength="1040" dir="auto"></textarea>
+            </label>
+            <div class="compose-translation-status">
+              <span id="composeTranslationStatus" class="helper" role="status"></span>
+              <button type="button" id="composeTranslate" class="text-button" hidden>Traduire</button>
+            </div>
+          </div>
+        </div>
         <div class="compose-actions">
           <button type="button" id="generateComposeText" class="text-button">Générer le texte</button>
           <button type="button" id="generateComposeVisual" class="text-button">Proposer un visuel</button>
@@ -227,6 +235,6 @@
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204d"></script>
-    <script src="./app.js?v=20261207c"></script>
+    <script src="./app.js?v=20261207d"></script>
   </body>
 </html>
