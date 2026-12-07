@@ -37918,6 +37918,7 @@ function normalizeSearchText(value) {
 
 function filteredPosts() {
   const q = normalizeSearchText(state.query);
+  const includeTranslation = isTeacherPage();
   return state.posts.filter((post) => {
     const matchesFilter =
       state.filter === "all" ||
@@ -37929,7 +37930,7 @@ function filteredPosts() {
       post.actor?.handle,
       post.actor?.bio,
       post.content,
-      post.translation,
+      includeTranslation ? post.translation : "",
       post.article?.title,
       ...(Array.isArray(post.article?.paragraphs) ? post.article.paragraphs : []),
       post.media?.title,
@@ -38239,7 +38240,7 @@ function renderComments(post) {
 }
 
 function renderPostTranslation(post) {
-  if (!post.translation || !post.language || post.language === "fr") return "";
+  if (!isTeacherPage() || !post.translation || !post.language || post.language === "fr") return "";
   const sourceLanguage = post.language === post.actor?.language
     ? accountLanguageLabel(post.actor) : accountLanguageLabel({ language: post.language });
   return `
@@ -40258,7 +40259,8 @@ async function announceLiveScenario(resetTimeline = false) {
 
 async function publishLivePost(post) {
   if (!isTeacherPage() || !liveSync.enabled) return;
-  const payload = { ...serializeTeacherPost(post), comments: post.comments || [] };
+  const { translation, translationLanguage, ...publicPost } = serializeTeacherPost(post);
+  const payload = { ...publicPost, comments: post.comments || [] };
   const room = liveSync.room;
   if (liveSync.mode === "shared") {
     const sharedPayload = await prepareSharedPostPayload(payload);
