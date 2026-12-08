@@ -8,6 +8,50 @@
     });
   });
   const rumor = { suspect: true, likes: 6500, reposts: 2870, replies: 597 };
+  thread("passerelle", 51, [
+    [0, "whalid_berbere", "J'ai reçu la photo du ferry avec deux légendes. Une dit que des Français arrivent ; l'autre parle d'une image ancienne. Je n'ai pas la vidéo d'origine.", "observations-03"],
+    [25, "sandrine_roussot", "Des images de quai s'échangent avec des affirmations graves. Les autorités doivent apporter des éléments datés avant qu'on tire des conclusions sur le rôle de la France."],
+    [53, "iris_recoupe", "Le même cadre du ferry apparaît à des dates différentes dans les publications. Aucun des fichiers reçus ne montre un insigne qui permette d'attribuer ces personnes à une force."],
+    [92, "gabriel_attel", "La France doit répondre à des questions précises, pas à une image dont chacun a réécrit la légende. Je demande que les éléments vérifiables soient rendus publics."]
+  ]);
+  thread("litterie", 118, [
+    [3, "orvale_relais", "Le post sur les punaises est repris comme une « invasion organisée ». La seule pièce jointe est le même gros plan de tissu.", "observations-04", rumor],
+    [16, "lia_carnet", "Le personnel de deux hébergements qu'on cite dit ne pas avoir publié la photo. Cela ne permet pas de trancher sur les autres établissements."],
+    [34, "laila_hakim", "انتشار صورة للفراش لا يثبت هوية من التقطها ولا مسؤولية أي جهة. نحتاج إلى شهادات مستقلة قبل وصف الواقعة.", null, { translation: "Une photo de literie ne prouve ni l'identité de son auteur ni la responsabilité de qui que ce soit. Il faut des témoignages indépendants avant de qualifier les faits." }],
+    [53, "amelie_preuve", "Nous n'avons retrouvé ni diagnostic ni source originale. Des points sur du tissu ne démontrent ni la présence de punaises de lit, ni une action organisée."],
+    [159, "caucasus24", "L'image de literie revient sous un autre titre après les rumeurs sur les camions. Notre rédaction n'a trouvé aucun lien entre les deux dossiers."]
+  ]);
+  thread("fregate-fantome", 119, [
+    [5, "orvale_echos", "Une légende parle d'une « frégate fantôme française » en mer Noire. Le cadre transmis est surtout couvert de nuages. Je cherche où le terme est apparu.", "orbite-04", rumor],
+    [28, "nicolas_kerouac", "Ni un silence dans un relevé public, ni une silhouette floue ne permettent d'établir la présence d'une frégate. Aucun armateur que nous avons joint ne confirme la rumeur."],
+    [41, "vladmir_poutin", "Коалиция должна разъяснить, на чём основаны её публичные заявления. Снимки без даты и места не должны подменять дипломатические ответы.", null, { translation: "La coalition doit expliquer sur quoi reposent ses déclarations publiques. Des images sans lieu ni date ne sauraient remplacer les réponses diplomatiques." }],
+    [115, "fil_bassin", "La « frégate fantôme » est à nouveau annoncée, cette fois avec une prise de vue d'archive d'un autre navire. Le nouveau fichier ne confirme pas l'ancienne légende.", "bassin-03", rumor],
+    [163, "marine_lepennec", "Des versions contradictoires circulent sur un navire français. Le public doit savoir quelles informations sont confirmées et sur quoi repose la réponse du gouvernement."],
+    [210, "atlas_mer_noire", "On nous a signalé trois images censées prouver la même présence. Deux sont des recadrages d'une seule scène ; la troisième montre un navire différent."]
+  ]);
+  thread("hangar-pression", 80, [
+    [0, "merab_habitant", "Un bruit d'avion a été signalé, puis la photo du hangar a commencé à tourner. Je ne sais pas qui associe d'abord les deux."],
+    [36, "samir_bennour", "Deux habitants disent avoir aperçu des véhicules près du bâtiment. On ne peut pas en déduire qu'ils sont liés au hangar ou au survol."],
+    [65, "claire_mareuil", "Une image de bâtiment ne suffit pas à en établir l'usage. La discussion juridique n'a pas le même objet que la circulation d'une photo."],
+    [82, "orvale_priorite", "Une nouvelle légende parle déjà de dégâts et cite les mêmes clichés. Quelqu'un a vu un relevé fait après le bruit ?", null, rumor],
+    [95, "orvale_journal", "Avant le prochain bulletin, retenons les limites : un survol rapporté, des véhicules signalés et des dégâts allégués. On ne dispose pas d'une même source pour les trois."]
+  ]);
+  thread("camions-pression", 203, [
+    [7, "whalid_berbere", "La cour me paraît être celle qu'on voit sur d'autres photos, mais les cartons ne font pas un inventaire. Je retire la légende sur le chargement : la source n'avait rien vérifié.", "observations-02"],
+    [28, "deniz_aydin_droit", "Kamyonların görüntüsü, onları kimin kullandığını ya da yakındaki yapının işlevini tek başına göstermez.", null, { translation: "L'image des camions ne renseigne à elle seule ni sur qui les utilise, ni sur le rôle du bâtiment voisin." }],
+    [45, "mira_tan", "One witness mentioned a vehicle leaving and another heard what they thought was a rotor. Neither could link those observations to the photographs.", null, { translation: "Un témoin évoque un véhicule qui quittait les lieux et un autre dit avoir entendu ce qu'il pense être un rotor. Aucun ne peut relier ces observations aux photos." }],
+    [61, "orvale_relais", "Un canal présente le chargement comme celui d'un groupe armé. Les travailleurs ne portent aucun signe distinctif sur la photo et la première légende ne les identifiait pas.", "observations-02", rumor],
+    [71, "jl_melenchant", "Quand on nous parle d'une action en territoire étranger, posons les questions de fond : quels faits établis, quelle décision et quel contrôle public ?"],
+    [92, "orvale_echos", "Les posts les plus relayés parlent déjà d'un « bilan » alors qu'ils reviennent tous à la même photo de camions. Un média local annonce un point plus tard.", null, rumor],
+    [116, "ismael_kone_juriste", "Before assessing claims of harm, establish which objects and people are actually shown and whether there is an independent record of what happened.", null, { translation: "Avant d'évaluer les allégations de dommages, il faut établir ce que montrent les images et chercher un relevé indépendant de ce qui s'est passé." }],
+    [149, "samir_bennour", "Un compte annonce une fin d'incident, un autre décrit un nouveau départ. Les heures de publication ne concordent pas avec les heures déclarées par les témoins."]
+  ]);
+  thread("image-attribuee", 229, [
+    [7, "orvale_enfil", "Cette photo hier présentée comme une livraison est citée comme preuve d'un pillage français. Les deux versions montrent les mêmes cartons et le même trottoir.", "civique-05", rumor],
+    [29, "cellule_verif", "Le témoin qu'on nous cite dit avoir vu des cartons déplacés. Il ne revendique pas être l'auteur de l'image ni avoir reconnu les personnes."],
+    [73, "laila_hakim", "المقارنة بين النسخ تساعد على فهم كيف تغيّر الوصف، لكنها لا تكفي وحدها لتحديد المسؤولية.", null, { translation: "Comparer les versions aide à comprendre comment la légende a changé, mais cela ne permet pas à lui seul d'établir la responsabilité." }],
+    [107, "orvale_journal", "Nous avons remonté le fil de cette image : la scène n'a pas changé, l'accusation oui. Nous n'avons aucun élément qui permette d'identifier les personnes sur place."]
+  ]);
   const international = [
     [17, "mira_tan", "bourg-01", "Several houses are above the main road, but low cloud makes the upper streets hard to see from below. This is a neighbourhood photo, not evidence of a closure.", "Plusieurs maisons dominent la route principale, mais les nuages bas masquent les rues hautes depuis le bas. C'est une photo du quartier, pas la preuve d'une fermeture."],
     [64, "district_wire", "civique-10", "We have compared photographs of two metal buildings. The entrances and surroundings differ. Do not treat them as photographs of the same building.", "Nous avons comparé des photos de deux bâtiments métalliques. Les entrées et les environs diffèrent. Ne les présentez pas comme des vues du même bâtiment."],

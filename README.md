@@ -52,7 +52,7 @@ La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni confi
 
 Le choix du scénario reste côté enseignant. **M4 · CAUCASIANLAND** se déroule dans le district d'Orvale après la prise de contrôle du pays par REDLAND. Il comporte deux temps de trois heures : **Dossier objectif 1 · Hangar**, puis **Dossier objectif 2 · Camions**. Il ne remplace pas le scénario REDLAND.
 
-Dans **Créer un post**, le menu **Inject du temps en cours** charge un brouillon avec son compte et, selon le cas, son visuel. Rien n'est envoyé avant de cliquer sur **Publier dans le fil élève**. Les images du hangar, de la rue, de la note recadrée, des véhicules, du ciel et des silhouettes en mer ont été créées pour M4. Les deux cartes de contexte utilisent les contours physiques de [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/). Aucun document du brief n'est publié.
+Dans **Créer un post**, choisis le compte, écris le message et sélectionne éventuellement un visuel. Rien n'est envoyé avant de cliquer sur **Publier dans le fil élève**. Les images du hangar, de la rue, de la note recadrée, des véhicules, du ciel et des silhouettes en mer ont été créées pour M4. Les deux cartes de contexte utilisent les contours physiques de [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/). Aucun document du brief n'est publié.
 
 ### Banque M4 · CAUCASIANLAND
 
@@ -64,7 +64,9 @@ Dans **Créer un post**, **Rechercher un visuel** accepte notamment « rafale »
 
 La seconde édition ajoute 36 scènes synthétiques à la banque : conférences de presse et entretiens des intervenants fictifs ; marché, minibus et rassemblements dans les contreforts du Caucase ; photos de côte, travail des rédactions et scènes du quotidien. Elles sont enregistrées sous `assets/evidence/m4-diplomatie-*.jpg`, `assets/evidence/m4-matin-*.jpg` et `assets/evidence/m4-bassin-*.jpg`. Le fil réutilise des visuels pertinents après leur introduction, en variant les reprises et en gardant la séparation entre les deux temps. Les déclarations attribuées à REDLAND et à Damas sont écrites pour l'exercice et ne correspondent à aucun communiqué réel. Les publications apparaissent dans leur langue originale côté élève ; les traductions des brouillons restent côté enseignant.
 
-Dans **Séance en direct**, copie le lien élève, même avant le lancement. **Page élève** ouvre ce même fil. **Publier dans le fil élève** transmet le message indépendamment du chronomètre : avant le lancement, pendant une pause et après son arrêt. Le même lien reste utilisable au changement de temps. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
+La progression suit le déroulé général du brief : doute autour d'un hangar et des survols, puis observations contradictoires autour de véhicules, pression médiatique et bilan incertain. Les rumeurs de débarquement, de frégate et de « punaises de lit » sont traitées comme des affirmations à vérifier. L'évolution des légendes d'une même photo s'inspire du type de problème documenté dans [le retour d'expérience du ministère sur Gossi](https://www.defense.gouv.fr/actualites/desinformation-arme-guerre), sans reprendre ses images ni ses scènes. Les nouvelles illustrations ont été générées avec l'outil d'image intégré : hangar générique, camions et cartons, silhouettes près d'un ferry, tissu mal identifié (`assets/evidence/m4-observations-*.jpg`) et quatre portraits de juristes fictifs (`assets/avatars/m4-juriste-*.jpg`). Ni les supports instructeurs, ni leurs coordonnées ou repères d'engagement n'ont été intégrés au site.
+
+Dans **Séance en direct**, copie le lien court élève, même avant le lancement. **Page élève** ouvre ce même fil. Le lien court utilise `e.html#…` : il ne demande pas de saisir un code dans une deuxième étape. Les anciennes adresses continuent d'ouvrir la même séance. **Publier dans le fil élève** transmet le message indépendamment du chronomètre : avant le lancement, pendant une pause et après son arrêt. Côté élève, **Actualiser** récupère les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
 
 Le fil partagé est propre au scénario et au navigateur enseignant qui l'a créé. Conserve ce navigateur pour publier dans le même fil. Le relais conserve les publications temporairement ; ce fil n'est pas une archive permanente.
 
@@ -104,7 +106,6 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `m4-orvale-voices.js`
 - `m4-orvale-media.js`
 - `m4-orvale-threads.js`
-- `m4-orvale-injects.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`

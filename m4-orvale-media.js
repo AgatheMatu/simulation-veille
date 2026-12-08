@@ -301,5 +301,11 @@
     [262, "lina_manalive", "Manette et casque de jeu sur un bureau", "Débat de joueurs : rouler en écoutant la radio dans GTA VI ou se téléporter à la mission ? Ma manette a déjà choisi.", "gta vi jeu console"],
     [300, "farid_comedie", "Public devant une petite salle de spectacle", "Guichet ouvert. Le spectacle commencera dès que les manteaux auront trouvé une place.", "culture humour stand-up"]
   ]);
+  sheet("observations", "CAUCASIANLAND · Hangar, camions et images contestées", [
+    [107, "whalid_berbere", "Hangar de tôle derrière des peupliers", "On m'a envoyé ce cliché du hangar. La toiture se distingue, mais la photo ne montre ni ce qui est à l'intérieur ni pourquoi elle a été prise. Je n'ai pas encore retrouvé son auteur.", "hangar observation archives whalid"],
+    [198, "caucasus24", "Camions bâchés et manutention de cartons", "Des cartons sont déplacés près de camions lourds. Les versions qui circulent ne s'accordent ni sur leur propriétaire ni sur le contenu des colis.", "camions convoi cartons livraison"],
+    [48, "orvale_enfil", "Silhouettes en tenue près d'une passerelle de ferry", "Le titre qui circule annonce un débarquement de militaires français. Dans le brouillard, on distingue des silhouettes en tenue et une passerelle ; aucune marque nationale n'est lisible.", "militaires debarquement ferry france port", true],
+    [116, "orvale_priorite", "Petits points sombres sur un tissu clair", "Un compte assure que des Français auraient apporté des punaises de lit pour s'installer dans la région. Il joint cette photo de literie. Aucun prélèvement ni témoignage indépendant n'est cité.", "punaises lit rumeur literie france", true]
+  ]);
   data.mediaBank = bank;
 })();

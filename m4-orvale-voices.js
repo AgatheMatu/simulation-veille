@@ -114,6 +114,23 @@
     add(handle, name, group, bio, language, avatar, index + biographies.length);
   });
   add("donald_tromp", "Donald Tromp", politics, "President of Ameria in the exercise. Official statements and policy announcements.", "en", "avatar_political_donald_tromp.jpg", 69);
+  add("vladmir_poutin", "Vladmir Poutin", politics, "Президент России в рамках учения. Публичные выступления и заявления.", "ru", "avatar_political_vladmir_poutin.jpg", 70);
+  add("gabriel_attel", "Gabriel Attel", politics, "Responsable politique français. Contrôle parlementaire et affaires européennes.", "fr", "avatar_political_gabriel_attel.jpg", 71);
+  add("marine_lepennec", "Marine Le Pennec", politics, "Responsable politique française. Affaires étrangères et contrôle de l'action publique.", "fr", "avatar_political_marine_lepennec.jpg", 72);
+  add("sandrine_roussot", "Sandrine Roussot", politics, "Députée française. Travail sur l'accès des secours et les questions internationales.", "fr", "avatar_political_sandrine_roussot.jpg", 73);
+  add("jl_melenchant", "J.-L. Mélenchant", politics, "Responsable politique français. Diplomatie, rôle du Parlement et politique extérieure.", "fr", "avatar_political_jl_melenchant.jpg", 74);
+  add("whalid_berbere", "Whalid le Berber", "Témoins et correspondants indépendants", "Chroniqueur malien. Je transmets parfois des images qu'on m'envoie ; les originaux ne sont pas toujours accessibles.", "fr", "avatar_human_whalid_berbere.jpg", 75);
+  const lawyers = [
+    ["claire_mareuil", "Claire Mareuil", "Professeure de droit international humanitaire. Je sépare les faits établis de leur qualification juridique.", "fr"],
+    ["ismael_kone_juriste", "Ismaël Koné", "International law scholar. Civilian protection, public reporting and evidence.", "en"],
+    ["deniz_aydin_droit", "Deniz Aydın", "Uluslararası hukuk araştırmacısı. Sivil koruma ve açık kaynaklar.", "tr"],
+    ["laila_hakim", "Laila Hakim", "باحثة في القانون الدولي الإنساني وحماية المدنيين. أتابع كيفية توثيق الشهادات.", "ar"]
+  ];
+  lawyers.forEach(([handle, name, bio, language], index) => {
+    const avatar = `m4-juriste-0${index + 1}.jpg`;
+    avatarSources[avatar] = `./assets/avatars/${avatar}`;
+    add(handle, name, "Droit international et protection des civils", bio, language, avatar, 76 + index);
+  });
 
   const byHandle = new Map(scenario.actors.map((actor) => [actor.handle.slice(1), actor]));
   data.addPost = (minute, slug, handle, content, options = {}) => {
