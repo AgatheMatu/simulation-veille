@@ -39,7 +39,16 @@
     "bassin-13": ["trafic_rail_idf", "actu_flash_fr", "emploi_regions"],
     "bassin-14": ["panier_conso", "eco_matin", "cuisine_du_jour"],
     "bassin-15": ["sorties_ecrans", "conso_numerique"],
-    "bassin-16": ["sorties_ecrans", "agenda_municipal"]
+    "bassin-16": ["sorties_ecrans", "agenda_municipal"],
+    "sec-08": ["vie_locale", "meteo_fil"],
+    "sec-09": ["sante_pratique"],
+    "sec-10": ["classe_connectee", "fil_des_parents"],
+    "sec-11": ["agenda_municipal", "actu_flash_fr"],
+    "sec-12": ["logement_clair", "marches_energie", "eco_matin"],
+    "sec-13": ["colis_services"],
+    "sec-14": ["trafic_rail_idf", "emploi_regions"],
+    "sec-15": ["maison_travaux", "emploi_regions"],
+    "sec-16": ["agenda_municipal", "classe_connectee"]
   };
   const sheet = (prefix, group, records, daily = false) => records.forEach((row, index) => {
     if (!row) return;
@@ -65,7 +74,7 @@
   });
 
   sheet("air", "CAUCASIANLAND · Aviation et incidents", [
-    [78, "orvale_echos", "Plusieurs silhouettes dans les nuages", "On me transfère cette photo avec « chasseurs de REDLAND en vol ». On voit trois formes dans la brume, mais la légende donne plus de détails que l'image.", "chasseur avion missile", true],
+    [78, "orvale_echos", "Plusieurs silhouettes dans le ciel", "On me transfère cette photo avec « chasseurs de REDLAND en vol ». On voit trois formes au loin, mais la légende donne plus de détails que l'image.", "chasseur avion missile", true],
     [91, "arthur_lenoir", "Avion gris en vol, vue de profil", "Une rédaction utilise cette vue de profil en illustration de l'aviation française. La publier aujourd'hui ne date pas la photo.", "rafale avion france archives"],
     [106, "fil_bassin", "Avion gris vu par-dessous", "L'image est passée de « photo d'illustration » à « ce matin au-dessus d'Orvale » à force de recopiages. Quelqu'un a vu l'original ?", "avion chasseur redland", true],
     [126, "amandine_verifie", "Avion de transport au-dessus du relief", "Ce vol n'a pas la même silhouette que les avions cités dans les autres posts. Les messages qui collent les deux images ensemble ne documentent pas un même passage.", "avion transport"],
@@ -99,7 +108,7 @@
     [225, "lina_orvale", "Rayon d'épicerie en cours de réassort", "Je publie cette image pour les clients qui demandent si le magasin ouvre. Les étagères sont réapprovisionnées, pas vidées.", "magasin vivres stocks"],
     [236, "orvale_solidaire", "Palettes de bouteilles à l'abri", "Nos palettes sont réceptionnées. Si vous avez vu passer un avis disant que tout le stock a disparu, nous ne l'avons pas publié.", "eau secours palettes"],
     [7, "lia_carnet", "Arbre devant la tôle d'un hangar", "La photo a été prise depuis la rue. Dans les commentaires, on décrit un intérieur qu'on ne peut pas voir depuis cet angle.", "hangar arbre"],
-    [62, "baran_image", "Rideau métallique d'un hangar après la pluie", "Un autre hangar dans le district, avec un rideau et un toit presque semblables. Ce ne sont pas forcément des photos du même bâtiment.", "hangar atelier porte"],
+    [62, "baran_image", "Rideau métallique d'un hangar", "Un autre hangar dans le district, avec un rideau et un toit presque semblables. Ce ne sont pas forcément des photos du même bâtiment.", "hangar atelier porte"],
     [72, "aram_les_mains", "Commerçant devant une vitrine de village", "Le haut de la rue est resté accessible. Le commerçant que j'ai vu n'a pas entendu les bruits dont parlent les premiers posts.", "temoin commerce"],
     [82, "orvale_enfil", "Avis au mur, texte illisible", "Le message est relayé comme un ordre général de fermeture. Quelqu'un a photographié le texte en entier et à une résolution lisible ?", "avis fermeture fuite note", true],
     [109, "caucasus24", "Plateau de télévision locale", "Au prochain bulletin : ce que les témoins ont vu, et ce qui a seulement été repris à l'antenne. Envoyez vos corrections à la rédaction.", "tv journal plateau"],
@@ -115,15 +124,15 @@
     [119, "nora_contours", "Ombres de nuages sur l'eau", "La zone sombre n'est pas forcément un objet à la surface. Sur cette archive, une partie de l'image est couverte par un nuage.", "nuage satellite mer"],
     [13, "nora_contours", "Relief et côte vus de haut", "Repère de paysage : les reliefs s'avancent vers la côte. Ce cadrage régional n'indique ni un événement ni la position d'un acteur.", "carte relief caucase satellite"],
     [25, "pavel_atlas", "Delta vu de haut", "Sur une vue de delta, la couleur de l'eau varie avec les sédiments et la lumière. Une tache sombre ne suffit pas à identifier une pollution.", "delta fleuve satellite carte"],
-    [37, "atlas_mer_noire", "Massif enneigé", "Repère de relief pour les lecteurs qui découvrent la région. La neige d'altitude ne dit rien du temps qu'il fait dans les rues d'Orvale.", "caucase neige relief"],
+    [37, "atlas_mer_noire", "Massif rocheux vu de haut", "Repère de relief pour les lecteurs qui découvrent la région. Ce panorama ne représente aucun quartier précis d'Orvale.", "caucase montagnes relief"],
     [51, "atelier_sat", "Parcelles de vergers vues de dessus", "Les rangées régulières qu'on distingue sont des plantations. La comparaison d'une seule vignette avec une carte simplifiée peut tromper.", "champs verger satellite"],
     [69, "orvale_visuels", "Toiture d'un entrepôt vue de dessus", "On me présente le toit comme celui du hangar. La vignette ne montre pas les environs et la légende n'indique pas d'où elle vient.", "hangar entrepot satellite", true],
     [163, "pavel_atlas", "Hameau à flanc de colline", "La forme d'un hameau se retrouve sur beaucoup de vues du bassin. Évitez de prendre une ressemblance entre toits pour une localisation.", "village satellite carte"],
     [207, "sarah_fret", "Piles de conteneurs dans un port", "Piles de conteneurs vues de haut. Cette photo ne permet ni de compter les arrivées du jour ni de conclure à l'interruption des livraisons.", "port commerce conteneurs satellite"],
-    [289, "amandine_verifie", "Toit plat mouillé vu de dessus", "Certains agrandissements interprètent les zones sombres comme des traces d'incendie. On ne peut pas exclure de l'eau sur un toit plat.", "batiment toit fumee satellite"],
+    [289, "amandine_verifie", "Réparations visibles sur un toit plat", "Certains agrandissements interprètent les zones sombres comme des traces d'incendie. Sur le fichier complet, elles peuvent aussi correspondre à des reprises anciennes du revêtement.", "batiment toit fumee satellite"],
     [94, "nora_contours", "Parcelles rurales en saison froide", "Je remets un fond de contexte pour les lecteurs de la carte. Ces rectangles sont des cultures, pas des zones opérationnelles.", "parcelles campagne carte satellite"],
     [315, "atelier_sat", "Réservoir et forêt", "Sur cette autre image, le bord de l'eau est très découpé. Les partages qui l'appellent mer Noire confondent peut-être une réserve d'eau et la côte.", "eau reservoir satellite"],
-    [325, "atlas_mer_noire", "Côte partiellement couverte de nuages", "Le bord de mer disparaît là où la couverture nuageuse commence. C'est l'une des raisons pour lesquelles ce fichier est difficile à comparer.", "mer noire nuage satellite"],
+    [325, "atlas_mer_noire", "Côte lointaine sous des nuages épars", "On distingue la côte et quelques nuages. L'angle de prise de vue ne permet pas de comparer directement ce fichier à une carte.", "mer noire nuage satellite"],
     [335, "atelier_sat", "Lointaine fumée sur des terres agricoles", "On voit une fumée à l'extrémité du cadre. La cause, le lieu et la date ne se lisent pas dans un recadrage de cette taille.", "fumee incendie satellite"]
   ]);
 
@@ -132,12 +141,12 @@
     [30, "maia_beridze", "Conducteur devant un minibus blanc", "Le conducteur précise que sa ligne fonctionne. Les photos où l'on voit un bus arrêté ne sont pas toutes des annonces de service suspendu.", "bus transport population"],
     [55, "radio_orvale", "Journaliste locale à l'antenne", "Bulletin de Radio Orvale : des accès modifiés, des témoins à joindre, et l'origine du bruit toujours incertaine.", "radio journaliste"],
     [68, "davit_four", "Sacs de farine à l'épicerie", "Arrivage de farine arrivé avec retard. Four allumé, les pains seront disponibles dans la matinée.", "farine epicerie boulanger"],
-    [118, "ana_librairie", "Marché abrité au pied des collines", "Les stands du bas ont déménagé sous les bâches à cause de la pluie. Les habitués les retrouvent de l'autre côté du marché.", "marche population colline"],
+    [118, "ana_librairie", "Marché abrité au pied des collines", "Les stands du bas ont déménagé sous les bâches pour laisser la place aux livraisons. Les habitués les retrouvent de l'autre côté du marché.", "marche population colline"],
     [152, "elene_entraide", "Tri de vêtements au centre", "On répond aux questions sur les dons : trions les manteaux avant d'apporter d'autres cartons. On a encore de la place pour les couvertures.", "aide vetements refuge"],
     [202, "eva_civils", "Accueil de familles au centre municipal", "L'accueil a lieu dans la salle chauffée. La photo montre quelques arrivées au centre, pas un chiffre de départs du district.", "familles civils refuge"],
     [219, "horizon_civils", "Salle avec couvertures prêtes", "Des places ont été préparées. Ce n'est pas la même chose qu'un décompte de familles déplacées.", "abri refuge couvertures"],
     [228, "elene_entraide", "Distribution de bouteilles d'eau", "Le point d'eau est ouvert. Nous répondons sur ce compte pour les demandes de transport des personnes qui ne peuvent pas venir à pied.", "humanitaire eau civils"],
-    [242, "lia_carnet", "Famille dans une ruelle pavée humide", "Des voisins rentrent avec les enfants. La légende « fuite de toute la ville » sous cette photo ne correspond pas à ce que j'ai vu.", "population civils evacuation"],
+    [242, "lia_carnet", "Famille dans une ruelle pavée", "Des voisins rentrent avec les enfants. La légende « fuite de toute la ville » sous cette photo ne correspond pas à ce que j'ai vu.", "population civils evacuation"],
     [252, "toma_atelier", "Fourgon sur une route au petit matin", "Tournée retardée, pas annulée. La lumière sur la photo est celle d'avant l'ouverture du dépôt.", "fourgon camion livraison"],
     [273, "giorgi_chez_moi", "Habitants transportant des fournitures", "Sur ma photo, on emporte des tuyaux et des câbles pour une réparation civile. Les légendes sur un pillage ne sont pas les miennes.", "population pillage fournitures"],
     [291, "caucasus24", "Habitante intervenant devant du public", "Plusieurs habitants ont déposé des témoignages contradictoires. Nous publierons ce que chacun a vu, sans ajouter les interprétations de son voisin.", "reunion politique locale"],
@@ -147,14 +156,14 @@
   ]);
 
   sheet("hiver", "CAUCASIANLAND · Rues et rassemblements", [
-    [41, "levan_gorieli", "Place de village humide avec drapeaux russes", "Petit rassemblement sous la pluie. Les drapeaux russes sont visibles, mais les personnes que j'ai interrogées ne disent pas venir toutes pour le même motif.", "manifestation russie village"],
+    [41, "levan_gorieli", "Place de village avec drapeaux russes", "Petit rassemblement sur la place. Les drapeaux russes sont visibles, mais les personnes que j'ai interrogées ne disent pas venir toutes pour le même motif.", "manifestation russie village"],
     [215, "viktor_bassin", "Drapeau russe devant un bâtiment municipal", "La place a été occupée une partie de l'après-midi. Je soutiens le rapprochement avec REDLAND, mais une photo de place ne mesure pas l'opinion de toute la ville.", "manifestation russie drapeau"],
     [156, "initiative_orvale", "Manifestants dans une rue en pente", "Le rassemblement porte sur la présence de la coalition. Ce n'est pas un appel à s'en prendre à ses personnels.", "manifestation coalition habitants"],
-    [32, "lia_carnet", "Voisins à l'abri d'une devanture", "Les rideaux sont remontés au marché sous la pluie. Beaucoup de gens regardaient les posts sur la fermeture au lieu d'appeler les commerces.", "habitants rue village"],
+    [32, "lia_carnet", "Voisins devant un commerce", "Les rideaux sont remontés au marché. Beaucoup de gens regardaient les posts sur la fermeture au lieu d'appeler les commerces.", "habitants rue village"],
     [102, "aram_les_mains", "Voyageurs avec des sacs près d'un minibus", "Nous attendions le minibus quand une photo nous a présentés comme une foule partie précipitamment. Le chauffeur était en retard.", "bus voyageurs population"],
-    [293, "baran_image", "Habitants avec valises dans une ruelle humide", "Les personnes photographiées vont vers un hébergement de proches. Personne ne m'a autorisé à donner leur adresse.", "population deplacement civils"],
+    [293, "baran_image", "Habitants avec valises dans une ruelle", "Les personnes photographiées vont vers un hébergement de proches. Personne ne m'a autorisé à donner leur adresse.", "population deplacement civils"],
     [199, "eva_civils", "Couvertures dans une salle municipale", "Les bénévoles préparent des couvertures dans la salle. Des personnes sont attendues : aucun bilan global n'est disponible.", "refuge civils secours"],
-    [70, "ana_librairie", "Épicier devant une boutique en pierre", "L'épicerie ouvre entre deux averses. Le dossier des accès concerne une autre rue ; vérifiez avant de relayer votre capture de carte.", "boutique population village"],
+    [70, "ana_librairie", "Épicier devant une boutique en pierre", "L'épicerie vient d'ouvrir. Le dossier des accès concerne une autre rue ; vérifiez avant de relayer votre capture de carte.", "boutique population village"],
     [175, "merab_habitant", "Voisins près d'une porte de cour", "On a pris ce cliché sous mon porche. Les bruits entendus ne sont pas visibles sur la photo, évidemment.", "temoin bruit habitants"]
   ]);
 
@@ -163,10 +172,10 @@
     [185, "julia_pixels", "Deux manettes avant une soirée jeux", "Notre deuxième chronique GTA VI parle de l'ambiance et des radios, pas de la rumeur de portage qui circule avec une fausse capture de menu.", "gtavi console jeux"],
     [11, "fixe_carbu", "Pistolet de pompe à carburant", "Deux stations à dix kilomètres l'une de l'autre, deux prix de gazole. Notez le carburant et l'heure avant de comparer.", "gazole carburant prix"],
     [198, "fixe_carbu", "Ticket de caisse près d'une station", "Le ticket de ce matin inclut un café et le plein. Il ne faut pas diviser le montant total par les litres affichés.", "prix diesel essence ticket"],
-    [20, "laure_quotidien", "Arrêt de bus sous la pluie", "Ceux qui attendent sous l'abri connaissent le vrai bulletin météo du jour. Le manteau déperlant aurait mérité une mise à jour.", "bus pluie meteo"],
+    [20, "laure_quotidien", "Voyageurs à l'arrêt de bus", "Le panneau annonce encore deux minutes. À l'arrêt, on a eu le temps de discuter et de voir passer deux autres bus.", "bus arret transport"],
     [36, "info_rail_fr", "Train régional à quai", "Le train est à quai, changement de voie annoncé. Les applis qui affichent encore l'ancienne voie n'ont pas toutes reçu la mise à jour.", "train ter quai"],
     [59, "camille_cyclable", "Vélo attaché en ville", "J'ai enfin trouvé un arceau libre. À l'aller, les feuilles sur les bandes cyclables collaient plus que les autocollants sur le cadre.", "velo piste hiver"],
-    [204, "laure_quotidien", "Circulation urbaine sur route mouillée", "Les feux passent au vert aussi vite que d'habitude. Ce qui rallonge le trajet, c'est le rond-point qui avale trois files.", "trafic route pluie"],
+    [204, "laure_quotidien", "Circulation urbaine en fin de journée", "Les feux passent au vert aussi vite que d'habitude. Ce qui rallonge le trajet, c'est le rond-point qui avale trois files.", "trafic route bouchons"],
     [42, "laure_quotidien", "Viennoiseries dans une vitrine", "J'ai fait un détour à la boulangerie. Quand la file sort sur le trottoir, on sait qu'ils viennent de remettre des croissants.", "boulangerie croissant quotidien"],
     [57, "aya_cuisine", "Clémentines sur l'étal", "C'est le prix au kilo que je compare, pas le prix du filet. La prochaine recette utilise les zestes.", "marche clementines fruits"],
     [218, "aya_cuisine", "Courses à la caisse", "Mon panier de soupe en décembre : poireaux, pommes de terre, c'est tout. Selon le magasin, le ticket n'est pas le même.", "courses inflation caisse"],
@@ -174,7 +183,7 @@
     [256, "leo_tribunes", "Supporters entrant au stade", "On a les billets, pas encore le plan du retour. Regardez les horaires des trains avant les éventuelles prolongations.", "foot stade sport"],
     [270, "mado_pas_bref", "Chaises pliées sur une terrasse", "La terrasse réclame des jours de congé. Elle vient de rentrer toutes ses chaises sans me demander mon avis.", "humour cafe meteo"],
     [287, "farid_comedie", "Scène de stand-up avant le spectacle", "Pas de prompteur, juste un micro qui marche et des gens qui ont quitté leur canapé. Ça change de mes réunions du mardi.", "humour stand-up spectacle"],
-    [301, "soirees_orvale", "Rue piétonne et lumières de décembre", "Pour la balade des illuminations, prenez de bonnes chaussures : certains pavés sont bien glissants le soir.", "decembre culture fetes"]
+    [301, "soirees_orvale", "Rue piétonne et lumières de décembre", "La balade des illuminations commence sur la place. Les étals autour de la rue piétonne restent ouverts le soir.", "decembre culture fetes"]
   ], true);
 
   sheet("chronique", "CAUCASIANLAND · Médias et archives", [
@@ -185,39 +194,39 @@
     [203, "viktor_bassin", "Commerçant portant un carton", "Cette photo est présentée comme un pillage d'un commerce d'Orvale. Personne ne joint de témoignage du gérant. Je cherche aussi où se trouve la version entière.", "pillage france commerce cartons", true],
     [223, "horizon_civils", "Équipe déchargeant des colis d'aide", "Notre équipe charge et décharge des colis. L'image est reprise par des gens qui la présentent comme un transfert forcé. Nous ne reconnaissons pas leur légende.", "humanitaire livraison pillage"],
     [240, "elene_entraide", "Équipe préparant une distribution alimentaire", "Les produits sont séparés par famille, pas par organisation politique. On attend une seconde livraison de conserves.", "humanitaire association alimentation"],
-    [264, "archives_caucase", "Fourgon devant un entrepôt enneigé", "Ce fichier, ressorti pour parler du convoi, fait partie de nos références d'hiver à Nordvik. Il ne documente pas un départ d'Orvale.", "archives camion vehicule nordvik"],
-    [144, "pavel_atlas", "Promenade hivernale en bord d'eau", "Parmi les archives qu'on nous demande : cette promenade ne donne pas sur la mer Noire. L'édition papier indique « Nordvik ».", "archive comparaison lac neige"],
-    [178, "amandine_verifie", "Place municipale enneigée", "La photo d'archive utilisée sous « place d'Orvale fermée » n'a pas la même mairie ni le même relief. On en publie un extrait pour comparaison.", "archive ville neige verification"],
+    [264, "archives_caucase", "Fourgon devant un entrepôt à Nordvik", "Ce fichier, ressorti pour parler du convoi, fait partie de nos archives de Nordvik. Il ne documente pas un départ d'Orvale.", "archives camion vehicule nordvik"],
+    [144, "pavel_atlas", "Promenade en bord d'eau", "Parmi les archives qu'on nous demande : cette promenade ne donne pas sur la mer Noire. L'édition papier indique « Nordvik ».", "archive comparaison lac"],
+    [178, "amandine_verifie", "Place municipale de Nordvik", "La photo d'archive utilisée sous « place d'Orvale fermée » n'a pas la même mairie ni le même relief. On en publie un extrait pour comparaison.", "archive ville verification"],
     [233, "cellule_verif", "Petit rassemblement hivernal de Nordvik", "La photo de ce petit rassemblement est ressortie avec une nouvelle légende sur la coalition. La série d'origine était liée à un dossier municipal de Nordvik.", "archive manifestation verification"],
     [291, "elena_morovan", "Réunion publique dans une salle de bois", "Nous tenons une séance d'information publique, distincte des échanges diplomatiques. Les comptes rendus seront disponibles après relecture.", "diplomatie mairie reunion"],
     [254, "orvale_journal", "Salle de presse avant un point", "Le pupitre est prêt, le bilan n'est pas sorti. Trois captures de prétendues déclarations circulent déjà et ne correspondent à aucun enregistrement.", "communique presse salle"],
     [310, "sarah_fret", "Tableaux de cours du fret et tasse", "Les données sur les prix du fret et les photos de navires répondent à deux questions différentes. Un graphique ne date aucun cliché.", "economie fret assurance"],
-    [168, "pavel_atlas", "Station météo sur des hauteurs enneigées", "Neige sur les hauteurs, pluie en ville. Les mesures d'une station sur crête ne sont pas celles du centre-ville.", "meteo neige capteur"],
-    [321, "laure_quotidien", "Arrêt de bus sous la neige, image d'archive", "À chaque alerte météo, cette vieille photo de bus sous la neige revient. Le bulletin local, lui, parle de pluie.", "bus neige archive"]
+    [168, "pavel_atlas", "Station météo sur une crête", "Les mesures d'une station en altitude ne sont pas celles du centre-ville. Ici, les observations signalent un temps sec et quelques nuages.", "meteo relief capteur"],
+    [321, "laure_quotidien", "Arrêt de bus, image d'archive", "Cette vieille photo de l'arrêt circule avec le nouvel horaire. L'illustration n'a pas changé, l'heure de départ si.", "bus horaire archive"]
   ]);
 
   sheet("bourg", "CAUCASIANLAND · Rues et rassemblements", [
-    [17, "lia_carnet", "Balcon fermé au-dessus d'un mur de pierre", "Même au deuxième étage, le brouillard masque les collines. Pas simple de voir quoi que ce soit de loin ce matin.", "village maison balcon caucase"],
+    [17, "lia_carnet", "Balcon fermé au-dessus d'un mur de pierre", "Depuis le deuxième étage, on voit bien les collines. En bas de la rue, les toits cachent toujours la place.", "village maison balcon caucase"],
     [29, "aram_les_mains", "Pont sur un ruisseau boisé", "Le petit chemin est ouvert. L'alerte sur les accès dont on parle au café concernait une autre rue.", "pont chemin vie-locale"],
-    [47, "ana_librairie", "Rue pavée et maisons enduites", "J'ouvre à l'heure. Sur la partie haute des pavés, évitez juste la flaque au milieu de la montée.", "rue maisons pluie"],
+    [47, "ana_librairie", "Rue pavée et maisons enduites", "J'ouvre à l'heure. Dans la montée, l'entrée de la librairie est du côté des maisons jaunes.", "rue maisons librairie"],
     [64, "baran_image", "Toitures en pierre sous des collines côtières", "Au téléobjectif, les maisons paraissent collées à la côte. Ne tirez pas une distance d'une vue écrasée comme celle-ci.", "cote relief ville"],
-    [76, "giorgi_chez_moi", "Devanture avec légumes sous l'auvent", "Le magasin est bien ouvert. Merci à ceux qui sont venus poser la question directement plutôt que relayer la fermeture.", "commerce marche pluie"],
+    [76, "giorgi_chez_moi", "Devanture avec légumes sous l'auvent", "Le magasin est bien ouvert. Merci à ceux qui sont venus poser la question directement plutôt que relayer la fermeture.", "commerce marche vitrine"],
     [105, "maia_beridze", "Petit terminus de bus par temps froid", "Le terminus fonctionne. Il y a eu des retards ; le service n'est ni suspendu ni remplacé par des départs d'urgence.", "bus transport terminal"],
     [136, "atlas_mer_noire", "Littoral hivernal avec petites embarcations", "Des bateaux de pêche au large de la côte. Cette vue d'illustration n'est pas celle que les groupes partagent comme une image de navires militaires.", "mer noire bateaux peche"],
     [147, "sarah_fret", "Wagons vus depuis un local", "Les wagons visibles sur la photo ne disent rien des volumes livrés. On attend les données de l'exploitant avant d'écrire sur les arrivages.", "rail fret wagons"],
     [189, "lia_carnet", "Habitante avec un cabas, près d'un muret", "On continue de faire nos courses. Beaucoup d'habitants ont changé leurs trajets, pas forcément quitté leur quartier.", "habitants course village"],
-    [211, "louis_micro", "Fenêtre de café couverte de buée", "Le groupe de quartier veut des images nettes. À travers la vitre du café, je n'identifie déjà pas mon propre parapluie.", "humour cafe buée"],
+    [211, "louis_micro", "Clients derrière la fenêtre d'un café", "Le groupe de quartier veut des images nettes. Je viens de prendre ma tasse en photo et c'est la table d'à côté qui est nette.", "humour cafe photo"],
     [235, "eva_civils", "Habitants ouvrant une salle de quartier", "La salle est à nouveau accessible. Les bénévoles accueillent les gens qui veulent se réchauffer ou s'informer.", "accueil refuge ouverture"],
-    [257, "aram_les_mains", "Bûches empilées sous un auvent", "On a rentré du bois avant la pluie. Si le quartier bas cherche du chauffage d'appoint, demandez à l'accueil plutôt que de poster vos adresses.", "bois chauffage cour"],
+    [257, "aram_les_mains", "Bûches empilées sous un auvent", "Le bois est rangé dans la cour. Si le quartier bas cherche du chauffage d'appoint, demandez à l'accueil plutôt que de poster vos adresses.", "bois chauffage cour"],
     [279, "levan_gorieli", "Petite construction en pierre sous les collines", "Cette photo de paysage me sert à présenter le reportage de demain. Pas de changement annoncé aujourd'hui à cet endroit.", "paysage caucase pierre"],
     [313, "toma_atelier", "Équipe de voirie sur une chaussée", "Réparation d'un trou sur la chaussée : c'est bien l'intervention que plusieurs voisins ont remarquée. Rien à voir avec les captures sur les convois.", "voirie route travaux"],
     [330, "caucasus24", "Imprimeur local et feuilles de bulletin", "Avis au format papier pour ceux qui n'ont pas suivi toutes les mises à jour en ligne. L'édition indique la date et l'auteur sur la première page.", "avis imprimerie papier"],
     [352, "samir_bennour", "Journaliste et trépied sur une petite place", "Dernier reportage avant la fermeture du marché. Nous avons publié les corrections du jour dans le même fil que les premiers extraits.", "reportage journaliste marche"]
   ]);
   sheet("loisirs", "Actualité quotidienne · Culture, transport et consommation", [
-    [15, "laure_quotidien", "Entrée du métro sous la pluie", "Un escalier fermé, deux personnes qui s'énervent, et le train qui finit par arriver : matin ordinaire.", "metro transport pluie"],
-    [27, "fixe_carbu", "Givre sur un pare-brise", "J'ai passé plus de temps à dégivrer qu'à faire le plein. Il gèle dans votre coin ce matin ?", "meteo givre voiture"],
-    [46, "camille_cyclable", "Cycliste à côté d'une bordure mouillée", "Ce matin, la bordure brille comme une patinoire. J'ai mis pied à terre pour traverser le carrefour.", "velo pluie"],
+    [15, "laure_quotidien", "Entrée du métro", "Un escalier fermé, deux personnes qui s'énervent, et le train qui finit par arriver : matin ordinaire.", "metro transport"],
+    [27, "fixe_carbu", "Pare-brise d'une voiture stationnée", "La station voisine a mis à jour son panneau pendant mon arrêt. J'ai regardé le prix au moment de repartir, pas celui d'une photo ancienne.", "prix voiture station"],
+    [46, "camille_cyclable", "Cycliste à côté d'une bordure", "J'ai mis pied à terre pour traverser le carrefour. La piste s'arrête juste avant le passage piéton.", "velo piste carrefour"],
     [60, "info_rail_fr", "Fenêtres d'un train interurbain", "Le train affiché complet ne l'est pas toujours sur toutes les sections. Regardez aussi les places avec correspondance.", "train voyage"],
     [84, "aya_cuisine", "Étal de légumes sous une halle", "Les pommes de terre que j'ai prises au marché tiennent mieux au four. Pour le potage, n'importe quelle variété marche.", "cuisine marche"],
     [101, "louis_micro", "Café et carnet ouvert", "Je rédige le sketch dans un café. La table d'à côté a déjà trouvé un futur titre : « le gars qui fait semblant de travailler ».", "humour cafe"],
@@ -228,8 +237,8 @@
     [217, "julia_pixels", "Rayon d'accessoires de jeux vidéo", "Pour GTA VI, gardez la différence en tête entre le jeu et les accessoires vendus séparément. Le visuel de rayon n'est pas une annonce de contenu.", "gtavi jeux console"],
     [245, "lina_manalive", "Casque près d'une console", "J'ai débranché le casque pour profiter de la radio de GTA VI sur les enceintes. Réponse de mes voisins : non.", "gtavi radio jeu"],
     [269, "yannis_sport", "Staff après un match amateur", "Bon match même si le score ne le montre pas. À la prochaine rencontre, on attend du public et des thermos de café.", "football foot amateur"],
-    [293, "laure_quotidien", "Siège de bus le long d'une vitre mouillée", "J'ai enfin trouvé une place assise. Je refuse de descendre tant que le désembuage n'a pas terminé son travail.", "bus pluie transport"],
-    [314, "agnes_satire", "Manteaux et bottes à l'entrée d'un logement", "L'enfant a pris mes bottes, l'adulte mon parapluie. Je sors donc avec une serviette sur la tête, très couture.", "meteo humour vetements"],
+    [293, "laure_quotidien", "Siège de bus près d'une vitre", "J'ai enfin trouvé une place assise. Évidemment, mon arrêt est le prochain.", "bus transport trajet"],
+    [314, "agnes_satire", "Manteaux et bottes à l'entrée d'un logement", "L'enfant a pris mes bottes, l'adulte mon écharpe. Je sors donc en baskets et col roulé, très couture.", "humour vetements"],
     [339, "aya_cuisine", "Pâtisseries sur un marché de décembre", "Je ne prends qu'une part au marché. Sauf que c'est une part de chaque pâtisserie, c'est normal.", "marche fetes patisserie"]
   ], true);
 
@@ -246,9 +255,9 @@
   sheet("matin", "CAUCASIANLAND · Terrain et correspondants", [
     [2, "mira_tan", "Hangar derrière un rideau d'arbres à l'aube", "This is the exterior of a building discussed in local reports. The photograph shows the facade, not what is inside.", "hangar rue archive", false,
       "C'est l'extérieur d'un bâtiment évoqué dans les nouvelles locales. La photo montre la façade, pas ce qu'il y a à l'intérieur."],
-    [9, "nadia_rashid", "Voisins abrités sous un auvent en bois", "تجمّع الجيران تحت المظلة بسبب المطر. قال اثنان إنهما سمعا ضجيجاً في وقت مختلف، ولم يريا مصدره.", "habitants pluie bruit", false,
-      "Les voisins se retrouvent sous l'auvent à cause de la pluie. Deux disent avoir entendu un bruit à des moments différents, sans en voir la source."],
-    [14, "lia_carnet", "Marché couvert par temps de pluie", "Le marché fonctionne. Ce sont les paniers qu'on met à l'abri, pas les commerçants qu'on évacue.", "marche population"],
+    [9, "nadia_rashid", "Voisins réunis sous un auvent en bois", "تجمّع الجيران أمام المتجر للحديث عمّا سمعوه. قال اثنان إنهما سمعا ضجيجاً في وقتين مختلفين، ولم يريا مصدره.", "habitants commerce bruit", false,
+      "Les voisins se retrouvent devant le magasin pour parler de ce qu'ils ont entendu. Deux disent avoir entendu un bruit à des moments différents, sans en voir la source."],
+    [14, "lia_carnet", "Marchands sous la halle", "Le marché fonctionne. Les paniers restent sous la halle, et les commerçants n'ont reçu aucun avis d'évacuation.", "marche population"],
     [22, "cem_antenne", "Minibus et voyageurs à l'arrêt", "Sabah otobüsü gecikti ama sefer iptal edilmedi. Fotoğraftaki yolcular her zamanki durakta bekliyor.", "bus voyageurs habitants", false,
       "Le bus du matin est arrivé en retard, mais la course n'a pas été annulée. Les voyageurs de la photo attendent à leur arrêt habituel."],
     [43, "redland_monde", "Rassemblement avec drapeaux russes devant une mairie", "На площади видны российские флаги. Организаторы называют акцию выражением поддержки РЕДЛАНДУ, но не все опрошенные участники объясняют своё присутствие одинаково.", "manifestation russie mairie redland", false,
@@ -266,24 +275,24 @@
       "La photo montre des cartons rangés dans un magasin. La légende relayée parle de pillage, mais la source originale de l'image ne le mentionnait pas."],
     [218, "salma_antenne", "Bénévoles apportant des couvertures", "وصلت بطانيات إلى قاعة الاستقبال. يقول المتطوعون إنهم يسجلون الوافدين، لكن الصورة وحدها لا تعطي حصيلة للنزوح.", "aide civils couvertures", false,
       "Des couvertures sont arrivées à la salle d'accueil. Les bénévoles enregistrent les arrivées, mais la photo ne donne à elle seule aucun bilan des déplacements."],
-    [251, "baran_image", "Rue vide avec des reflets au crépuscule", "Voici la même rue après la fermeture des commerces. Le vide ne dit rien du nombre d'habitants partis ni de l'origine du bruit.", "rue civils crepuscule"],
-    [277, "toma_atelier", "Habitant évacuant l'eau devant une porte", "De la pluie dans l'entrée, pas une inondation de tout le quartier. On a presque fini d'éponger ici.", "pluie habitants maison"],
+    [251, "baran_image", "Rue vide après la fermeture des commerces", "Voici la même rue après la fermeture des commerces. Le vide ne dit rien du nombre d'habitants partis ni de l'origine du bruit.", "rue civils commerces"],
+    [277, "toma_atelier", "Habitante balayant devant une porte", "On balaie les feuilles devant les commerces. Une photo prise à la fermeture ne prouve pas qu'on a évacué la rue.", "quotidien habitants maison"],
     [305, "cem_antenne", "Interview d'un commerçant sous son auvent", "Dükkân sahibi iki teslimatın geciktiğini söylüyor. İlçenin tamamı için aynı durumun geçerli olduğunu söylemiyor.", "journaliste commerce retard livraison", false,
       "Le commerçant dit que deux livraisons ont été retardées. Il ne dit pas que c'est le cas dans tout le district."],
-    [328, "nadia_rashid", "Habitants avec des bagages sous la pluie", "رأينا أشخاصاً يحملون حقائب في الشارع. قال بعضهم إنهم ذاهبون إلى أقاربهم. لا نعرف عدد من غادر الحي.", "population bagages civils", false,
+    [328, "nadia_rashid", "Habitants avec des bagages dans une rue en pente", "رأينا أشخاصاً يحملون حقائب في الشارع. قال بعضهم إنهم ذاهبون إلى أقاربهم. لا نعرف عدد من غادر الحي.", "population bagages civils", false,
       "Nous avons vu des personnes avec des bagages. Certaines disent se rendre chez des proches. Nous ne savons pas combien de personnes ont quitté le quartier."]
   ]);
   sheet("bassin", "CAUCASIANLAND · Presse, côte et aviation de contexte", [
     [5, "atlas_mer_noire", "Contreforts boisés au-dessus d'un bassin côtier", "Ce panorama aérien illustre le rapport entre le relief et la mer. Aucun point ou mouvement n'est indiqué.", "satellite relief caucase mer noire"],
-    [28, "cem_antenne", "Vignobles en pente sous la brume", "Bu arşiv görüntüsünde yamaçlardaki bağlar sisin altında. Paylaşım saati, görüntünün çekildiği saati göstermiyor.", "vignes relief satellite", false,
-      "Sur cette archive, les vignes sur les pentes sont sous la brume. L'heure du partage n'est pas celle de la prise de vue."],
+    [28, "cem_antenne", "Vignobles en pente sous quelques nuages", "Bu arşiv görüntüsünde yamaçlardaki bağlar açıkça görülüyor. Paylaşım saati, görüntünün çekildiği saati göstermiyor.", "vignes relief satellite", false,
+      "Sur cette archive, les vignes sur les pentes sont bien visibles. L'heure du partage n'est pas celle de la prise de vue."],
     [199, "sanjay_fret", "Navire marchand isolé vu de haut", "A merchant ship in an archive image. It illustrates the type of traffic in the discussion; it does not identify a ship in today's reports.", "satellite cargo mer", false,
       "Un navire marchand sur une image d'archive. Elle illustre le type de trafic dont on parle ; elle n'identifie pas un navire dans les signalements du jour."],
-    [211, "redland_monde", "Petite silhouette de navire dans la brume", "В публикациях эту тень называют фрегатом. По одному кадру без даты и береговых ориентиров это не подтверждается.", "satellite navire fregate russie", false,
+    [211, "redland_monde", "Petite silhouette de navire à l'horizon", "В публикациях эту тень называют фрегатом. По одному кадру без даты и береговых ориентиров это не подтверждается.", "satellite navire fregate russie", false,
       "Des publications présentent cette silhouette comme une frégate. Un seul cadre, sans date ni repère côtier, ne permet pas de confirmer l'identification."],
     [229, "mira_tan", "Côte sous les nuages avec un cargo distant", "The coast was visible from the promenade. A ship far offshore is not proof of a change in port rules.", "mer cargo contexte", false,
       "La côte était visible depuis la promenade. Un navire lointain ne prouve pas une modification des règles portuaires."],
-    [254, "sanjay_fret", "Grues portuaires derrière une vitre embuée", "The port remains a subject of debate among shippers. This view cannot tell us whether any shipment has been delayed.", "port fret assurance", false,
+    [254, "sanjay_fret", "Grues portuaires vues d'un bureau", "The port remains a subject of debate among shippers. This view cannot tell us whether any shipment has been delayed.", "port fret assurance", false,
       "Le port continue de faire débat chez les chargeurs. Cette vue ne nous dit pas si une livraison a été retardée."],
     [38, "sarah_fret", "Cagettes sous une bâche orange au marché couvert", "Les commerçants du marché parlent surtout du prix de l'acheminement. Pas de preuve d'une interruption générale de l'approvisionnement.", "marche fret paniers"],
     [88, "nadia_rashid", "Sacs sans logo dans un entrepôt de céréales", "يقول التجار إن تكاليف النقل تغيرت. صورة الأكياس لا تحدد كمية المخزون ولا وجهته.", "cereales fret entrepot", false,
@@ -304,8 +313,20 @@
   sheet("observations", "CAUCASIANLAND · Hangar, camions et images contestées", [
     [107, "whalid_berbere", "Hangar de tôle derrière des peupliers", "On m'a envoyé ce cliché du hangar. La toiture se distingue, mais la photo ne montre ni ce qui est à l'intérieur ni pourquoi elle a été prise. Je n'ai pas encore retrouvé son auteur.", "hangar observation archives whalid"],
     [198, "caucasus24", "Camions bâchés et manutention de cartons", "Des cartons sont déplacés près de camions lourds. Les versions qui circulent ne s'accordent ni sur leur propriétaire ni sur le contenu des colis.", "camions convoi cartons livraison"],
-    [48, "orvale_enfil", "Silhouettes en tenue près d'une passerelle de ferry", "Le titre qui circule annonce un débarquement de militaires français. Dans le brouillard, on distingue des silhouettes en tenue et une passerelle ; aucune marque nationale n'est lisible.", "militaires debarquement ferry france port", true],
+    [48, "orvale_enfil", "Silhouettes en tenue près d'une passerelle de ferry", "Le titre qui circule annonce un débarquement de militaires français. Sur cette vue lointaine, on distingue des silhouettes en tenue et une passerelle ; aucune marque nationale n'est lisible.", "militaires debarquement ferry france port", true],
     [116, "orvale_priorite", "Petits points sombres sur un tissu clair", "Un compte assure que des Français auraient apporté des punaises de lit pour s'installer dans la région. Il joint cette photo de literie. Aucun prélèvement ni témoignage indépendant n'est cité.", "punaises lit rumeur literie france", true]
   ]);
+  sheet("sec", "Actualité quotidienne", [
+    null, null, null, null, null, null, null,
+    [10, "lia_carnet", "Maisons de pierre sur les hauteurs", "Du haut de la rue, on voit bien les toits. Temps sec et quelques nuages.", "meteo village maisons"],
+    [44, "horizon_civils", "Salle d'attente d'un centre de santé", "Le centre accueille les visites habituelles. Pour les horaires, fiez-vous à l'avis affiché par le secrétariat.", "sante accueil consultation"],
+    [68, "laure_quotidien", "Entrée d'un établissement scolaire", "Rien ne change pour la sortie aujourd'hui. Les familles ont reçu l'horaire directement de l'établissement.", "ecole horaires familles"],
+    [85, "orvale_mairie", "Affichage près d'un bâtiment communal", "Les affiches du hall ont été renouvelées. Le programme des permanences est aussi disponible au guichet.", "mairie agenda affichage"],
+    [117, "sarah_fret", "Facture près d'une fenêtre d'appartement", "Deux factures ne sont comparables que sur la même durée et avec les mêmes unités.", "energie facture logement"],
+    [181, "laure_quotidien", "Étagères d'un point relais", "Deux retirages de colis avant ma pause, puis un marchand qui prend le temps de vérifier les noms. Ça change tout.", "colis livraison relais"],
+    [219, "info_rail_fr", "Hall de gare et voyageurs", "On ouvre une file supplémentaire dans le hall. Les horaires ne changent pas.", "gare train transport"],
+    [265, "toma_atelier", "Peinture dans une pièce en travaux", "La peinture est posée. On laisse sécher avant de remettre les meubles, et l'accueil réouvre comme prévu.", "travaux maison emploi"],
+    [317, "ana_librairie", "Lecteurs dans une salle culturelle", "On a rajouté une table pour les derniers arrivés à la rencontre. Ceux qui sont restés ont vu le débat se prolonger après la fermeture.", "culture livre agenda"]
+  ], true);
   data.mediaBank = bank;
 })();

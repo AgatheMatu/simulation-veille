@@ -34524,10 +34524,8 @@ const m4OrvaleData = window.m4OrvaleData;
 if (m4OrvaleData?.scenario) {
   const background = redlandScenario?.actors.filter((actor) => isDistractorActor(actor) || isLiveNewsActor(actor)) || [];
   m4OrvaleData.scenario.actors.push(...background);
-  m4OrvaleData.scenario.dailyMedia = [
-    ...(redlandScenario?.dailyMedia || []), ...m4OrvaleData.scenario.mediaLabels.filter((media) => media.daily)
-  ];
-  m4OrvaleData.scenario.trends.push(...(redlandScenario?.trends.filter((trend) => trend.daily) || []));
+  m4OrvaleData.scenario.dailyMedia = m4OrvaleData.scenario.mediaLabels.filter((media) => media.daily);
+  m4OrvaleData.scenario.trends.push(...(redlandScenario?.trends.filter((trend) => trend.daily && !/chaleur|sécheresse|orage/i.test(trend.tag)) || []));
   Object.assign(avatarAssets, m4OrvaleData.avatarSources);
   for (const media of m4OrvaleData.scenario.mediaLabels) {
     evidenceAssets[media.asset] ||= `./assets/evidence/${media.asset}`;
@@ -36411,7 +36409,14 @@ function accountLanguageLabel(actor) {
   }[actor?.language] || "Français";
 }
 
-function distractorPostContent(actor, random) {
+function distractorPostContent(actor, random, dryWeather = false) {
+  if (dryWeather && actor.handle === "@meteo_fil") {
+    return pick([
+      "Le ciel garde quelques nuages élevés. Sur la place, on voit bien les collines ce matin.",
+      "Temps sec dans le district. La lumière change par moments quand un nuage passe au-dessus du bourg.",
+      "Quelques éclaircies sur les hauteurs, aucun changement annoncé pour les activités en plein air."
+    ], random);
+  }
   const general = [
     "Prix à la pompe encore en hausse dans plusieurs stations autour de chez moi. La file est plus longue que d'habitude, mais chacun raconte une version différente. #Carburants",
     "Entre météo lourde, transports ralentis et factures qui montent, la journée ressemble déjà à un fil d'alertes permanent.",
@@ -36549,7 +36554,11 @@ function distractorPostContent(actor, random) {
       "ENT lent, téléphone qui sonne, rumeurs qui montent : attendons le message officiel avant d'organiser toute la journée autour d'une capture."
     ]
   };
-  return pick(byHandle[actor.handle] || general, random);
+  const options = byHandle[actor.handle] || general;
+  if (!dryWeather) return pick(options, random);
+  const contradictsDryWeather = /\b(?:pluies?|averses?|orages?|mouill\w+|bruine|flaques?|d[ée]tremp\w+)\b/iu;
+  const dryOptions = options.filter((option) => !contradictsDryWeather.test(option));
+  return pick(dryOptions.length ? dryOptions : general, random);
 }
 
 function distractorMediaForScenario(scenario, actor, index, random, content) {
@@ -36588,7 +36597,7 @@ function distractorPostForScenario(scenario, actor, index, duration, random, rel
   const related = m4 && random() < 0.91 ? (scenario.dailyMedia || [])
     .filter((media) => media.handles?.includes(actor.handle)) : [];
   const photo = related.length ? pick(related, random) : null;
-  const content = photo ? m4DailyCaption(photo, random) : distractorPostContent(actor, random);
+  const content = photo ? m4DailyCaption(photo, random) : distractorPostContent(actor, random, m4);
   return {
     id: `${scenario.id || "scenario"}-noise-${index}`,
     minute,
@@ -37832,7 +37841,7 @@ function escapeHtml(value) {
 function renderMedia(media, post) {
   if (!media) return "";
   const asset = media.asset || (!media.storageLimited && !media.attachmentExpiresAt ? defaultEvidenceAsset(media, post) : "");
-  const src = media.dataUrl || media.externalUrl || evidenceAssets[asset];
+  const src = media.dataUrl || media.externalUrl || evidenceImageSource(asset);
   const missing = "Image indisponible.";
   if (!src) return `<div class="post-media evidence-card"><p class="x-empty">${missing}</p></div>`;
 
@@ -37842,6 +37851,11 @@ function renderMedia(media, post) {
       <p class="x-empty" hidden>${missing}</p>
     </div>
   `;
+}
+
+function evidenceImageSource(asset) {
+  const src = evidenceAssets[asset];
+  return src && /^m4-/.test(asset) ? `${src}?v=20261208g` : src;
 }
 
 function chooseEvidenceAsset(options, media, post) {
@@ -41441,7 +41455,7 @@ function previewSelectedComposeMedia() {
   state.composeVisual = null;
   if (els.composeUpload) els.composeUpload.value = "";
   const media = composeSelectedMedia();
-  updateComposePreview(media?.asset ? evidenceAssets[media.asset] : "");
+  updateComposePreview(media?.asset ? evidenceImageSource(media.asset) : "");
 }
 
 function proposeComposeVisual() {

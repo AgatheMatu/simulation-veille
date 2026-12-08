@@ -22,7 +22,7 @@
     [159, "caucasus24", "L'image de literie revient sous un autre titre après les rumeurs sur les camions. Notre rédaction n'a trouvé aucun lien entre les deux dossiers."]
   ]);
   thread("fregate-fantome", 119, [
-    [5, "orvale_echos", "Une légende parle d'une « frégate fantôme française » en mer Noire. Le cadre transmis est surtout couvert de nuages. Je cherche où le terme est apparu.", "orbite-04", rumor],
+    [5, "orvale_echos", "Une légende parle d'une « frégate fantôme française » en mer Noire. Je vois surtout la mer et quelques nuages. Je cherche où le terme est apparu.", "orbite-04", rumor],
     [28, "nicolas_kerouac", "Ni un silence dans un relevé public, ni une silhouette floue ne permettent d'établir la présence d'une frégate. Aucun armateur que nous avons joint ne confirme la rumeur."],
     [41, "vladmir_poutin", "Коалиция должна разъяснить, на чём основаны её публичные заявления. Снимки без даты и места не должны подменять дипломатические ответы.", null, { translation: "La coalition doit expliquer sur quoi reposent ses déclarations publiques. Des images sans lieu ni date ne sauraient remplacer les réponses diplomatiques." }],
     [115, "fil_bassin", "La « frégate fantôme » est à nouveau annoncée, cette fois avec une prise de vue d'archive d'un autre navire. Le nouveau fichier ne confirme pas l'ancienne légende.", "bassin-03", rumor],
@@ -53,13 +53,13 @@
     [107, "orvale_journal", "Nous avons remonté le fil de cette image : la scène n'a pas changé, l'accusation oui. Nous n'avons aucun élément qui permette d'identifier les personnes sur place."]
   ]);
   const international = [
-    [17, "mira_tan", "bourg-01", "Several houses are above the main road, but low cloud makes the upper streets hard to see from below. This is a neighbourhood photo, not evidence of a closure.", "Plusieurs maisons dominent la route principale, mais les nuages bas masquent les rues hautes depuis le bas. C'est une photo du quartier, pas la preuve d'une fermeture."],
+    [17, "mira_tan", "bourg-01", "Several houses are above the main road. From this angle, the buildings block the view of the street above. This is a neighbourhood photo, not evidence of a closure.", "Plusieurs maisons dominent la route principale. Sous cet angle, elles cachent la rue du haut. C'est une photo du quartier, pas la preuve d'une fermeture."],
     [64, "district_wire", "civique-10", "We have compared photographs of two metal buildings. The entrances and surroundings differ. Do not treat them as photographs of the same building.", "Nous avons comparé des photos de deux bâtiments métalliques. Les entrées et les environs diffèrent. Ne les présentez pas comme des vues du même bâtiment."],
     [129, "sanjay_fret", "bourg-08", "Freight wagons are visible in this photograph. We do not have a dated movement record, so this cannot tell us whether freight normally enters or leaves the district.", "Des wagons de fret sont visibles sur cette photo. Sans relevé daté, elle ne dit pas si le fret entre dans le district ou en sort normalement."],
     [49, "redland_monde", "hiver-01", "Сторонники РЕДЛАНДА собрались на площади. На кадре видны флаги, но по нему нельзя оценить число людей за пределами кадра.", "Des partisans de REDLAND se sont réunis sur la place. Des drapeaux sont visibles, mais le cadre ne montre pas le nombre de personnes hors champ."],
     [95, "amb_red_caucasus", "bassin-09", "Ответ на заявление коалиции прозвучит на брифинге. Цитаты из черновиков, которые сейчас пересылают, не были опубликованы посольством.", "La réponse à la coalition sera donnée au point presse. Les extraits de brouillons qui circulent n'ont pas été publiés par l'ambassade."],
     [148, "redland_monde", "bourg-06", "Пассажиры ждут автобус у старого павильона. По фотографии нельзя сказать, что остановился весь транспорт округа.", "Les voyageurs attendent le bus près de l'ancien abri. La photo ne permet pas de dire que tous les transports du district sont à l'arrêt."],
-    [45, "nadia_rashid", "matin-03", "السوق مفتوح رغم المطر. بعض الباعة انتقلوا إلى الجزء المغطى، ولا علاقة لذلك بالإشاعات عن إغلاق الحي.", "Le marché reste ouvert malgré la pluie. Des vendeurs sont passés sous la halle couverte ; cela n'a pas de rapport avec les rumeurs de fermeture du quartier."],
+    [45, "nadia_rashid", "matin-03", "السوق مفتوح كالمعتاد. بعض الباعة انتقلوا إلى الجزء المغطى لإفساح المجال أمام عمليات التسليم، ولا علاقة لذلك بالإشاعات عن إغلاق الحي.", "Le marché est ouvert comme d'habitude. Des vendeurs sont passés sous la halle pour laisser la place aux livraisons ; cela n'a rien à voir avec les rumeurs de fermeture du quartier."],
     [99, "salma_antenne", "matin-07", "نحتفظ بالتسجيل الكامل للمقابلة. المقطع المقتطع الذي ينتشر لا يتضمن سؤال المذيع ولا جواب الشاهد كاملاً.", "Nous conservons l'enregistrement complet de l'entretien. L'extrait qui circule ne contient ni la question du présentateur ni la réponse entière du témoin."],
     [145, "nadia_rashid", "matin-08", "صورة القاعة البلدية تُنشر بوصفها موقع اجتماع عسكري. سكان تحدثنا إليهم قالوا إن القاعة خُصصت لاجتماع الأحياء.", "La photo de la salle municipale est diffusée comme celle d'une réunion militaire. Les habitants interrogés disent qu'elle accueillait une réunion de quartier."],
     [34, "cem_antenne", "matin-04", "Durakta bekleyenler, aracın geç geldiğini söyledi. Fotoğraftaki yolcular ilçeden tahliye edilmiyor.", "Les personnes à l'arrêt disent que le véhicule est arrivé en retard. Les voyageurs photographiés ne sont pas en cours d'évacuation."],
@@ -103,7 +103,7 @@
     [0, "giorgi_chez_moi", "Les groupes se disputent déjà sur le nombre de manifestants. De la rue où je me trouvais, je voyais une partie de la place, pas l'ensemble."],
     [17, "viktor_bassin", "Le premier rassemblement a été modeste. Je pense que la Russie peut aider le district ; les voisins que j'ai croisés parlaient surtout des services de proximité."],
     [31, "orvale_relais", "Des légendes parlent d'un groupe Wagner. La photo montre un drapeau russe ; je ne vois pas ce qui permet d'identifier ce groupe.", "hiver-01", rumor],
-    [46, "levan_gorieli", "Photo prise avant la dernière averse. Depuis ma position, je vois deux drapeaux et un groupe de personnes : ce n'est pas un décompte de toute la manifestation."],
+    [46, "levan_gorieli", "Photo prise en début de rassemblement. Depuis ma position, je vois deux drapeaux et un groupe de personnes : ce n'est pas un décompte de toute la manifestation."],
     [58, "initiative_orvale", "Nous sommes contre la présence de la coalition. Que d'autres viennent avec leurs drapeaux ne fait pas de notre collectif une antenne de REDLAND."],
     [77, "maya_diallo", "Les photos de ces rassemblements témoignent de positions diverses. Elles ne remplacent ni un échange avec les organisateurs ni un sondage."],
     [164, "ana_librairie", "Le groupe a quitté la place avant mon passage. Les images du rassemblement qui remontent dans le fil ne sont pas forcément des scènes en cours."],
@@ -134,7 +134,7 @@
     [96, "atlas_mer_noire", "Sur la carte de contexte, aucune position de navire. C'est une carte des bassins. Les repères ajoutés dans certaines captures ne proviennent pas de notre publication."]
   ]);
   thread("voies", 17, [
-    [1, "ana_librairie", "On est ouvert au coin de la place, même si le chemin d'en haut est plus lent par la pluie."],
+    [1, "ana_librairie", "On est ouvert au coin de la place. Le chemin du haut reste accessible à pied."],
     [6, "toma_atelier", "Pas de modification sur les livraisons du matin. Le camion de pièces attendu aujourd'hui n'est pas encore passé."],
     [22, "merab_habitant", "Les barrières sont nouvelles, la rue est restée ouverte aux piétons quand j'y suis passé."],
     [38, "caucasus24", "Les professionnels qui disent « bloqué » parlent parfois d'une rue, parfois de leur créneau de livraison. Nous posons la question à chacun."],
@@ -170,10 +170,10 @@
       "Le changement de quai est annoncé dans le hall. Les panneaux électroniques ne sont pas encore tous synchronisés.",
       "Je suis montée dans le bon train juste à temps. L'appli indiquait encore « départ imminemment » après qu'il ait bougé.",
       "Quand l'annonce dit « veuillez vous écarter », ma valise choisit de rester près du bord."],
-    ["météo", "camille_cyclable", "laure_quotidien", "louis_micro", "Pluie d'hiver",
-      "Feuilles détrempées dans le virage : ça glisse même avec des pneus neufs.",
-      "J'ai vérifié en sortant, cinq minutes de pluie et les lunettes sont complètement opaques.",
-      "Selon mon parapluie, il fait beau tant qu'il n'est pas déplié."],
+    ["météo", "camille_cyclable", "laure_quotidien", "louis_micro", "Temps sec",
+      "Les feuilles occupent la moitié de la piste dans le virage. Je descends du vélo le temps de traverser.",
+      "Quelques nuages seulement aujourd'hui. J'ai quand même regretté d'oublier mes gants en attendant le bus.",
+      "La météo dit « éclaircies ». Moi, j'appelle ça la fenêtre entre deux réunions."],
     ["foot", "leo_tribunes", "yannis_sport", "farid_comedie", "Football",
       "Le dernier train part avant la fin des prolongations. Si on joue jusqu'aux tirs au but, je finirai la soirée à pied.",
       "Les places accessibles sont du côté de l'entrée principale. Gardez une marge entre arrivée et coup d'envoi.",
@@ -195,7 +195,7 @@
       "On a fermé la porte du local à vélo pour garder l'air froid dehors. Pensez à récupérer vos gants avant de le faire.",
       "Mon radiateur répond à chaque question par un petit bruit de tuyau."],
     ["fetes", "soirees_orvale", "aya_cuisine", "agnes_satire", "Décembre",
-      "La promenade des illuminations est maintenue malgré la pluie. Les artisans ouvrent plus tôt le samedi.",
+      "La promenade des illuminations commence près de la place. Les artisans ouvrent plus tôt le samedi.",
       "La recette marche sans moule spécial. Faites juste deux petites portions si vous n'avez qu'un grand plat.",
       "Le marché de décembre a une seule lumière qui clignote : c'est celle de ma carte bancaire."],
     ["cinema", "soirees_orvale", "julia_pixels", "louis_micro", "Cinéma",
@@ -203,9 +203,9 @@
       "La bande-annonce dévoile plus que ce que je voulais savoir. Content de pouvoir encore choisir de ne pas la regarder.",
       "J'ai pris une place côté sortie pour le suspense : vais-je trouver où j'ai garé mon vélo ?"],
     ["quartier", "ana_librairie", "davit_four", "aram_les_mains", "Vie locale",
-      "J'ai récupéré les livres du bac d'échange avant l'averse. Le banc sera de nouveau ouvert quand le bois aura séché.",
+      "J'ai rangé les livres du bac d'échange avant la fermeture. Le banc sera de nouveau accessible demain matin.",
       "Reste quelques pains au centre. Les deux fournées de demain n'ont pas changé.",
-      "J'ai réparé la poignée de la boîte à livres. Le problème n'était pas la serrure, juste le couvercle gonflé par la pluie."]
+      "J'ai réparé la poignée de la boîte à livres. Le problème n'était pas la serrure : le couvercle frottait sur le cadre."]
   ];
   const storyPhotos = {
     gtavi: ["daily-01", "bassin-15"], carburant: ["daily-03", "daily-04"],

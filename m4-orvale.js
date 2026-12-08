@@ -6,13 +6,13 @@
     feedText: { normal, suspect }
   });
   const media = {
-    road: photo("daily_roadworks.jpg", "Travaux sur une chaussée"),
-    rain: photo("daily_storm.jpg", "Orage au-dessus de la ville"),
-    parcels: photo("daily_parcels.jpg", "Colis en attente au dépôt"),
-    market: photo("daily_market.jpg", "Étal du marché couvert"),
-    radio: photo("deir-ez-zor-convoi-francais_92.jpg", "Entretien à la radio locale"),
-    press: photo("deir-ez-zor-convoi-francais_103.jpg", "Salle de conférence de presse"),
-    train: photo("daily_train.jpg", "Quai de gare"),
+    road: photo("m4-sec-01.jpg", "Travaux sur une chaussée", { daily: true, handles: ["@route_bouchons", "@vie_locale", "@maison_travaux"] }),
+    daylight: photo("m4-sec-02.jpg", "Panorama des toits d'Orvale", { daily: true, handles: ["@meteo_fil", "@vie_locale", "@actu_flash_fr"] }),
+    parcels: photo("m4-sec-03.jpg", "Colis en attente au dépôt", { daily: true, handles: ["@colis_services", "@conso_numerique"] }),
+    market: photo("m4-sec-04.jpg", "Étal du marché couvert", { daily: true, handles: ["@panier_conso", "@cuisine_du_jour", "@eco_matin"] }),
+    radio: photo("m4-sec-05.jpg", "Entretien à la radio locale"),
+    press: photo("m4-sec-06.jpg", "Salle de conférence de presse", { daily: true, handles: ["@rumeur_radar", "@actu_flash_fr"] }),
+    train: photo("m4-sec-07.jpg", "Quai de gare", { daily: true, handles: ["@trafic_rail_idf", "@emploi_regions"] }),
     hangar: phaseVisual("orvale-hangar.jpg", "Toiture d'un bâtiment", 0, [
       "On distingue un toit et des arbres. Rien sur cette photo ne permet de savoir ce qui se passe à l'intérieur.",
       "Quelqu'un a la publication d'origine de cette photo du bâtiment ? Je ne trouve que des recadrages."
@@ -129,7 +129,7 @@
     post(53, "redland-briefing", "redland_presse", "REDLAND is administering CAUCASIANLAND. Reports of district-wide closures are inaccurate. The municipal bulletin remains the reference for local services.", {
       language: "en", translation: "REDLAND administre CAUCASIANLAND. Les informations sur une fermeture générale du district sont inexactes. Le bulletin municipal reste la référence pour les services locaux."
     }),
-    post(57, "weather", "noe_orvale", "L'averse vient de passer dans mon quartier. Ici le bruit dont tout le monde parle n'a été entendu par personne.", { media: media.rain }),
+    post(57, "weather", "noe_orvale", "Ciel clair entre quelques nuages au-dessus du quartier. D'ici, je n'ai pas entendu le bruit dont tout le monde parle.", { media: media.daylight }),
     post(65, "radio-interview", "radio_orvale", "En direct : un témoin décrit un accès fermé mais n'a pas vu l'événement. Deux informations à ne pas confondre.", { media: media.radio }),
     post(74, "archive-trace", "iris_recoupe", "Je retrouve une version de la photo de la chaussée dans une publication plus ancienne sur des travaux. Même angle, même marquage. L'utilisation de ce matin reste à vérifier."),
     post(76, "note-fragment", "orvale_visuels", "On me transmet une page présentée comme une note interne. Le recadrage commence au titre et s'arrête juste après « bilan non consolidé ». Je n'ai pas la suite.", { media: media.note, suspect: true }),
@@ -168,7 +168,7 @@
     post(245, "regional-outlook", "karadeniz_gundem", "Karadeniz'deki taşıma sigortasıyla ilgili görüşmeler sürüyor. Paylaşılan görüntünün tarihi doğrulanmadı.", { language: "tr", translation: "Les discussions sur l'assurance du transport en mer Noire se poursuivent. La date de l'image partagée n'a pas été vérifiée." }),
     post(251, "coalition-claim", "orvale_priorite", "La fermeture des rues et les colis montreraient qu'une seule décision a tout déclenché. C'est l'hypothèse qui circule dans les groupes ce soir.", { suspect: true }),
     post(253, "second-frigate-image", "orvale_visuels", "On me transmet une autre vue censée montrer les mêmes « deux frégates ». Les deux silhouettes ne se ressemblent pas du tout ici. Je n'ai pas la publication initiale.", { media: media.vesselDetail, suspect: true }),
-    post(264, "station", "orvale_transports", "Le quai et les services régionaux restent accessibles. Les retards affichés sur la photo de gare ne concernent pas les distributions d'aide.", { media: media.train }),
+    post(264, "station", "orvale_transports", "Le quai et les services régionaux restent accessibles. Les retards de trains annoncés ne concernent pas les distributions d'aide.", { media: media.train }),
     post(268, "note-reused", "orvale_echos", "La page « bilan non consolidé » ressort avec une nouvelle légende, cette fois au sujet des véhicules. Le fragment est le même que celui partagé plus tôt.", { media: media.note, suspect: true }),
     post(276, "second-confirmation", "district_wire", "Two independent reports describe a limited delay. Neither establishes that the street closures caused it.", {
       language: "en", translation: "Deux sources indépendantes décrivent un retard limité. Aucune n'établit que la fermeture de rues en est la cause."
