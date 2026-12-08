@@ -50,7 +50,7 @@ La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni confi
 - **Temps 1 · 3 h :** convoi sans destination connue et contestations locales pendant la première heure. La piste industrielle apparaît à T+1 h 04 et l'approche n'est annoncée qu'à T+2 h 59 ;
 - **Temps 2 · 3 h :** arrivée devant l'usine, analyse d'indices contradictoires, confirmation progressive de son usage par DIISH, puis destruction du site et bataille des récits sur ses conséquences.
 
-Après le lancement, l'enseignant transmet le lien court affiché puis pilote la chronologie avec pause, reprise, vitesse et sauts de cinq minutes. Il peut publier autant de messages improvisés qu'il le souhaite depuis n'importe quel compte du scénario. Les nouvelles publications sont transmises immédiatement aux appareils connectés, sans modification des fichiers et sans redéploiement GitHub Pages.
+Après le lancement, l'enseignant transmet le lien élève puis pilote la chronologie avec pause, reprise, vitesse et sauts de cinq minutes. Une séance déjà en direct garde le même lien lors du passage à l'autre temps. **Publier dans la séance** transmet le message aux appareils connectés ; **Publier dans le fil local** n'envoie rien aux élèves. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
 
 Les nouveaux profils REDLAND (Donald Tromp, Maya Caldwell, Adrian Mercer et Leïla Darwish) sont disponibles dans **Créer un post**. Les images importées depuis un ordinateur sont hébergées temporairement pour le direct. Pour conserver un visuel disponible plus longtemps, privilégier la banque d'images du site.
 

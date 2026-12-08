@@ -37702,7 +37702,8 @@ function formatCompact(value) {
 }
 
 function openProfile(handle) {
-  const actor = state.scenario.actors.find((item) => item.handle === handle);
+  const actor = state.scenario.actors.find((item) => item.handle === handle)
+    || state.posts.find((post) => post.actor?.handle === handle)?.actor;
   if (!actor) return;
   const profile = buildProfile(actor);
   els.profileContent.innerHTML = renderProfile(profile);
@@ -38269,8 +38270,9 @@ function renderPostArticle(article, open) {
 
 function renderPost(post, articleOpen = false) {
   const timestamp = post.sourceDate ? formatNewsDate(post.liveDate) : `${post.relativeTime} · ${post.time}`;
+  const markedTeacherPost = post.teacherCreated && isTeacherPage();
   return `
-    <article class="post ${post.teacherCreated ? "teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
+    <article class="post${markedTeacherPost ? " teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
       ${renderAvatarButton(post.actor, "avatar-feed")}
       <div class="post-body">
         <div class="post-head">
@@ -38278,7 +38280,7 @@ function renderPost(post, articleOpen = false) {
           ${post.actor.verified ? `<span class="badge" title="Compte certifié" aria-label="Compte certifié">&#10003;</span>` : ""}
           <span class="handle">${escapeHtml(post.actor.handle)}</span>
           <span class="time">· ${escapeHtml(timestamp)}</span>
-          ${post.teacherCreated && document.body.dataset.mode === "teacher" ? `<span class="teacher-post-label">Créé par l'enseignant</span>` : ""}
+          ${markedTeacherPost ? `<span class="teacher-post-label">Créé par l'enseignant</span>` : ""}
         </div>
         <p class="post-content" lang="${escapeHtml(post.language || post.actor.language || "fr")}" dir="auto">${linkify(escapeHtml(post.content))}</p>
         ${renderPostTranslation(post)}
@@ -38392,6 +38394,7 @@ function createRefreshBatch({ reloadNews = true, scrollToTop = true } = {}) {
 
 function refreshFeedManually() {
   createRefreshBatch();
+  void replaySharedMessages();
 }
 
 function refreshLiveTimes() {
@@ -39697,6 +39700,7 @@ const liveSync = {
   channel: null,
   eventSource: null,
   seenMessageIds: new Set(),
+  sharedReplay: { since: "12h", nextAt: 0, pending: false, metaAt: 0, postTimes: new Map() },
   storageHandler: null,
   inFlight: false,
   pollDelay: 15000
@@ -39992,14 +39996,25 @@ function sharedTopicName(room = liveSync.room) {
 
 async function publishSharedEvent(type, payload) {
   if (!liveSync.room) throw new Error("Séance partagée non configurée.");
-  const envelope = JSON.stringify({ version: 1, type, room: liveSync.room, sentAt: new Date().toISOString(), payload });
-  if (new Blob([envelope]).size > 3900) throw new Error("Cette publication est trop volumineuse pour le direct.");
-  const response = await fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName()}`, {
+  const room = liveSync.room;
+  const envelope = JSON.stringify({ version: 1, type, room, sentAt: new Date().toISOString(), payload });
+  if (new Blob([envelope]).size > 3900) throw new Error("Ce texte est trop long pour le direct. Raccourcissez-le.");
+  const send = () => fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName(room)}`, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=UTF-8" },
     body: envelope,
     signal: AbortSignal.timeout(12000)
   });
+  let response = await send().catch((error) => {
+    if (type !== "post" || (error.name !== "TimeoutError" && error.name !== "TypeError")) throw error;
+    return null;
+  });
+  if (type === "post" && (!response || [502, 503, 504].includes(response.status))) {
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    if (!liveSync.enabled || liveSync.room !== room) throw new Error("La séance a changé pendant l'envoi.");
+    response = await send();
+  }
+  if (response.status === 429) throw new Error("Le service de diffusion a atteint une limite. Réessayez dans un moment.");
   if (!response.ok) throw new Error(`Canal partagé indisponible (${response.status}).`);
 }
 
@@ -40022,8 +40037,9 @@ async function uploadSharedImage(dataUrl, postId) {
     method: "PUT",
     headers: { "Content-Type": blob.type || "image/jpeg" },
     body: blob,
-    signal: AbortSignal.timeout(20000)
+    signal: AbortSignal.timeout(30000)
   });
+  if (response.status === 429) throw new Error("Le service d'images a atteint une limite. Vous pouvez réessayer ou publier sans l'image.");
   if (!response.ok) throw new Error(`Envoi de l'image impossible (${response.status}).`);
   const message = await response.json();
   const url = message?.attachment?.url;
@@ -40032,18 +40048,23 @@ async function uploadSharedImage(dataUrl, postId) {
 }
 
 async function prepareSharedPostPayload(payload) {
-  const sharedPayload = structuredClone(payload);
-  sharedPayload.comments = [];
-  if (sharedPayload.media?.dataUrl) {
-    const uploaded = await uploadSharedImage(sharedPayload.media.dataUrl, sharedPayload.id);
+  const { media, comments, reason, ...sharedPayload } = payload;
+  if (media?.dataUrl) {
+    const uploaded = await uploadSharedImage(media.dataUrl, sharedPayload.id);
     sharedPayload.media = {
-      ...sharedPayload.media,
-      dataUrl: "",
+      kind: media.kind,
       externalUrl: uploaded.url,
       attachmentExpiresAt: uploaded.expiresAt
     };
+  } else if (media?.asset) {
+    sharedPayload.media = { kind: media.kind, asset: media.asset };
   }
   return sharedPayload;
+}
+
+function resetSharedReplay() {
+  liveSync.seenMessageIds.clear();
+  liveSync.sharedReplay = { since: "12h", nextAt: 0, pending: false, metaAt: 0, postTimes: new Map() };
 }
 
 function mergeSharedPosts() {
@@ -40063,51 +40084,83 @@ function applySharedEvent(envelope, messageId = "") {
       liveSync.seenMessageIds = new Set([...liveSync.seenMessageIds].slice(-400));
     }
   }
+  const sentAt = Date.parse(envelope.sentAt) || 0;
+  const replay = liveSync.sharedReplay;
   if (envelope.type === "meta") {
+    if (sentAt && replay.metaAt > sentAt) return;
+    replay.metaAt = Math.max(replay.metaAt, sentAt);
     const meta = envelope.payload || {};
     applySimulationMeta(meta);
     if (meta.active === false) setLiveStatus("waiting", "Séance terminée");
     else setLiveStatus("connected", `Direct · ${formatSimulationClock()}`);
     return;
   }
-  if (envelope.type === "post") {
+  if (envelope.type === "post" || envelope.type === "delete") {
     const raw = envelope.payload;
-    if (!raw?.id || raw.scenarioId !== STUDENT_SCENARIO_ID) return;
-    liveSync.remotePosts = [raw, ...liveSync.remotePosts.filter((post) => post.id !== raw.id)];
-    mergeSharedPosts();
-    setLiveStatus("connected", "Nouvelle publication en direct");
-    return;
-  }
-  if (envelope.type === "delete") {
-    const postId = envelope.payload?.postId;
+    const posting = envelope.type === "post";
+    const postId = posting ? raw?.id : raw?.postId;
+    if (!postId || (posting && raw.scenarioId !== STUDENT_SCENARIO_ID)) return;
+    const previous = replay.postTimes.get(postId) || 0;
+    if (sentAt && previous > sentAt) return;
+    replay.postTimes.set(postId, Math.max(previous, sentAt));
     liveSync.remotePosts = liveSync.remotePosts.filter((post) => post.id !== postId);
-    state.posts = state.posts.filter((post) => post.id !== postId || !post.liveRemote);
+    if (posting) liveSync.remotePosts.unshift(raw);
     mergeSharedPosts();
   }
 }
 
+function applyRelayMessage(line) {
+  try {
+    const packet = JSON.parse(line);
+    if (packet.event !== "message" || !packet.message) return "";
+    if (packet.message.startsWith("{")) applySharedEvent(JSON.parse(packet.message), packet.id || "");
+    return packet.id || "";
+  } catch (error) {
+    return "";
+  }
+}
+
+async function replaySharedMessages({ reconnect = false } = {}) {
+  if (!liveSync.enabled || liveSync.mode !== "shared" || !liveSync.room) return;
+  const room = liveSync.room;
+  const replay = liveSync.sharedReplay;
+  if (replay.pending || Date.now() < replay.nextAt) return;
+  replay.pending = true;
+  replay.nextAt = Date.now() + (reconnect ? 30000 : 8000);
+  try {
+    const response = await fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName(room)}/json?poll=1&since=${encodeURIComponent(replay.since)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!response.ok) return;
+    const text = await response.text();
+    if (!liveSync.enabled || liveSync.room !== room || liveSync.sharedReplay !== replay) return;
+    for (const line of text.split("\n")) {
+      if (line.trim()) replay.since = applyRelayMessage(line) || replay.since;
+    }
+  } catch (error) {
+    // The live connection can still recover on its next retry.
+  } finally {
+    replay.pending = false;
+  }
+}
+
 function connectSharedStream() {
-  if (!liveSync.enabled || !liveSync.room || typeof EventSource === "undefined") return;
+  if (!liveSync.enabled || !liveSync.room) return;
+  if (typeof EventSource === "undefined") {
+    void replaySharedMessages();
+    return;
+  }
   if (liveSync.eventSource) liveSync.eventSource.close();
   const source = new EventSource(`${SHARED_LIVE_SERVER}/${sharedTopicName()}/sse?since=12h`);
   liveSync.eventSource = source;
   source.onopen = () => setLiveStatus("connected", `Direct · ${formatSimulationClock()}`);
-  source.onmessage = (event) => {
-    try {
-      const message = JSON.parse(event.data);
-      if (message.event !== "message" || !message.message) return;
-      let envelope = null;
-      try {
-        envelope = JSON.parse(message.message);
-      } catch (error) {
-        return;
-      }
-      applySharedEvent(envelope, message.id || "");
-    } catch (error) {
-      console.warn("Message direct ignoré.", error);
-    }
+  source.onmessage = (event) => applyRelayMessage(event.data);
+  source.onerror = () => {
+    if (liveSync.eventSource !== source) return;
+    setLiveStatus("connecting", "Reconnexion au direct…");
+    if (!isTeacherPage()) void replaySharedMessages({ reconnect: true });
   };
-  source.onerror = () => setLiveStatus("connecting", "Reconnexion au direct…");
 }
 
 function setLiveStatus(kind, label) {
@@ -40137,7 +40190,10 @@ function saveLiveConfig(active = liveSync.enabled) {
 
 function deserializeLivePost(raw, scenario) {
   if (!raw || raw.scenarioId !== scenario.id) return null;
-  const actor = actorByHandle(scenario, raw.actor);
+  const actor = scenario.actors.find((entry) => entry.handle === raw.actor)
+    || (typeof raw.actor === "string" && /^@[a-z0-9_.-]{1,60}$/i.test(raw.actor)
+    ? { handle: raw.actor, name: typeof raw.authorName === "string" ? raw.authorName.trim().slice(0, 100) || raw.actor : raw.actor, language: raw.language }
+    : null);
   if (!actor) return null;
   const now = parisNow();
   const liveDate = new Date(raw.liveDate || now);
@@ -40260,7 +40316,8 @@ async function announceLiveScenario(resetTimeline = false) {
 async function publishLivePost(post) {
   if (!isTeacherPage() || !liveSync.enabled) return;
   const { translation, translationLanguage, ...publicPost } = serializeTeacherPost(post);
-  const payload = { ...publicPost, comments: post.comments || [] };
+  const authorName = String(post.actor.name || post.actor.handle).slice(0, 100);
+  const payload = { ...publicPost, authorName, comments: post.comments || [] };
   const room = liveSync.room;
   if (liveSync.mode === "shared") {
     const sharedPayload = await prepareSharedPostPayload(payload);
@@ -40297,12 +40354,37 @@ function openLiveDialog() {
 }
 
 async function startLocalSession(phase = 1) {
+  const selectedPhase = Number(phase) === 2 ? 2 : 1;
+  if (liveSync.enabled && liveSync.mode === "shared" && selectedPhase !== simulationClock.phase) {
+    const room = liveSync.room;
+    const now = new Date().toISOString();
+    const meta = {
+      active: true,
+      scenarioId: state.scenario.id,
+      simulationStatus: "running",
+      simulationPhase: selectedPhase,
+      simulationBaseSeconds: (selectedPhase - 1) * SIMULATION_PHASE_SECONDS,
+      simulationBaseAt: now,
+      simulationSpeed: simulationClock.speed,
+      simulationStarted: true,
+      updatedAt: now
+    };
+    try {
+      await publishSharedEvent("meta", meta);
+      if (!liveSync.enabled || liveSync.room !== room) return;
+      applySimulationMeta(meta);
+      await liveRequest("meta", { method: "PATCH", body: JSON.stringify(meta) });
+      setLiveStatus("connected", `Temps ${selectedPhase} en direct · même lien élève`);
+    } catch (error) {
+      setLiveStatus("error", `Changement de temps non confirmé : ${error.message}`);
+    }
+    return;
+  }
   try {
-    const selectedPhase = Number(phase) === 2 ? 2 : 1;
     if (state.scenario?.id !== STUDENT_SCENARIO_ID) loadScenario(STUDENT_SCENARIO_ID);
     liveSync.mode = "shared";
     liveSync.room = createLiveRoomCode(selectedPhase);
-    liveSync.seenMessageIds.clear();
+    resetSharedReplay();
     liveSync.remotePosts = [];
     localStorage.removeItem(localLiveStorageKey());
     liveSync.enabled = true;
@@ -40395,11 +40477,15 @@ function joinPortableStudentSession(rawCode, { remember = true } = {}) {
     liveSync.mode = "shared";
     liveSync.room = code;
     liveSync.enabled = true;
-    liveSync.seenMessageIds.clear();
+    resetSharedReplay();
     liveSync.remotePosts = [];
     setSimulationPosition(elapsed >= phaseEnd ? "ended" : "running", elapsed, phase);
-    if (remember) localStorage.setItem("veille-ili:student-session-code", code);
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${code}`);
+    try {
+      if (remember) localStorage.setItem("veille-ili:student-session-code", code);
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${code}`);
+    } catch (error) {
+      // Session links also work when the browser blocks local storage.
+    }
     setLiveStatus("connected", `Séance ${code} · ${formatSimulationClock(elapsed)}`);
     createRefreshBatch({ reloadNews: false, scrollToTop: false });
     connectLiveStream();
@@ -40651,6 +40737,8 @@ function renderComposeMediaOptions() {
 
 function updateComposePreview(src = "") {
   if (!els.composePreview) return;
+  const remove = document.querySelector("#removeComposeImage");
+  if (remove) remove.hidden = !src;
   if (!src) {
     els.composePreview.hidden = true;
     els.composePreview.innerHTML = "";
@@ -40840,6 +40928,8 @@ function openPostComposer() {
       ? `Diffusion immédiate dans la séance ${liveSync.room}`
       : "Publication locale : démarrez une séance en direct pour la diffuser aux élèves.";
   }
+  if (els.publishComposePost) els.publishComposePost.textContent = liveSync.enabled
+    ? "Publier dans la séance" : "Publier dans le fil local";
   els.composeDialog.showModal();
 }
 
@@ -40955,6 +41045,7 @@ function generateComposeText() {
 
 function previewSelectedComposeMedia() {
   state.composeVisual = null;
+  if (els.composeUpload) els.composeUpload.value = "";
   const media = composeSelectedMedia();
   updateComposePreview(media?.asset ? evidenceAssets[media.asset] : "");
 }
@@ -41205,6 +41296,10 @@ function bindEvents() {
     });
   }
   if (els.composeUpload) els.composeUpload.addEventListener("change", (event) => importComposeImage(event.target.files[0]));
+  document.querySelector("#removeComposeImage")?.addEventListener("click", () => {
+    els.composeMediaSelect.value = "";
+    previewSelectedComposeMedia();
+  });
   if (els.publishComposePost) els.publishComposePost.addEventListener("click", publishComposePost);
   if (els.liveSessionBtn) els.liveSessionBtn.addEventListener("click", openLiveDialog);
   if (els.startLocalSession) els.startLocalSession.addEventListener("click", () => startLocalSession(1));
