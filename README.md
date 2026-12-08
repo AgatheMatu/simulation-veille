@@ -50,7 +50,11 @@ La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni confi
 - **Temps 1 · 3 h :** convoi sans destination connue et contestations locales pendant la première heure. La piste industrielle apparaît à T+1 h 04 et l'approche n'est annoncée qu'à T+2 h 59 ;
 - **Temps 2 · 3 h :** arrivée devant l'usine, analyse d'indices contradictoires, confirmation progressive de son usage par DIISH, puis destruction du site et bataille des récits sur ses conséquences.
 
-Après le lancement, l'enseignant transmet le lien élève puis pilote la chronologie avec pause, reprise, vitesse et sauts de cinq minutes. Une séance déjà en direct garde le même lien lors du passage à l'autre temps. **Publier dans la séance** transmet le message aux appareils connectés ; **Publier dans le fil local** n'envoie rien aux élèves. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
+Le choix du scénario reste côté enseignant. **M4 · Orvale** propose **Premières alertes** (3 h) puis **Recoupements** (3 h), sans remplacer REDLAND.
+
+Dans **Séance en direct**, copie le lien élève, même avant le lancement. **Page élève** ouvre ce même fil. **Publier dans le fil élève** transmet le message indépendamment du chronomètre : avant le lancement, pendant une pause et après son arrêt. Le même lien reste utilisable au changement de temps. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
+
+Le fil partagé est propre au scénario et au navigateur enseignant qui l'a créé. Conserve ce navigateur pour publier dans le même fil. Le relais conserve les publications temporairement ; ce fil n'est pas une archive permanente.
 
 Les nouveaux profils REDLAND (Donald Tromp, Maya Caldwell, Adrian Mercer et Leïla Darwish) sont disponibles dans **Créer un post**. Les images importées depuis un ordinateur sont hébergées temporairement pour le direct. Pour conserver un visuel disponible plus longtemps, privilégier la banque d'images du site.
 
@@ -68,7 +72,7 @@ Dans **Créer un post**, écris en français puis choisis la **Langue de publica
 
 Dans la banque, les groupes **REDLAND · Aviation**, **Incidents et évacuation**, **Personnes retenues et secours** et **Archives et vérification** proposent les visuels dédiés à la composition manuelle. **Rechercher un visuel** filtre la liste par mot-clé. **Proposer un visuel** ne réécrit ni le texte ni la traduction. Les scènes sont des créations pour l'exercice et ne documentent pas des événements réels. La fiche de signalement DIISH masque intégralement le contenu attribué au groupe.
 
-Actuellement, REDLAND est le seul scénario proposé à l'ouverture et dans le menu. Les autres scénarios sont conservés dans le fichier source. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans la banque.
+REDLAND reste le scénario par défaut. Le menu enseignant permet aussi de sélectionner M4 · Orvale. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans sa banque.
 
 Les nouveaux profils sont regroupés sous **Ambassades et ambassadeurs** et **Habitants de REDLAND** dans le sélecteur de publication. Les prises de parole sur une éventuelle offre iranienne distinguent la proposition, la rumeur d'accord et l'absence de transfert confirmé.
 

@@ -25,7 +25,7 @@
         </label>
 
 
-        <a id="studentPageLink" class="text-button student-link" href="./eleve.html">Page élève</a>
+        <a id="studentPageLink" class="text-button student-link" href="./eleve.html" target="_blank" rel="noopener">Page élève</a>
         <button id="importBtn" class="icon-button" title="Importer un scénario JSON" aria-label="Importer un scénario JSON">↑</button>
         <button id="exportBtn" class="icon-button" title="Exporter le scénario actif" aria-label="Exporter le scénario actif">↓</button>
         <button id="liveSessionBtn" class="text-button live-session-button"><span class="status-dot" aria-hidden="true"></span>Séance en direct</button>
@@ -185,7 +185,7 @@
         <section class="phase-launcher" aria-label="Choisir le temps de simulation">
           <div class="phase-launcher-heading">
             <strong>Choisir le point de départ</strong>
-            <span>Chaque temps dure 3 heures et peut être lancé indépendamment.</span>
+            <span>Chaque temps peut être lancé indépendamment.</span>
           </div>
           <div class="phase-launch-grid">
             <button type="button" id="startLocalSession" class="phase-launch-button">
@@ -201,7 +201,7 @@
           </div>
         </section>
         <div class="live-share-grid">
-          <label>Lien court à transmettre aux élèves
+          <label>Lien à transmettre aux élèves
             <input id="liveStudentLink" type="url" readonly />
           </label>
         </div>
@@ -228,7 +228,7 @@
         </section>
         <div class="live-dialog-actions">
           <button type="button" id="copyStudentLiveLink" class="text-button">Copier l’adresse élève</button>
-          <button type="button" id="stopLiveSession" class="text-button danger-button">Arrêter la séance</button>
+          <button type="button" id="stopLiveSession" class="text-button danger-button">Arrêter le chronomètre</button>
         </div>
       </form>
     </dialog>
@@ -238,6 +238,7 @@
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204d"></script>
-    <script src="./app.js?v=20261208a"></script>
+    <script src="./m4-orvale.js?v=20261208b"></script>
+    <script src="./app.js?v=20261208b"></script>
   </body>
 </html>

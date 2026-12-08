@@ -34520,6 +34520,17 @@ if (redlandScenario && redlandComposerData) {
 }
 
 evidenceAssets["deir-ez-zor-convoi-francais_126.jpg"] = "./assets/evidence/deir-ez-zor-convoi-francais_126.jpg";
+const m4OrvaleData = window.m4OrvaleData;
+if (m4OrvaleData?.scenario) {
+  const background = redlandScenario?.actors.filter((actor) => isDistractorActor(actor) || isLiveNewsActor(actor)) || [];
+  m4OrvaleData.scenario.actors.push(...background);
+  m4OrvaleData.scenario.trends.push(...(redlandScenario?.trends.filter((trend) => trend.daily) || []));
+  Object.assign(avatarAssets, m4OrvaleData.avatarSources);
+  for (const media of m4OrvaleData.scenario.mediaLabels) {
+    evidenceAssets[media.asset] ||= `./assets/evidence/${media.asset}`;
+  }
+  builtInScenarios.push(m4OrvaleData.scenario);
+}
 for (let index = 127; index <= 136; index += 1) {
   const asset = `deir-ez-zor-convoi-francais_${index}.jpg`;
   evidenceAssets[asset] = `./assets/evidence/${asset}`;
@@ -34627,11 +34638,20 @@ function parisNow() {
 }
 
 function scenarioDurationMinutes(scenario) {
+  if (scenario?.phases?.length === 2) return scenario.phases.reduce((total, phase) => total + phase.minutes, 0);
   const match = String(scenario.timeWindow || "").match(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/);
   if (!match) return 300;
   const start = Number(match[1]) * 60 + Number(match[2]);
   const end = Number(match[3]) * 60 + Number(match[4]);
   return Math.max(90, end > start ? end - start : end + 1440 - start);
+}
+
+function scenarioTemplatesAt(scenario, minute, suspect) {
+  if (scenario.id === STUDENT_SCENARIO_ID && minute < 180) return redlandTimeOneTemplates(minute, suspect);
+  if (scenario.phaseTwoTemplates && minute >= scenario.phases[0].minutes) {
+    return scenario.phaseTwoTemplates[suspect ? "suspect" : "normal"];
+  }
+  return suspect ? scenario.suspectTemplates : scenario.normalTemplates;
 }
 
 function formatTime(date) {
@@ -37509,8 +37529,7 @@ function generatePosts(scenario) {
     const actor = pick(candidates.length ? candidates : regularActors, random);
     const minute = random() * duration;
     const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
-    const templates = earlyRedland ? redlandTimeOneTemplates(minute, suspect)
-      : suspect ? scenario.suspectTemplates : scenario.normalTemplates;
+    const templates = scenarioTemplatesAt(scenario, minute, suspect);
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
     const hasMedia = random() > (suspect ? 0.10 : 0.48);
     const media = !earlyRedland && hasMedia && mediaDeck.length ? structuredClone(mediaDeck[i % mediaDeck.length]) : null;
@@ -37867,7 +37886,7 @@ function renderScenarioOptions() {
 }
 
 function isSelectableScenario(scenario) {
-  return scenario.id === STUDENT_SCENARIO_ID;
+  return scenario?.id === STUDENT_SCENARIO_ID || scenario?.id === M4_SCENARIO_ID;
 }
 
 function renderScenarioInfo() {
@@ -37877,7 +37896,7 @@ function renderScenarioInfo() {
   els.scenarioMeta.innerHTML = [
     ["Objectif", scenario.objective],
     ["Lieu", scenario.location || "Non précisé"],
-    ["Fil simulé", `dernières ${Math.round(scenarioDurationMinutes(scenario) / 60)} h · heure de Paris`]
+    ["Fil simulé", `${formatPhaseDuration(scenarioDurationMinutes(scenario))} · heure de Paris`]
   ]
     .map(([label, value]) => `<div class="meta-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`)
     .join("");
@@ -38345,8 +38364,7 @@ function createLivePost(renderImmediately = true) {
   const candidates = regularActors.filter((actor) => suspect ? actor.trust === "low" : actor.trust !== "low");
   const actor = pick(candidates.length ? candidates : regularActors, random);
   const earlyRedland = state.scenario.id === STUDENT_SCENARIO_ID && releaseMinute < 180;
-  const templates = earlyRedland ? redlandTimeOneTemplates(releaseMinute, suspect)
-    : suspect ? state.scenario.suspectTemplates : state.scenario.normalTemplates;
+  const templates = scenarioTemplatesAt(state.scenario, releaseMinute, suspect);
   const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
@@ -38448,8 +38466,7 @@ function loadScenario(id) {
   if (!scenario) return;
   state.scenario = structuredClone(scenario);
   if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
-  const studentPageLink = document.querySelector("#studentPageLink");
-  if (studentPageLink) studentPageLink.href = "./eleve.html";
+  updateStudentPageLink();
   state.posts = mergeLivePosts([
     ...(isTeacherPage() ? restoreTeacherPosts(state.scenario) : []),
     ...restoreRefreshPosts(state.scenario),
@@ -38515,11 +38532,11 @@ async function importScenario(file) {
   const text = await file.text();
   const parsed = JSON.parse(text);
   const scenarios = Array.isArray(parsed) ? parsed : [parsed];
-  const redland = scenarios.find((scenario) => scenario?.id === STUDENT_SCENARIO_ID);
-  if (!redland) throw new Error("Seul le scénario REDLAND est actif actuellement.");
-  addScenario(redland);
+  const imported = scenarios.find(isSelectableScenario);
+  if (!imported) throw new Error("Sélectionnez un scénario REDLAND ou M4 · Orvale.");
+  addScenario(imported);
   renderScenarioOptions();
-  loadScenario(redland.id);
+  await selectTeacherScenario(imported.id);
 }
 
 function addScenario(scenario) {
@@ -38538,16 +38555,20 @@ function validateScenario(scenario) {
   if (missing.length) {
     throw new Error(`Champ manquant dans le scénario : ${missing.join(", ")}`);
   }
+  if (scenario.phases && (scenario.phases.length !== 2
+      || scenario.phases.some((phase) => !Number.isInteger(phase.minutes) || phase.minutes < 1))) {
+    throw new Error("Indiquez deux durées en minutes.");
+  }
 }
 
 function applyScenarioJson() {
   try {
     const scenario = JSON.parse(els.scenarioEditor.value);
-    if (scenario?.id !== STUDENT_SCENARIO_ID) throw new Error("Seul le scénario REDLAND est actif actuellement.");
+    if (!isSelectableScenario(scenario)) throw new Error("Sélectionnez un scénario REDLAND ou M4 · Orvale.");
     addScenario(scenario);
     renderScenarioOptions();
     if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
-    loadScenario(scenario.id);
+    void selectTeacherScenario(scenario.id);
     if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) if (els.teacherDialog) els.teacherDialog.close();
   } catch (error) {
     alert(`Impossible d'appliquer ce JSON : ${error.message}`);
@@ -39693,6 +39714,8 @@ const liveSync = {
   enabled: false,
   mode: "local",
   room: "",
+  scenarioId: "",
+  credentials: null,
   expiresAt: 0,
   remotePosts: [],
   signature: "",
@@ -39707,6 +39730,7 @@ const liveSync = {
 };
 
 const STUDENT_SCENARIO_ID = "deir-ez-zor-convoi-francais";
+const M4_SCENARIO_ID = "m4-orvale";
 const PUBLISHED_STUDENT_URL = "https://agathematu.github.io/simulation-veille/eleve.html";
 const SHARED_LIVE_SERVER = "https://ntfy.sh";
 const SIMULATION_PHASE_SECONDS = 3 * 60 * 60;
@@ -39726,17 +39750,35 @@ function isTeacherPage() {
   return document.body.dataset.mode === "teacher";
 }
 
+function selectedPublicScenario(id) {
+  return state.scenarios.find((scenario) => scenario.id === id && isSelectableScenario(scenario))?.id || STUDENT_SCENARIO_ID;
+}
+
+function scenarioIdFromLocation() {
+  return selectedPublicScenario(new URLSearchParams(window.location.search).get("scenario"));
+}
+
+function phaseBounds(phase, scenario = state.scenario) {
+  const first = scenario?.phases ? scenario.phases[0].minutes * 60 : SIMULATION_PHASE_SECONDS;
+  const last = scenario?.phases ? scenarioDurationMinutes(scenario) * 60 : SIMULATION_PHASE_SECONDS * 2;
+  return phase === 2 ? { start: first, end: last } : { start: 0, end: first };
+}
+
+function formatPhaseDuration(minutes) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours ? `${hours} h` : "", rest ? `${rest} min` : ""].filter(Boolean).join(" ");
+}
+
 function simulationElapsedSeconds() {
   const running = simulationClock.status === "running";
   const delta = running ? Math.max(0, Date.now() - simulationClock.baseAt) / 1000 * simulationClock.speed : 0;
-  const phaseStart = (simulationClock.phase - 1) * SIMULATION_PHASE_SECONDS;
-  const phaseEnd = simulationClock.phase * SIMULATION_PHASE_SECONDS;
-  return Math.min(phaseEnd, Math.max(phaseStart, simulationClock.baseSeconds + delta));
+  const { start, end } = phaseBounds(simulationClock.phase);
+  return Math.min(end, Math.max(start, simulationClock.baseSeconds + delta));
 }
 
 function formatSimulationClock(seconds = simulationElapsedSeconds()) {
-  const phaseStart = (simulationClock.phase - 1) * SIMULATION_PHASE_SECONDS;
-  const total = Math.max(0, Math.floor(seconds - phaseStart));
+  const total = Math.max(0, Math.floor(seconds - phaseBounds(simulationClock.phase).start));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
@@ -39780,12 +39822,12 @@ function applySimulationMeta(meta = {}) {
 }
 
 function timelineIsActive() {
-  return simulationClock.startedOnce || (liveSync.enabled && !isTeacherPage());
+  return simulationClock.startedOnce || (!isTeacherPage() && (liveSync.enabled || state.scenario?.id === M4_SCENARIO_ID));
 }
 
 function simulationVisiblePosts(posts) {
   if (!timelineIsActive()) return posts;
-  if (simulationClock.status === "waiting") return posts.filter((post) => post.teacherCreated);
+  if (simulationClock.status === "waiting") return posts.filter((post) => post.teacherCreated || post.distractor || post.liveNews);
   const now = parisNow();
   const elapsedSeconds = simulationElapsedSeconds();
   const elapsedMinutes = elapsedSeconds / 60;
@@ -39837,7 +39879,7 @@ function startSimulationTimer() {
 
 async function syncSimulationMeta() {
   if (!isTeacherPage() || !liveSync.enabled) return;
-  const meta = { ...simulationMetaPayload(), updatedAt: new Date().toISOString(), active: true };
+  const meta = { ...simulationMetaPayload(), scenarioId: state.scenario.id, updatedAt: new Date().toISOString(), active: true };
   try {
     await liveRequest("meta", {
       method: "PATCH",
@@ -39852,9 +39894,8 @@ async function syncSimulationMeta() {
 function setSimulationPosition(status, seconds, phase = simulationClock.phase) {
   simulationClock.status = status;
   simulationClock.phase = Number(phase) === 2 ? 2 : 1;
-  const phaseStart = (simulationClock.phase - 1) * SIMULATION_PHASE_SECONDS;
-  const phaseEnd = simulationClock.phase * SIMULATION_PHASE_SECONDS;
-  simulationClock.baseSeconds = Math.min(phaseEnd, Math.max(phaseStart, Number(seconds) || phaseStart));
+  const { start, end } = phaseBounds(simulationClock.phase);
+  simulationClock.baseSeconds = Math.min(end, Math.max(start, Number(seconds) || start));
   simulationClock.baseAt = Date.now();
   simulationClock.startedOnce = status !== "waiting" || simulationClock.baseSeconds > 0;
   simulationClock.lastRenderedMinute = -1;
@@ -39874,9 +39915,8 @@ async function resumeSimulation() {
 }
 
 async function adjustSimulation(minutes) {
-  const phaseStart = (simulationClock.phase - 1) * SIMULATION_PHASE_SECONDS;
-  const phaseEnd = simulationClock.phase * SIMULATION_PHASE_SECONDS;
-  const next = Math.min(phaseEnd, Math.max(phaseStart, simulationElapsedSeconds() + Number(minutes) * 60));
+  const { start, end } = phaseBounds(simulationClock.phase);
+  const next = Math.min(end, Math.max(start, simulationElapsedSeconds() + Number(minutes) * 60));
   setSimulationPosition(simulationClock.status === "waiting" ? "paused" : simulationClock.status, next);
   await syncSimulationMeta();
 }
@@ -39913,6 +39953,7 @@ function createPortableSessionCode(timestamp = Date.now()) {
 
 function decodePortableSessionCode(value) {
   const room = String(value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (isStandingFeed(room)) return { code: room, startedAt: Date.now(), phase: 1, standing: true };
   const code = room.slice(0, 6);
   if (room.length < 18 || code.length !== 6) throw new Error("Le lien de séance est incomplet.");
   const minute = Number.parseInt(code.slice(0, 5), 36);
@@ -39926,6 +39967,106 @@ function decodePortableSessionCode(value) {
   }
   const phase = room[6] === "2" ? 2 : 1;
   return { code: room, startedAt, phase };
+}
+
+function isStandingFeed(room) {
+  return /^F[A-F0-9]{24}$/.test(room);
+}
+
+function encodeFeedBytes(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeFeedBytes(value) {
+  return Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
+}
+
+async function feedRoomFor(publicBytes) {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", publicBytes));
+  return "F" + Array.from(hash.slice(0, 12), (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+const feedAlgorithm = { name: "ECDSA", namedCurve: "P-256" };
+const feedSignature = { name: "ECDSA", hash: "SHA-256" };
+let teacherFeedSetup;
+
+async function prepareTeacherFeed() {
+  if (!isTeacherPage() || !state.scenario || !globalThis.crypto?.subtle) return false;
+  const scenarioId = state.scenario.id;
+  if (liveSync.enabled && liveSync.mode === "shared" && liveSync.scenarioId === scenarioId) return true;
+  if (teacherFeedSetup?.scenarioId === scenarioId) return teacherFeedSetup.promise;
+  const setup = { scenarioId };
+  setup.promise = (async () => {
+    try {
+      const key = `veille-ili:feed-owner:${scenarioId}`;
+      let keys = JSON.parse(localStorage.getItem(key) || "null");
+      if (!keys) {
+        const pair = await crypto.subtle.generateKey(feedAlgorithm, true, ["sign", "verify"]);
+        keys = {
+          publicKey: encodeFeedBytes(await crypto.subtle.exportKey("raw", pair.publicKey)),
+          privateKey: await crypto.subtle.exportKey("jwk", pair.privateKey)
+        };
+        localStorage.setItem(key, JSON.stringify(keys));
+      }
+      const room = await feedRoomFor(decodeFeedBytes(keys.publicKey));
+      const privateKey = await crypto.subtle.importKey("jwk", keys.privateKey, feedAlgorithm, false, ["sign"]);
+      if (state.scenario?.id !== scenarioId) return false;
+      liveSync.eventSource?.close();
+      liveSync.eventSource = null;
+      liveSync.room = room;
+      liveSync.scenarioId = scenarioId;
+      liveSync.enabled = true;
+      liveSync.mode = "shared";
+      liveSync.expiresAt = 0;
+      liveSync.credentials = { publicKey: keys.publicKey, privateKey };
+      resetSharedReplay();
+      liveSync.remotePosts = [];
+      const snapshot = await liveRequest();
+      if (liveSync.room !== room || state.scenario?.id !== scenarioId) return false;
+      if (snapshot?.meta) applySimulationMeta(snapshot.meta);
+      setLiveStatus("connected", standingFeedStatus());
+      if (els.liveDialog?.open) fillLiveDialog();
+      if (els.composeDialog?.open) setComposeDeliveryMode();
+      return true;
+    } catch (error) {
+      console.warn("Fil enseignant indisponible.", error);
+      if (state.scenario?.id === scenarioId) setLiveStatus("error", "Fil partagé indisponible sur cet appareil");
+      return false;
+    } finally {
+      if (teacherFeedSetup === setup) teacherFeedSetup = null;
+    }
+  })();
+  teacherFeedSetup = setup;
+  return setup.promise;
+}
+
+function standingFeedStatus() {
+  return simulationClock.status === "running" || simulationClock.status === "paused"
+    ? `Direct · ${formatSimulationClock()}` : "Fil partagé · chronomètre arrêté";
+}
+
+async function selectTeacherScenario(id) {
+  id = selectedPublicScenario(id);
+  if (state.scenario?.id !== id) {
+    liveSync.eventSource?.close();
+    liveSync.eventSource = null;
+    liveSync.enabled = false;
+    liveSync.room = "";
+    liveSync.scenarioId = "";
+    liveSync.credentials = null;
+    liveSync.remotePosts = [];
+    setSimulationPosition("waiting", 0, 1);
+    loadScenario(id);
+  } else {
+    loadScenario(id);
+  }
+  const url = new URL(window.location.href);
+  if (id === M4_SCENARIO_ID) url.searchParams.set("scenario", id);
+  else url.searchParams.delete("scenario");
+  if (window.location.href !== url.href) {
+    try { window.history.replaceState(null, "", url); } catch (error) { /* File previews may block history changes. */ }
+  }
+  await prepareTeacherFeed();
 }
 
 function localLiveStorageKey() {
@@ -39977,15 +40118,23 @@ async function liveRequest(path = "", options = {}) {
   return localLiveRequest(path, options);
 }
 
-function buildStudentBaseUrl() {
+function buildStudentBaseUrl(scenarioId = state.scenario?.id) {
   const page = new URL(window.location.href);
-  return page.protocol === "https:" ? new URL("./eleve.html", page).href : PUBLISHED_STUDENT_URL;
+  const target = new URL(page.protocol === "https:" ? new URL("./eleve.html", page).href : PUBLISHED_STUDENT_URL);
+  if (scenarioId === M4_SCENARIO_ID) target.searchParams.set("scenario", scenarioId);
+  return target.href;
 }
 
 function buildStudentLiveUrl() {
-  const url = new URL(buildStudentBaseUrl());
+  const url = new URL(buildStudentBaseUrl(liveSync.scenarioId || state.scenario?.id));
   if (liveSync.room) url.hash = liveSync.room;
   return url.toString();
+}
+
+function updateStudentPageLink() {
+  const link = document.querySelector("#studentPageLink");
+  if (!link) return;
+  link.href = liveSync.enabled && liveSync.mode === "shared" ? buildStudentLiveUrl() : buildStudentBaseUrl();
 }
 
 function sharedTopicName(room = liveSync.room) {
@@ -39997,7 +40146,15 @@ function sharedTopicName(room = liveSync.room) {
 async function publishSharedEvent(type, payload) {
   if (!liveSync.room) throw new Error("Séance partagée non configurée.");
   const room = liveSync.room;
-  const envelope = JSON.stringify({ version: 1, type, room, sentAt: new Date().toISOString(), payload });
+  const event = { version: 1, type, room, sentAt: new Date().toISOString(), payload };
+  let envelope = JSON.stringify(event);
+  if (isStandingFeed(room)) {
+    const keys = liveSync.credentials;
+    if (!keys) throw new Error("Ouvrez le fil depuis l'appareil enseignant qui l'a créé.");
+    const signature = await crypto.subtle.sign(feedSignature, keys.privateKey, new TextEncoder().encode(envelope));
+    envelope = JSON.stringify({ ...event, publicKey: keys.publicKey, signature: encodeFeedBytes(signature) });
+  }
+  if (!liveSync.enabled || liveSync.room !== room) throw new Error("Le fil a changé pendant l'envoi.");
   if (new Blob([envelope]).size > 3900) throw new Error("Ce texte est trop long pour le direct. Raccourcissez-le.");
   const send = () => fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName(room)}`, {
     method: "POST",
@@ -40016,6 +40173,17 @@ async function publishSharedEvent(type, payload) {
   }
   if (response.status === 429) throw new Error("Le service de diffusion a atteint une limite. Réessayez dans un moment.");
   if (!response.ok) throw new Error(`Canal partagé indisponible (${response.status}).`);
+}
+
+async function validRelayEnvelope(envelope) {
+  if (!envelope || envelope.room !== liveSync.room) return false;
+  if (!isStandingFeed(envelope.room)) return true;
+  const { publicKey, signature, ...event } = envelope;
+  if (typeof publicKey !== "string" || publicKey.length !== 87 || typeof signature !== "string" || signature.length !== 86) return false;
+  const bytes = decodeFeedBytes(publicKey);
+  if (await feedRoomFor(bytes) !== event.room) return false;
+  const key = await crypto.subtle.importKey("raw", bytes, feedAlgorithm, false, ["verify"]);
+  return crypto.subtle.verify(feedSignature, key, decodeFeedBytes(signature), new TextEncoder().encode(JSON.stringify(event)));
 }
 
 function dataUrlToBlob(dataUrl) {
@@ -40087,11 +40255,13 @@ function applySharedEvent(envelope, messageId = "") {
   const sentAt = Date.parse(envelope.sentAt) || 0;
   const replay = liveSync.sharedReplay;
   if (envelope.type === "meta") {
+    if (envelope.payload?.scenarioId && envelope.payload.scenarioId !== state.scenario?.id) return;
     if (sentAt && replay.metaAt > sentAt) return;
     replay.metaAt = Math.max(replay.metaAt, sentAt);
     const meta = envelope.payload || {};
     applySimulationMeta(meta);
-    if (meta.active === false) setLiveStatus("waiting", "Séance terminée");
+    if (isStandingFeed(liveSync.room)) setLiveStatus("connected", standingFeedStatus());
+    else if (meta.active === false) setLiveStatus("waiting", "Séance terminée");
     else setLiveStatus("connected", `Direct · ${formatSimulationClock()}`);
     return;
   }
@@ -40099,7 +40269,7 @@ function applySharedEvent(envelope, messageId = "") {
     const raw = envelope.payload;
     const posting = envelope.type === "post";
     const postId = posting ? raw?.id : raw?.postId;
-    if (!postId || (posting && raw.scenarioId !== STUDENT_SCENARIO_ID)) return;
+    if (!postId || (posting && raw.scenarioId !== state.scenario?.id)) return;
     const previous = replay.postTimes.get(postId) || 0;
     if (sentAt && previous > sentAt) return;
     replay.postTimes.set(postId, Math.max(previous, sentAt));
@@ -40109,11 +40279,14 @@ function applySharedEvent(envelope, messageId = "") {
   }
 }
 
-function applyRelayMessage(line) {
+async function applyRelayMessage(line) {
   try {
     const packet = JSON.parse(line);
     if (packet.event !== "message" || !packet.message) return "";
-    if (packet.message.startsWith("{")) applySharedEvent(JSON.parse(packet.message), packet.id || "");
+    if (packet.message.startsWith("{")) {
+      const envelope = JSON.parse(packet.message);
+      if (await validRelayEnvelope(envelope)) applySharedEvent(envelope, packet.id || "");
+    }
     return packet.id || "";
   } catch (error) {
     return "";
@@ -40136,7 +40309,7 @@ async function replaySharedMessages({ reconnect = false } = {}) {
     const text = await response.text();
     if (!liveSync.enabled || liveSync.room !== room || liveSync.sharedReplay !== replay) return;
     for (const line of text.split("\n")) {
-      if (line.trim()) replay.since = applyRelayMessage(line) || replay.since;
+      if (line.trim()) replay.since = await applyRelayMessage(line) || replay.since;
     }
   } catch (error) {
     // The live connection can still recover on its next retry.
@@ -40154,8 +40327,8 @@ function connectSharedStream() {
   if (liveSync.eventSource) liveSync.eventSource.close();
   const source = new EventSource(`${SHARED_LIVE_SERVER}/${sharedTopicName()}/sse?since=12h`);
   liveSync.eventSource = source;
-  source.onopen = () => setLiveStatus("connected", `Direct · ${formatSimulationClock()}`);
-  source.onmessage = (event) => applyRelayMessage(event.data);
+  source.onopen = () => setLiveStatus("connected", isStandingFeed(liveSync.room) ? standingFeedStatus() : `Direct · ${formatSimulationClock()}`);
+  source.onmessage = (event) => { void applyRelayMessage(event.data); };
   source.onerror = () => {
     if (liveSync.eventSource !== source) return;
     setLiveStatus("connecting", "Reconnexion au direct…");
@@ -40164,7 +40337,9 @@ function connectSharedStream() {
 }
 
 function setLiveStatus(kind, label) {
-  if (els.scenarioSelect) els.scenarioSelect.disabled = liveSync.enabled && liveSync.mode === "shared";
+  if (els.scenarioSelect) els.scenarioSelect.disabled = liveSync.enabled && liveSync.mode === "shared"
+    && ["running", "paused"].includes(simulationClock.status);
+  updateStudentPageLink();
   const status = els.liveClassStatus;
   if (status) {
     status.hidden = false;
@@ -40183,6 +40358,7 @@ function saveLiveConfig(active = liveSync.enabled) {
   localStorage.setItem("veille-ili:live-config", JSON.stringify({
     mode: liveSync.mode,
     room: liveSync.room,
+    scenarioId: liveSync.scenarioId || state.scenario?.id,
     expiresAt: liveSync.expiresAt,
     active
   }));
@@ -40271,7 +40447,7 @@ async function pollLiveRoom() {
     liveSync.remotePosts = remotePosts;
     if (signature !== liveSync.signature) {
       liveSync.signature = signature;
-      const nextScenarioId = isTeacherPage() ? meta.scenarioId : STUDENT_SCENARIO_ID;
+      const nextScenarioId = isTeacherPage() ? meta.scenarioId : state.scenario.id;
       const nextScenario = state.scenarios.find((item) => item.id === nextScenarioId);
       if (nextScenario && state.scenario?.id !== nextScenario.id) {
         if (els.scenarioSelect) els.scenarioSelect.value = nextScenario.id;
@@ -40344,18 +40520,33 @@ function fillLiveDialog() {
   els.liveRoomCode.value = liveSync.room || "------";
   els.liveStudentLink.value = liveSync.room ? buildStudentLiveUrl() : buildStudentBaseUrl();
   if (els.copyStudentLiveLink) els.copyStudentLiveLink.disabled = !liveSync.enabled;
-  const connectedLabel = liveSync.room ? "Séance en direct" : "Séance en cours";
+  const phases = state.scenario?.phases;
+  const defaultPhases = [
+    { minutes: 180, title: "Départ sous tension", description: "Signalements sur la route et tensions diplomatiques" },
+    { minutes: 180, title: "Suite du scénario", description: "Évolution de la situation et recoupements" }
+  ];
+  [els.startLocalSession, els.startPhaseTwo].forEach((button, index) => {
+    if (!button) return;
+    const phase = (phases || defaultPhases)[index];
+    button.querySelector(".phase-launch-kicker").textContent = `Temps ${index + 1} · ${formatPhaseDuration(phase.minutes)}`;
+    button.querySelector("strong").textContent = phase.title;
+    button.querySelector("small").textContent = phase.description;
+  });
+  const connectedLabel = isStandingFeed(liveSync.room) ? standingFeedStatus() : "Séance en direct";
   setLiveStatus(liveSync.enabled ? "connected" : "waiting", liveSync.enabled ? connectedLabel : "Séance hors ligne");
 }
 
 function openLiveDialog() {
   fillLiveDialog();
   els.liveDialog?.showModal();
+  if (!liveSync.enabled) void prepareTeacherFeed();
 }
 
 async function startLocalSession(phase = 1) {
   const selectedPhase = Number(phase) === 2 ? 2 : 1;
-  if (liveSync.enabled && liveSync.mode === "shared" && selectedPhase !== simulationClock.phase) {
+  if (!liveSync.enabled) await prepareTeacherFeed();
+  if (liveSync.enabled && liveSync.mode === "shared"
+      && (isStandingFeed(liveSync.room) || selectedPhase !== simulationClock.phase)) {
     const room = liveSync.room;
     const now = new Date().toISOString();
     const meta = {
@@ -40363,7 +40554,7 @@ async function startLocalSession(phase = 1) {
       scenarioId: state.scenario.id,
       simulationStatus: "running",
       simulationPhase: selectedPhase,
-      simulationBaseSeconds: (selectedPhase - 1) * SIMULATION_PHASE_SECONDS,
+      simulationBaseSeconds: phaseBounds(selectedPhase).start,
       simulationBaseAt: now,
       simulationSpeed: simulationClock.speed,
       simulationStarted: true,
@@ -40381,14 +40572,16 @@ async function startLocalSession(phase = 1) {
     return;
   }
   try {
-    if (state.scenario?.id !== STUDENT_SCENARIO_ID) loadScenario(STUDENT_SCENARIO_ID);
+    if (!isSelectableScenario(state.scenario)) loadScenario(STUDENT_SCENARIO_ID);
     liveSync.mode = "shared";
     liveSync.room = createLiveRoomCode(selectedPhase);
+    liveSync.scenarioId = state.scenario.id;
+    liveSync.credentials = null;
     resetSharedReplay();
     liveSync.remotePosts = [];
     localStorage.removeItem(localLiveStorageKey());
     liveSync.enabled = true;
-    setSimulationPosition("running", (selectedPhase - 1) * SIMULATION_PHASE_SECONDS, selectedPhase);
+    setSimulationPosition("running", phaseBounds(selectedPhase).start, selectedPhase);
     const meta = {
       active: true,
       scenarioId: state.scenario?.id || "",
@@ -40419,6 +40612,7 @@ async function startLocalSession(phase = 1) {
 }
 
 async function stopLiveSession() {
+  const keepSharing = liveSync.enabled && isStandingFeed(liveSync.room);
   if (liveSync.enabled) {
     setSimulationPosition("ended", simulationElapsedSeconds());
     const stoppedMeta = { active: false, updatedAt: new Date().toISOString(), ...simulationMetaPayload() };
@@ -40428,6 +40622,10 @@ async function stopLiveSession() {
     } catch (error) {
       // La séance locale doit pouvoir être arrêtée même si le réseau est indisponible.
     }
+  }
+  if (keepSharing) {
+    setLiveStatus("connected", standingFeedStatus());
+    return;
   }
   liveSync.enabled = false;
   if (simulationClock.status !== "ended") setSimulationPosition("ended", simulationElapsedSeconds());
@@ -40469,24 +40667,23 @@ function studentSessionCodeFromLocation() {
 function joinPortableStudentSession(rawCode, { remember = true } = {}) {
   if (isTeacherPage() || !state.scenario) return false;
   try {
-    const { code, startedAt, phase } = decodePortableSessionCode(rawCode);
-    const duration = scenarioDurationMinutes(state.scenario) * 60;
-    const phaseStart = (phase - 1) * SIMULATION_PHASE_SECONDS;
-    const phaseEnd = Math.min(duration, phase * SIMULATION_PHASE_SECONDS);
+    const { code, startedAt, phase, standing } = decodePortableSessionCode(rawCode);
+    const { start: phaseStart, end: phaseEnd } = phaseBounds(phase);
     const elapsed = Math.min(phaseEnd, Math.max(phaseStart, phaseStart + (Date.now() - startedAt) / 1000));
     liveSync.mode = "shared";
     liveSync.room = code;
+    liveSync.scenarioId = state.scenario.id;
     liveSync.enabled = true;
     resetSharedReplay();
     liveSync.remotePosts = [];
-    setSimulationPosition(elapsed >= phaseEnd ? "ended" : "running", elapsed, phase);
+    setSimulationPosition(standing ? "waiting" : elapsed >= phaseEnd ? "ended" : "running", standing ? 0 : elapsed, phase);
     try {
       if (remember) localStorage.setItem("veille-ili:student-session-code", code);
       window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${code}`);
     } catch (error) {
       // Session links also work when the browser blocks local storage.
     }
-    setLiveStatus("connected", `Séance ${code} · ${formatSimulationClock(elapsed)}`);
+    setLiveStatus("connected", standing ? standingFeedStatus() : `Séance ${code} · ${formatSimulationClock(elapsed)}`);
     createRefreshBatch({ reloadNews: false, scrollToTop: false });
     connectLiveStream();
     return true;
@@ -40509,10 +40706,12 @@ function initializeLiveSync() {
       const saved = JSON.parse(localStorage.getItem("veille-ili:live-config") || "{}");
       liveSync.mode = saved.mode === "shared" ? "shared" : "local";
       liveSync.expiresAt = Number(saved.expiresAt || 0);
-      liveSync.room = liveSync.expiresAt > Date.now() ? (saved.room || "") : "";
+      liveSync.scenarioId = selectedPublicScenario(saved.scenarioId);
+      liveSync.room = !isStandingFeed(saved.room) && liveSync.expiresAt > Date.now() ? (saved.room || "") : "";
       liveSync.enabled = Boolean(["local", "shared"].includes(saved.mode) && saved.active && liveSync.room && liveSync.expiresAt > Date.now());
+      if (params.get("scenario") && state.scenario?.id !== liveSync.scenarioId) liveSync.enabled = false;
       if (liveSync.enabled && liveSync.mode === "shared") {
-        if (state.scenario?.id !== STUDENT_SCENARIO_ID) loadScenario(STUDENT_SCENARIO_ID);
+        if (state.scenario?.id !== liveSync.scenarioId) loadScenario(liveSync.scenarioId);
         const snapshot = JSON.parse(localStorage.getItem(localLiveStorageKey()) || "{}");
         if (snapshot?.meta) applySimulationMeta(snapshot.meta);
       }
@@ -40535,6 +40734,9 @@ function initializeLiveSync() {
     if (!isTeacherPage()) createRefreshBatch({ reloadNews: false, scrollToTop: false });
   } else if (isTeacherPage()) {
     setLiveStatus("waiting", "Séance hors ligne");
+    void prepareTeacherFeed();
+  } else if (state.scenario.id === M4_SCENARIO_ID && !studentSessionCodeFromLocation()) {
+    setLiveStatus("waiting", "En attente du lien enseignant");
   }
   startSimulationTimer();
 }
@@ -40923,14 +41125,17 @@ function openPostComposer() {
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
-  if (els.composeLiveHint) {
-    els.composeLiveHint.textContent = liveSync.enabled
-      ? `Diffusion immédiate dans la séance ${liveSync.room}`
-      : "Publication locale : démarrez une séance en direct pour la diffuser aux élèves.";
-  }
-  if (els.publishComposePost) els.publishComposePost.textContent = liveSync.enabled
-    ? "Publier dans la séance" : "Publier dans le fil local";
+  setComposeDeliveryMode();
   els.composeDialog.showModal();
+  if (!liveSync.enabled) void prepareTeacherFeed();
+}
+
+function setComposeDeliveryMode() {
+  if (els.composeLiveHint) els.composeLiveHint.textContent = liveSync.enabled
+    ? (isStandingFeed(liveSync.room) ? standingFeedStatus() : "Diffusion en direct") : "Fil non connecté";
+  if (els.publishComposePost && !els.publishComposePost.disabled) {
+    els.publishComposePost.textContent = liveSync.enabled ? "Publier dans le fil élève" : "Publier dans le fil local";
+  }
 }
 
 function composePersonaMessage(actor, scenario, random) {
@@ -40965,6 +41170,14 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   const scenario = state.scenario;
   const redland = scenario.id === STUDENT_SCENARIO_ID;
   if (!Object.hasOwn(composeLanguages, language)) return null;
+  if (scenario.id === M4_SCENARIO_ID) {
+    const minute = timelineIsActive() ? simulationElapsedSeconds() / 60 : scenarioDurationMinutes(scenario);
+    const options = scenarioTemplatesAt(scenario, minute, composeSuspect(actor));
+    const varied = options.filter((option) => option !== els.composeText?.value);
+    const content = media ? `Au sujet de cette photo : « ${media.title} ». Avez-vous retrouvé sa date et son premier auteur ?`
+      : pick(varied.length ? varied : options, random);
+    return { content, language: "fr" };
+  }
   const visual = redland && redlandComposerData?.visuals?.find((entry) => entry.media.asset === media?.asset);
   const pickDifferent = (drafts) => {
     const alternatives = drafts.filter((entry) => entry.content !== previousContent);
@@ -41033,6 +41246,12 @@ function generateComposeText() {
   if (!draft?.content) {
     if (els.composeLiveHint) els.composeLiveHint.textContent = "Aucun brouillon disponible dans cette langue.";
     return false;
+  }
+  if (draft.language === "fr" && language !== "fr") {
+    els.composeText.value = draft.content;
+    queueComposeTranslation({ immediate: true });
+    if (els.composeLiveHint) els.composeLiveHint.textContent = "Brouillon généré en français.";
+    return true;
   }
   cancelComposeTranslation();
   els.composeText.value = language === "fr" ? draft.content : draft.translation;
@@ -41166,7 +41385,11 @@ async function publishComposePost() {
   }
   const publishButton = els.publishComposePost;
   const originalLabel = publishButton?.textContent || "Publier maintenant";
-  const inLiveSession = liveSync.enabled;
+  const inLiveSession = liveSync.enabled || await prepareTeacherFeed();
+  if (!inLiveSession && window.location.protocol === "https:") {
+    if (status) status.textContent = "Fil élève indisponible sur cet appareil. Le brouillon n'a pas été envoyé.";
+    return;
+  }
   const sendError = inLiveSession
     ? "Envoi aux élèves non confirmé. Votre brouillon est conservé."
     : "La publication a échoué. Votre brouillon est conservé.";
@@ -41246,7 +41469,7 @@ function deleteTeacherPost(postId) {
 
 function bindEvents() {
   ensureComposeLanguageControls();
-  if (els.scenarioSelect) els.scenarioSelect.addEventListener("change", (event) => { loadScenario(event.target.value); announceLiveScenario(); });
+  if (els.scenarioSelect) els.scenarioSelect.addEventListener("change", (event) => { void selectTeacherScenario(event.target.value); });
   if (els.searchInput) els.searchInput.addEventListener("input", (event) => {
     state.query = event.target.value;
     if (els.clearSearch) els.clearSearch.hidden = !state.query;
@@ -41362,7 +41585,7 @@ function bindEvents() {
 renderScenarioOptions();
 bindEvents();
 // VEILLE-ILI BOOTSTRAP START
-loadScenario(STUDENT_SCENARIO_ID);
+loadScenario(scenarioIdFromLocation());
 initializeLiveSync();
 initializeStudentSessionCode();
 void loadLiveNews(false);
