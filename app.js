@@ -34524,7 +34524,9 @@ const m4OrvaleData = window.m4OrvaleData;
 if (m4OrvaleData?.scenario) {
   const background = redlandScenario?.actors.filter((actor) => isDistractorActor(actor) || isLiveNewsActor(actor)) || [];
   m4OrvaleData.scenario.actors.push(...background);
-  m4OrvaleData.scenario.dailyMedia = redlandScenario?.dailyMedia || [];
+  m4OrvaleData.scenario.dailyMedia = [
+    ...(redlandScenario?.dailyMedia || []), ...m4OrvaleData.scenario.mediaLabels.filter((media) => media.daily)
+  ];
   m4OrvaleData.scenario.trends.push(...(redlandScenario?.trends.filter((trend) => trend.daily) || []));
   Object.assign(avatarAssets, m4OrvaleData.avatarSources);
   for (const media of m4OrvaleData.scenario.mediaLabels) {
@@ -36403,6 +36405,7 @@ function accountLanguageLabel(actor) {
     de: "Deutsch",
     es: "Español",
     ar: "العربية",
+    tr: "Türkçe",
     fa: "فارسی",
     zh: "中文"
   }[actor?.language] || "Français";
@@ -36578,10 +36581,14 @@ function distractorMediaForScenario(scenario, actor, index, random, content) {
   return coherentMediaForPost(candidates, content, actor, random, 6);
 }
 
-function distractorPostForScenario(scenario, actor, index, duration, random) {
+function distractorPostForScenario(scenario, actor, index, duration, random, releaseMinute) {
   const burst = actor.trust === "low" ? 2.8 + random() * 8 : actor.trust === "high" ? 0.6 + random() * 1.4 : 0.9 + random() * 3.8;
-  const minute = random() * duration;
-  const content = distractorPostContent(actor, random);
+  const minute = releaseMinute ?? random() * duration;
+  const m4 = scenario.id === M4_SCENARIO_ID;
+  const related = m4 && random() < 0.91 ? (scenario.dailyMedia || [])
+    .filter((media) => media.handles?.includes(actor.handle)) : [];
+  const photo = related.length ? pick(related, random) : null;
+  const content = photo ? m4DailyCaption(photo, random) : distractorPostContent(actor, random);
   return {
     id: `${scenario.id || "scenario"}-noise-${index}`,
     minute,
@@ -36593,8 +36600,20 @@ function distractorPostForScenario(scenario, actor, index, duration, random) {
     likes: Math.floor((18 + random() * 2400) * burst),
     reposts: Math.floor((4 + random() * 900) * burst),
     replies: Math.floor((2 + random() * 260) * burst),
-    media: distractorMediaForScenario(scenario, actor, index, random, content)
+    media: photo || distractorMediaForScenario(scenario, actor, index, random, content)
   };
+}
+
+function m4DailyCaption(media, random) {
+  const subject = media.title;
+  return pick([
+    `${subject}. Un aperçu en images de ce qui se passe aujourd'hui.`,
+    `La photo du jour : ${subject.toLowerCase()}.`,
+    `Petit aperçu du quotidien : ${subject.toLowerCase()}. Et chez vous ?`,
+    `${subject}. On fait le point dans notre prochain billet.`,
+    `${subject}. Une scène que beaucoup d'abonnés reconnaîtront.`,
+    `Dans le fil du jour : ${subject.toLowerCase()}.`
+  ], random);
 }
 
 function politicalActorsForScenario(scenario) {
@@ -37181,6 +37200,22 @@ function coherentMediaForPost(pool, content, actor, random, minimumScore = 4) {
 }
 
 function contentForSelectedMedia(scenario, media, suspect, random) {
+  if (scenario.id === M4_SCENARIO_ID && media?.repostBy) {
+    const source = media.repostBy;
+    const subject = media.title;
+    return pick(suspect ? [
+      `On voit passer « ${subject} » avec des légendes très différentes. La version que je retrouve vient de ${source}.`,
+      `${subject}. Cette image de ${source} tourne depuis un moment ; les commentaires ne racontent déjà plus la même chose.`,
+      `Je relaie l'image de ${source} : ${subject.toLowerCase()}. La légende qu'on m'a envoyée en privé était différente.`,
+      `J'ai revu plusieurs fois cette image, « ${subject} ». Quelqu'un a autre chose que le post de ${source} ?`
+    ] : [
+      `À voir chez ${source} : ${subject.toLowerCase()}. Gardez la version non recadrée pour comparer.`,
+      `${subject} : voici le cadre partagé par ${source}, avant les reprises.`,
+      `Je retrouve cette image chez ${source} sous le titre « ${subject} ». Quelqu'un a le fichier original ?`,
+      `Reprise de ${source} : ${subject.toLowerCase()}. L'heure du partage n'est pas celle de la prise de vue.`,
+      `Pour ceux qui n'ont vu que le recadrage : ${subject.toLowerCase()}, d'après l'image relayée par ${source}.`
+    ], random);
+  }
   const captions = media?.feedText?.[suspect ? "suspect" : "normal"];
   if (captions?.length) return pick(captions, random);
   if (scenario.id === "deir-ez-zor-convoi-francais") {
@@ -37520,6 +37555,7 @@ function generatePosts(scenario) {
   const scenarioTarget = Math.max(0, generatedCount - distractorTarget);
   const scenarioTrends = scenario.trends.filter((trend) => !trend.daily);
   const mediaDeck = (scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
+  const m4PhotoWindows = scenario.id === M4_SCENARIO_ID ? new Map() : null;
   for (let index = mediaDeck.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(random() * (index + 1));
     [mediaDeck[index], mediaDeck[swapIndex]] = [mediaDeck[swapIndex], mediaDeck[index]];
@@ -37534,9 +37570,11 @@ function generatePosts(scenario) {
     const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
     const templates = scenarioTemplatesAt(scenario, minute, suspect);
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
-    const hasMedia = random() > (scenario.id === M4_SCENARIO_ID ? (suspect ? 0.75 : 0.88) : (suspect ? 0.10 : 0.48));
+    const hasMedia = random() > (m4PhotoWindows ? 0.10 : (suspect ? 0.10 : 0.48));
     const availableMedia = !earlyRedland && hasMedia ? mediaDeck.filter((item) => isMediaReleased(item, minute)) : [];
-    const media = availableMedia.length ? structuredClone(availableMedia[i % availableMedia.length]) : null;
+    const selected = m4PhotoWindows ? chooseM4Photo(availableMedia, minute, random, m4PhotoWindows)
+      : availableMedia[i % availableMedia.length];
+    const media = selected ? structuredClone(selected) : null;
     const baseContent = pick(templates, random);
     const spike = suspect ? 18 + random() * 26 : actor.trust === "high" ? 0.55 + random() * 0.9 : 1.2 + random() * 2.4;
     const likes = Math.floor((20 + random() * 560) * spike);
@@ -37810,11 +37848,24 @@ function chooseEvidenceAsset(options, media, post) {
 }
 
 function isAutomaticScenarioMedia(media) {
+  if (media.repostBy && !media.daily && !media.composeOnly) return true;
   return !media.fixedOnly && !media.composeOnly && media.group !== "Temps 2" && media.group !== "Actualité quotidienne";
 }
 
 function isMediaReleased(media, minute) {
-  return (media.fromMinute ?? 0) <= minute && minute < (media.untilMinute ?? Infinity);
+  return (media.repostFromMinute ?? media.fromMinute ?? 0) <= minute
+    && minute < (media.repostUntilMinute ?? media.untilMinute ?? Infinity);
+}
+
+function chooseM4Photo(pool, minute, random, photoWindows) {
+  if (!pool.length) return null;
+  const bucket = Math.floor(minute / 15);
+  if (!photoWindows.has(bucket)) photoWindows.set(bucket, new Map());
+  const count = photoWindows.get(bucket);
+  const fewest = Math.min(...pool.map((media) => count.get(media.asset) || 0));
+  const chosen = pick(pool.filter((media) => (count.get(media.asset) || 0) === fewest), random);
+  count.set(chosen.asset, fewest + 1);
+  return chosen;
 }
 
 function defaultEvidenceAsset(media, post) {
@@ -38339,7 +38390,8 @@ function createLivePost(renderImmediately = true) {
   const distractorActors = state.scenario.actors.filter((actor) => isDistractorActor(actor));
   if (distractorActors.length && random() < 0.42) {
     const actor = pick(distractorActors, random);
-    const post = distractorPostForScenario(state.scenario, actor, `live-${Date.now()}-${Math.floor(random() * 9999)}`, duration, random);
+    const post = distractorPostForScenario(state.scenario, actor, `live-${Date.now()}-${Math.floor(random() * 9999)}`, duration, random,
+      state.scenario.id === M4_SCENARIO_ID ? releaseMinute : undefined);
     post.actor = actor;
     post.minute = releaseMinute;
     post.manualRefresh = true;
@@ -38377,8 +38429,12 @@ function createLivePost(renderImmediately = true) {
     .filter((item) => isAutomaticScenarioMedia(item) && isMediaReleased(item, releaseMinute));
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
-  const chanceThreshold = state.scenario.id === M4_SCENARIO_ID ? (suspect ? 0.75 : 0.88) : (suspect ? 0.12 : 0.55);
-  const media = mediaPool.length && random() > chanceThreshold ? structuredClone(pick(mediaPool, random)) : null;
+  const m4 = state.scenario.id === M4_SCENARIO_ID;
+  const chanceThreshold = m4 ? 0.10 : (suspect ? 0.12 : 0.55);
+  const recent = m4 ? new Set(state.posts.filter((post) => post.manualRefresh && post.media?.asset).slice(0, 12).map((post) => post.media.asset)) : null;
+  const different = recent ? mediaPool.filter((item) => !recent.has(item.asset)) : mediaPool;
+  const media = mediaPool.length && random() > chanceThreshold
+    ? structuredClone(pick(different.length ? different : mediaPool, random)) : null;
   let post = {
     id: `${state.scenario.id}-live-${Date.now()}-${Math.floor(random() * 9999)}`,
     minute: releaseMinute,

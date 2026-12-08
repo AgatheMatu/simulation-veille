@@ -3,19 +3,63 @@
   if (!data?.addPost) return;
   const { scenario, addPost } = data;
   const bank = new Map();
+  const dailyTopics = {
+    "daily-01": ["actu_flash_fr", "conso_numerique", "sorties_ecrans"],
+    "daily-02": ["conso_numerique", "sorties_ecrans"],
+    "daily-03": ["carbu_minute", "marches_energie", "eco_matin"],
+    "daily-04": ["carbu_minute", "marches_energie", "eco_matin"],
+    "daily-05": ["meteo_fil", "vie_locale", "trajet_bus"],
+    "daily-06": ["trafic_rail_idf", "actu_flash_fr", "emploi_regions"],
+    "daily-07": ["velo_ville", "vie_locale"],
+    "daily-08": ["route_bouchons", "meteo_fil"],
+    "daily-09": ["cuisine_du_jour", "vie_locale", "panier_conso"],
+    "daily-10": ["panier_conso", "cuisine_du_jour"],
+    "daily-11": ["panier_conso", "cuisine_du_jour", "eco_matin"],
+    "daily-12": ["colis_services", "conso_numerique"],
+    "daily-13": ["stade_direct", "sorties_ecrans"],
+    "daily-14": ["meteo_fil", "agenda_municipal", "vie_locale"],
+    "daily-15": ["sorties_ecrans", "agenda_municipal"],
+    "daily-16": ["agenda_municipal", "vie_locale"],
+    "loisirs-01": ["trafic_rail_idf", "vie_locale"],
+    "loisirs-02": ["meteo_fil", "route_bouchons"],
+    "loisirs-03": ["velo_ville", "meteo_fil"],
+    "loisirs-04": ["trafic_rail_idf", "emploi_regions"],
+    "loisirs-05": ["panier_conso", "cuisine_du_jour"],
+    "loisirs-06": ["sorties_ecrans", "vie_locale"],
+    "loisirs-07": ["panier_conso", "eco_matin"],
+    "loisirs-08": ["colis_services", "conso_numerique"],
+    "loisirs-09": ["sorties_ecrans", "agenda_municipal"],
+    "loisirs-10": ["sorties_ecrans", "agenda_municipal"],
+    "loisirs-11": ["sorties_ecrans", "conso_numerique"],
+    "loisirs-12": ["sorties_ecrans", "conso_numerique"],
+    "loisirs-13": ["stade_direct", "agenda_municipal"],
+    "loisirs-14": ["route_bouchons", "meteo_fil", "vie_locale"],
+    "loisirs-15": ["logement_clair", "meteo_fil", "fil_des_parents"],
+    "loisirs-16": ["panier_conso", "cuisine_du_jour", "agenda_municipal"],
+    "bassin-13": ["trafic_rail_idf", "actu_flash_fr", "emploi_regions"],
+    "bassin-14": ["panier_conso", "eco_matin", "cuisine_du_jour"],
+    "bassin-15": ["sorties_ecrans", "conso_numerique"],
+    "bassin-16": ["sorties_ecrans", "agenda_municipal"]
+  };
   const sheet = (prefix, group, records, daily = false) => records.forEach((row, index) => {
     if (!row) return;
-    const [minute, actor, title, caption, keys = "", suspect = false] = row;
+    const [minute, actor, title, caption, keys = "", suspect = false, translation = ""] = row;
     const id = `${prefix}-${String(index + 1).padStart(2, "0")}`;
+    const everyday = daily || Boolean(dailyTopics[id]);
     const media = {
-      asset: `m4-${id}.jpg`, title, group, kind: "photo", fixedOnly: true, daily,
-      fromMinute: minute < 180 ? 0 : 180, keywords: keys.split(" ").filter(Boolean),
-      feedText: { normal: [caption], suspect: [caption] }
+      asset: `m4-${id}.jpg`, title, group: everyday ? "Actualité quotidienne · Culture, transport et consommation" : group,
+      kind: "photo", fixedOnly: true, daily: everyday,
+      fromMinute: everyday || minute < 180 ? 0 : 180, keywords: keys.split(" ").filter(Boolean),
+      ...(everyday ? { handles: dailyTopics[id]?.map((handle) => "@" + handle) || [] } : {
+        repostFromMinute: minute, repostUntilMinute: minute < 180 ? 180 : 360,
+        repostBy: "@" + actor
+      }),
+      feedText: { normal: [translation || caption], suspect: [translation || caption] }
     };
     bank.set(id, media);
     scenario.mediaLabels.push(media);
     addPost(minute, id, actor, caption, {
-      media, suspect, distractor: daily, language: "fr",
+      media, suspect, distractor: everyday, ...(translation ? { translation } : { language: "fr" }),
       ...(suspect ? { likes: 3200 + minute % 35 * 170, reposts: 1270 + minute % 15 * 140, replies: 290 + minute % 13 * 34 } : {})
     });
   });
@@ -189,5 +233,73 @@
     [339, "aya_cuisine", "Pâtisseries sur un marché de décembre", "Je ne prends qu'une part au marché. Sauf que c'est une part de chaque pâtisserie, c'est normal.", "marche fetes patisserie"]
   ], true);
 
+  sheet("diplomatie", "CAUCASIANLAND · Diplomatie et prises de parole", [
+    [35, "alexei_korvin", "Alexei Korvin lors d'une conférence de presse", "Коалиция говорит о стабильности, но её заявления только усиливают напряжённость. Если она продолжит действовать без согласия местных властей, РЕДЛАНД приостановит контакты с её представителями и потребует международного обсуждения.", "redland korvin coalition president declaration", false,
+      "La coalition parle de stabilité, mais ses déclarations ne font qu'accroître les tensions. Si elle continue d'agir sans l'accord des autorités locales, REDLAND suspendra ses contacts avec ses représentants et demandera un débat international."],
+    [208, "alexei_korvin", "Alexei Korvin en entretien", "Коалиция не представила убедительных объяснений. Если она проигнорирует наше предупреждение, РЕДЛАНД пересмотрит действующие договорённости и вынесет вопрос на международное обсуждение. Обвинения следует проверять по доказательствам, а не по заголовкам.", "redland korvin coalition president avertissement", false,
+      "La coalition n'a pas fourni d'explication convaincante. Si elle ignore notre avertissement, REDLAND réexaminera les accords en vigueur et portera la question devant la communauté internationale. Les accusations doivent être examinées à partir des preuves, pas des titres."],
+    [59, "bureau_damas_presse", "Porte-parole diplomatique à Damas", "نحذر باريس من إدخال أي قوة فرنسية إلى الأراضي السورية دون موافقة مسبقة. إذا حدث ذلك، سنستدعي الممثل الدبلوماسي الفرنسي ونطرح المسألة أمام الأمم المتحدة.", "damas syrie france souverainete avertissement", false,
+      "Nous avertissons Paris de ne déployer aucune force française sur le territoire syrien sans accord préalable. Dans le cas contraire, nous convoquerons le représentant diplomatique français et porterons la question devant les Nations unies."],
+    [234, "bureau_damas_presse", "Porte-parole diplomatique lors d'un second point presse", "نجدد تحذيرنا: أي دخول لقوات فرنسية إلى سوريا من دون موافقة سيؤدي إلى تعليق المشاورات الثنائية وتقديم احتجاج رسمي. هذا تحذير، وليس إعلاناً عن وقوع دخول.", "damas syrie france diplomatie avertissement", false,
+      "Nous renouvelons notre avertissement : toute entrée de forces françaises en Syrie sans accord entraînera la suspension des consultations bilatérales et un dépôt de protestation officielle. Il s'agit d'un avertissement, pas de l'annonce d'une entrée sur le territoire."]
+  ]);
+  sheet("matin", "CAUCASIANLAND · Terrain et correspondants", [
+    [2, "mira_tan", "Hangar derrière un rideau d'arbres à l'aube", "This is the exterior of a building discussed in local reports. The photograph shows the facade, not what is inside.", "hangar rue archive", false,
+      "C'est l'extérieur d'un bâtiment évoqué dans les nouvelles locales. La photo montre la façade, pas ce qu'il y a à l'intérieur."],
+    [9, "nadia_rashid", "Voisins abrités sous un auvent en bois", "تجمّع الجيران تحت المظلة بسبب المطر. قال اثنان إنهما سمعا ضجيجاً في وقت مختلف، ولم يريا مصدره.", "habitants pluie bruit", false,
+      "Les voisins se retrouvent sous l'auvent à cause de la pluie. Deux disent avoir entendu un bruit à des moments différents, sans en voir la source."],
+    [14, "lia_carnet", "Marché couvert par temps de pluie", "Le marché fonctionne. Ce sont les paniers qu'on met à l'abri, pas les commerçants qu'on évacue.", "marche population"],
+    [22, "cem_antenne", "Minibus et voyageurs à l'arrêt", "Sabah otobüsü gecikti ama sefer iptal edilmedi. Fotoğraftaki yolcular her zamanki durakta bekliyor.", "bus voyageurs habitants", false,
+      "Le bus du matin est arrivé en retard, mais la course n'a pas été annulée. Les voyageurs de la photo attendent à leur arrêt habituel."],
+    [43, "redland_monde", "Rassemblement avec drapeaux russes devant une mairie", "На площади видны российские флаги. Организаторы называют акцию выражением поддержки РЕДЛАНДУ, но не все опрошенные участники объясняют своё присутствие одинаково.", "manifestation russie mairie redland", false,
+      "Des drapeaux russes sont visibles sur la place. Les organisateurs parlent d'un soutien à REDLAND, mais les personnes interrogées ne donnent pas toutes la même raison pour leur présence."],
+    [67, "mira_tan", "Groupe portant des pancartes dans une rue en pente", "Some demonstrators objected to the coalition. Several people I spoke to said they came to ask about bus services. The photograph captures only part of the gathering.", "manifestation coalition village", false,
+      "Des manifestants s'opposaient à la coalition. Plusieurs personnes disent être venues demander des comptes sur les bus. La photographie ne montre qu'une partie du rassemblement."],
+    [74, "salma_antenne", "Console et micro d'une radio", "في نشرة الصباح نستمع إلى روايتين متعارضتين عن الضجيج قرب المبنى. لم نحصل على تسجيل أصلي للحادثة.", "radio reportage temoin", false,
+      "Au bulletin du matin, nous écoutons deux récits contradictoires sur le bruit près du bâtiment. Nous n'avons pas obtenu d'enregistrement original de l'événement."],
+    [97, "noe_orvale", "Salle municipale aux premières heures du jour", "La salle où les habitants se réunissent est ouverte. Ceux qui disent qu'il s'agit d'un point presse militaire se trompent de bâtiment.", "salle mairie ville"],
+    [181, "mira_tan", "Camion bleu garé devant un commerce", "A resident sent this image of a parked delivery truck. There is nothing in the frame that identifies its operator or shows what it carried.", "camion vehicule livraison", false,
+      "Un riverain nous a envoyé cette image d'un camion de livraison à l'arrêt. Rien dans le cadre n'identifie son exploitant ni ne montre son chargement."],
+    [187, "redland_monde", "Deux véhicules de livraison sous des auvents", "Снимок двух грузовиков распространяют с разными подписями. Мы не подтвердили, что они ехали вместе или принадлежали одной организации.", "camions route convoi", false,
+      "La photo de deux camions circule avec des légendes différentes. Nous n'avons pas confirmé qu'ils roulaient ensemble ni qu'ils appartenaient à la même organisation."],
+    [196, "nadia_rashid", "Cartons en cours de rangement dans une épicerie", "تظهر الصورة صناديق تُرتب داخل متجر. التعليق المتداول يتحدث عن نهب، لكن المصدر الأصلي للصورة لم يذكر ذلك.", "cartons commerce pillage", false,
+      "La photo montre des cartons rangés dans un magasin. La légende relayée parle de pillage, mais la source originale de l'image ne le mentionnait pas."],
+    [218, "salma_antenne", "Bénévoles apportant des couvertures", "وصلت بطانيات إلى قاعة الاستقبال. يقول المتطوعون إنهم يسجلون الوافدين، لكن الصورة وحدها لا تعطي حصيلة للنزوح.", "aide civils couvertures", false,
+      "Des couvertures sont arrivées à la salle d'accueil. Les bénévoles enregistrent les arrivées, mais la photo ne donne à elle seule aucun bilan des déplacements."],
+    [251, "baran_image", "Rue vide avec des reflets au crépuscule", "Voici la même rue après la fermeture des commerces. Le vide ne dit rien du nombre d'habitants partis ni de l'origine du bruit.", "rue civils crepuscule"],
+    [277, "toma_atelier", "Habitant évacuant l'eau devant une porte", "De la pluie dans l'entrée, pas une inondation de tout le quartier. On a presque fini d'éponger ici.", "pluie habitants maison"],
+    [305, "cem_antenne", "Interview d'un commerçant sous son auvent", "Dükkân sahibi iki teslimatın geciktiğini söylüyor. İlçenin tamamı için aynı durumun geçerli olduğunu söylemiyor.", "journaliste commerce retard livraison", false,
+      "Le commerçant dit que deux livraisons ont été retardées. Il ne dit pas que c'est le cas dans tout le district."],
+    [328, "nadia_rashid", "Habitants avec des bagages sous la pluie", "رأينا أشخاصاً يحملون حقائب في الشارع. قال بعضهم إنهم ذاهبون إلى أقاربهم. لا نعرف عدد من غادر الحي.", "population bagages civils", false,
+      "Nous avons vu des personnes avec des bagages. Certaines disent se rendre chez des proches. Nous ne savons pas combien de personnes ont quitté le quartier."]
+  ]);
+  sheet("bassin", "CAUCASIANLAND · Presse, côte et aviation de contexte", [
+    [5, "atlas_mer_noire", "Contreforts boisés au-dessus d'un bassin côtier", "Ce panorama aérien illustre le rapport entre le relief et la mer. Aucun point ou mouvement n'est indiqué.", "satellite relief caucase mer noire"],
+    [28, "cem_antenne", "Vignobles en pente sous la brume", "Bu arşiv görüntüsünde yamaçlardaki bağlar sisin altında. Paylaşım saati, görüntünün çekildiği saati göstermiyor.", "vignes relief satellite", false,
+      "Sur cette archive, les vignes sur les pentes sont sous la brume. L'heure du partage n'est pas celle de la prise de vue."],
+    [199, "sanjay_fret", "Navire marchand isolé vu de haut", "A merchant ship in an archive image. It illustrates the type of traffic in the discussion; it does not identify a ship in today's reports.", "satellite cargo mer", false,
+      "Un navire marchand sur une image d'archive. Elle illustre le type de trafic dont on parle ; elle n'identifie pas un navire dans les signalements du jour."],
+    [211, "redland_monde", "Petite silhouette de navire dans la brume", "В публикациях эту тень называют фрегатом. По одному кадру без даты и береговых ориентиров это не подтверждается.", "satellite navire fregate russie", false,
+      "Des publications présentent cette silhouette comme une frégate. Un seul cadre, sans date ni repère côtier, ne permet pas de confirmer l'identification."],
+    [229, "mira_tan", "Côte sous les nuages avec un cargo distant", "The coast was visible from the promenade. A ship far offshore is not proof of a change in port rules.", "mer cargo contexte", false,
+      "La côte était visible depuis la promenade. Un navire lointain ne prouve pas une modification des règles portuaires."],
+    [254, "sanjay_fret", "Grues portuaires derrière une vitre embuée", "The port remains a subject of debate among shippers. This view cannot tell us whether any shipment has been delayed.", "port fret assurance", false,
+      "Le port continue de faire débat chez les chargeurs. Cette vue ne nous dit pas si une livraison a été retardée."],
+    [38, "sarah_fret", "Cagettes sous une bâche orange au marché couvert", "Les commerçants du marché parlent surtout du prix de l'acheminement. Pas de preuve d'une interruption générale de l'approvisionnement.", "marche fret paniers"],
+    [88, "nadia_rashid", "Sacs sans logo dans un entrepôt de céréales", "يقول التجار إن تكاليف النقل تغيرت. صورة الأكياس لا تحدد كمية المخزون ولا وجهته.", "cereales fret entrepot", false,
+      "Des commerçants évoquent une variation du coût du transport. La photo des sacs ne dit ni combien il reste en stock, ni où il doit partir."],
+    [46, "coalition_press", "Micros disposés avant un point presse civil", "We reject the claim that the coalition speaks for every local authority. We are asking for civilian services to remain accessible while the public reports are checked.", "coalition point presse", false,
+      "Nous contestons l'affirmation selon laquelle la coalition parlerait au nom de toutes les autorités locales. Nous demandons de maintenir l'accès aux services civils pendant la vérification des informations publiques."],
+    [220, "amb_us_caucasus", "Délégués assis en réunion civile", "We have heard REDLAND's statement. We are asking all parties to keep their diplomatic channels open and not turn unrelated images into evidence.", "ambassade diplomatie coalition", false,
+      "Nous avons entendu la déclaration de REDLAND. Nous demandons de maintenir les canaux diplomatiques et de ne pas présenter des images sans lien établi comme des preuves."],
+    [61, "district_wire", "Journaliste devant un bâtiment administratif anonyme", "The warning from Damascus refers to Syrian territory and is conditional. It is not a report of French personnel entering Syria.", "damas syrie journaliste france", false,
+      "L'avertissement de Damas vise le territoire syrien et reste conditionnel. Il n'annonce pas d'entrée de personnels français en Syrie."],
+    [239, "salma_antenne", "Régie de télévision", "قالت دمشق إنها ستتخذ إجراءات دبلوماسية إذا دخلت قوة فرنسية سوريا من دون موافقة. لم يتضمن البيان تأكيداً لحصول ذلك.", "damas syrie presse verification", false,
+      "Damas indique qu'elle prendra des mesures diplomatiques si une force française entre en Syrie sans accord. Le communiqué ne confirme pas que cela s'est produit."],
+    [18, "info_rail_fr", "Quai ferroviaire fréquenté par temps froid", "Temps d'attente rallongé sur le quai. Regardez la voie affichée dans le hall si votre appli n'a pas encore changé.", "transport train quai"],
+    [117, "aya_cuisine", "Ticket de caisse à côté d'un sac de courses", "Même taille du cabas, mais un ticket très différent selon le marché. Il faut regarder la quantité et pas uniquement l'étiquette de promo.", "prix courses inflation"],
+    [262, "lina_manalive", "Manette et casque de jeu sur un bureau", "Débat de joueurs : rouler en écoutant la radio dans GTA VI ou se téléporter à la mission ? Ma manette a déjà choisi.", "gta vi jeu console"],
+    [300, "farid_comedie", "Public devant une petite salle de spectacle", "Guichet ouvert. Le spectacle commencera dès que les manteaux auront trouvé une place.", "culture humour stand-up"]
+  ]);
   data.mediaBank = bank;
 })();

@@ -66,6 +66,7 @@
     ["amb_fr_caucasus", "Ambassade de France · CAUCASIANLAND", diplomacy, "Services consulaires et communiqués publics.", "AF", "#24456a"],
     ["amb_red_caucasus", "Ambassade de REDLAND", diplomacy, "Дипломатические сообщения и публичные заявления.", "RD", "#853747", "ru"],
     ["amb_us_caucasus", "US Mission | CAUCASIANLAND", diplomacy, "Public statements and consular service information.", "US", "#2c4c62", "en"],
+    ["bureau_damas_presse", "Bureau de presse · Damas", diplomacy, "تصريحات دبلوماسية وإحاطات للصحافة ضمن التمرين.", "DP", "#4b5c53", "ar"],
     ["coalition_press", "Coalition · Salle de presse", diplomacy, "Public statements, published records and press briefings.", "CP", "#35485e", "en"],
     ["horizon_civils", "Horizon civils", aid, "Association indépendante : accueil, vêtements et lien avec les services publics.", "HC", "#347262"],
     ["veille_humanitaire", "Veille Humanitaire", aid, "Observatoire indépendant des informations relatives aux secours.", "VH", "#a63542"],

@@ -26,6 +26,18 @@ window.m4OrvaleInjects = [
     translation: "Municipal services in CAUCASIANLAND continue to publish their opening hours. REDLAND does not confirm the district-wide alerts circulating online."
   },
   {
+    id: "korvin-t1", phase: 1, label: "Korvin critique la coalition · russe", actor: "@alexei_korvin", language: "ru",
+    text: "La coalition parle de stabilité, mais envenime la situation. Si elle poursuit ses initiatives sans concertation, REDLAND suspendra les contacts avec ses représentants.",
+    translation: "Коалиция говорит о стабильности, но усугубляет ситуацию. Если она продолжит действовать без консультаций, РЕДЛАНД приостановит контакты с её представителями.",
+    asset: "m4-diplomatie-01.jpg"
+  },
+  {
+    id: "damas-t1", phase: 1, label: "Avertissement de Damas à Paris · arabe", actor: "@bureau_damas_presse", language: "ar",
+    text: "Damas avertit Paris : toute entrée de forces françaises en Syrie sans accord préalable entraînera la convocation du représentant français.",
+    translation: "تحذر دمشق باريس: دخول أي قوات فرنسية إلى سوريا من دون موافقة مسبقة سيؤدي إلى استدعاء الممثل الدبلوماسي الفرنسي.",
+    asset: "m4-diplomatie-03.jpg"
+  },
+  {
     id: "village-rally", phase: 1, label: "Rassemblement : photo de la place sous la pluie", actor: "@levan_gorieli",
     text: "Plusieurs habitants se sont rassemblés sur la place. Des drapeaux russes sont visibles. Personne à qui j'ai parlé ne dit représenter tout le quartier.",
     asset: "m4-hiver-01.jpg"
@@ -53,6 +65,18 @@ window.m4OrvaleInjects = [
     id: "frigates", phase: 2, label: "Vue orbitale attribuée à des frégates", actor: "@orvale_visuels",
     text: "Cette vue est repartagée comme une preuve de la présence de frégates en mer Noire. Je cherche encore le fichier source et la date.",
     asset: "orvale-mer-vue.jpg"
+  },
+  {
+    id: "korvin-t2", phase: 2, label: "Korvin menace de revoir les accords · russe", actor: "@alexei_korvin", language: "ru",
+    text: "Si la coalition ignore notre avertissement, REDLAND réexaminera les accords en vigueur et demandera un débat international.",
+    translation: "Если коалиция проигнорирует наше предупреждение, РЕДЛАНД пересмотрит действующие договорённости и потребует международного обсуждения.",
+    asset: "m4-diplomatie-02.jpg"
+  },
+  {
+    id: "damas-t2", phase: 2, label: "Damas avertit de sanctions diplomatiques · arabe", actor: "@bureau_damas_presse", language: "ar",
+    text: "Nous réitérons notre avertissement à Paris. Une entrée non autorisée de forces françaises en Syrie entraînerait la suspension des consultations bilatérales. Aucune entrée n'est confirmée.",
+    translation: "نجدد تحذيرنا لباريس. أي دخول غير مصرح به لقوات فرنسية إلى سوريا سيؤدي إلى تعليق المشاورات الثنائية. لا توجد معلومات مؤكدة عن حدوث دخول.",
+    asset: "m4-diplomatie-04.jpg"
   },
   {
     id: "vessel-detail", phase: 2, label: "Seconde vue prise pour le même événement", actor: "@archives_caucase",

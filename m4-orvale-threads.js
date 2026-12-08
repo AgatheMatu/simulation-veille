@@ -8,6 +8,35 @@
     });
   });
   const rumor = { suspect: true, likes: 6500, reposts: 2870, replies: 597 };
+  const international = [
+    [17, "mira_tan", "bourg-01", "Several houses are above the main road, but low cloud makes the upper streets hard to see from below. This is a neighbourhood photo, not evidence of a closure.", "Plusieurs maisons dominent la route principale, mais les nuages bas masquent les rues hautes depuis le bas. C'est une photo du quartier, pas la preuve d'une fermeture."],
+    [64, "district_wire", "civique-10", "We have compared photographs of two metal buildings. The entrances and surroundings differ. Do not treat them as photographs of the same building.", "Nous avons comparé des photos de deux bâtiments métalliques. Les entrées et les environs diffèrent. Ne les présentez pas comme des vues du même bâtiment."],
+    [129, "sanjay_fret", "bourg-08", "Freight wagons are visible in this photograph. We do not have a dated movement record, so this cannot tell us whether freight normally enters or leaves the district.", "Des wagons de fret sont visibles sur cette photo. Sans relevé daté, elle ne dit pas si le fret entre dans le district ou en sort normalement."],
+    [49, "redland_monde", "hiver-01", "Сторонники РЕДЛАНДА собрались на площади. На кадре видны флаги, но по нему нельзя оценить число людей за пределами кадра.", "Des partisans de REDLAND se sont réunis sur la place. Des drapeaux sont visibles, mais le cadre ne montre pas le nombre de personnes hors champ."],
+    [95, "amb_red_caucasus", "bassin-09", "Ответ на заявление коалиции прозвучит на брифинге. Цитаты из черновиков, которые сейчас пересылают, не были опубликованы посольством.", "La réponse à la coalition sera donnée au point presse. Les extraits de brouillons qui circulent n'ont pas été publiés par l'ambassade."],
+    [148, "redland_monde", "bourg-06", "Пассажиры ждут автобус у старого павильона. По фотографии нельзя сказать, что остановился весь транспорт округа.", "Les voyageurs attendent le bus près de l'ancien abri. La photo ne permet pas de dire que tous les transports du district sont à l'arrêt."],
+    [45, "nadia_rashid", "matin-03", "السوق مفتوح رغم المطر. بعض الباعة انتقلوا إلى الجزء المغطى، ولا علاقة لذلك بالإشاعات عن إغلاق الحي.", "Le marché reste ouvert malgré la pluie. Des vendeurs sont passés sous la halle couverte ; cela n'a pas de rapport avec les rumeurs de fermeture du quartier."],
+    [99, "salma_antenne", "matin-07", "نحتفظ بالتسجيل الكامل للمقابلة. المقطع المقتطع الذي ينتشر لا يتضمن سؤال المذيع ولا جواب الشاهد كاملاً.", "Nous conservons l'enregistrement complet de l'entretien. L'extrait qui circule ne contient ni la question du présentateur ni la réponse entière du témoin."],
+    [145, "nadia_rashid", "matin-08", "صورة القاعة البلدية تُنشر بوصفها موقع اجتماع عسكري. سكان تحدثنا إليهم قالوا إن القاعة خُصصت لاجتماع الأحياء.", "La photo de la salle municipale est diffusée comme celle d'une réunion militaire. Les habitants interrogés disent qu'elle accueillait une réunion de quartier."],
+    [34, "cem_antenne", "matin-04", "Durakta bekleyenler, aracın geç geldiğini söyledi. Fotoğraftaki yolcular ilçeden tahliye edilmiyor.", "Les personnes à l'arrêt disent que le véhicule est arrivé en retard. Les voyageurs photographiés ne sont pas en cours d'évacuation."],
+    [88, "karadeniz_gundem", "bourg-07", "Kıyıdan az sayıda tekne görünüyor. Bu fotoğraf, liman trafiğinin tamamı hakkında bilgi vermiyor.", "On voit quelques bateaux depuis la côte. Cette photo ne renseigne pas sur l'ensemble du trafic portuaire."],
+    [154, "cem_antenne", "civique-13", "Akşam bülteninde, doğrulanmış belediye duyurularını tanıklıklardan ayrı aktaracağız.", "Dans le bulletin du soir, nous présenterons les avis municipaux vérifiés séparément des témoignages."],
+    [192, "district_wire", "matin-09", "The blue truck photographed outside a shop has no readable markings. The image does not identify a unit, an employer or a destination.", "Le camion bleu photographié devant un commerce ne porte aucun marquage lisible. L'image n'identifie ni unité, ni employeur, ni destination."],
+    [231, "mira_tan", "matin-12", "Volunteers carried blankets into the hall. Reports using this photo as evidence for a district-wide evacuation go beyond what the image shows.", "Des bénévoles ont apporté des couvertures dans la salle. Les articles utilisant cette image comme preuve d'une évacuation générale vont au-delà de ce qu'elle montre."],
+    [297, "sanjay_fret", "bassin-06", "Today's freight contracts are not visible through a port office window. We asked operators whether the reported insurance changes apply to all cargoes.", "Les contrats de fret du jour ne se voient pas depuis une fenêtre du port. Nous avons demandé aux exploitants si les changements d'assurance signalés concernent tous les chargements."],
+    [211, "redland_monde", "matin-10", "Два грузовика сняты у магазинов. Подпись об их принадлежности к коалиции появилась позже и не подтверждается снимком.", "Deux camions ont été photographiés près des commerces. La légende les attribuant à la coalition est apparue plus tard et n'est pas confirmée par l'image."],
+    [249, "amb_red_caucasus", "bassin-10", "После заявления президента РЕДЛАНД направил дипломатическое обращение. Данные о ходе переговоров будут опубликованы отдельно.", "Après la déclaration du président, REDLAND a adressé une démarche diplomatique. Des informations sur les discussions seront publiées séparément."],
+    [312, "redland_monde", "bassin-03", "Архивный снимок грузового судна снова выдают за сегодняшнее фото. Ссылка на первоначальную публикацию в перепечатках отсутствует.", "Une image d'archive d'un cargo passe à nouveau pour une photo du jour. Le lien vers sa publication d'origine manque dans les reprises."],
+    [222, "nadia_rashid", "matin-11", "صورة الصناديق داخل المتجر تُستخدم لإسناد اتهامات خطيرة. أحد أصحاب المحال قال لنا إن البضائع كانت تُعاد إلى الرفوف.", "La photo des cartons dans le magasin sert à appuyer de graves accusations. Un commerçant nous a dit que les marchandises étaient remises en rayon."],
+    [281, "salma_antenne", "air-13", "تُعرض صورة حافلة محترقة على أنها تابعة لمنظمة إنسانية. لم نر في الصورة شعاراً واضحاً ولم تتأكد الجهة التي كانت تشغلها.", "Une photo de bus incendié est attribuée à une organisation humanitaire. Nous ne voyons aucun logo net et l'exploitant n'a pas été identifié avec certitude."],
+    [345, "nadia_rashid", "hiver-06", "بعض الأسر قصدت منازل أقاربها. رؤية حقائب في الشارع لا تكفي للقول إن المدينة أُخليت.", "Certaines familles sont allées chez des proches. Voir des valises dans la rue ne suffit pas pour dire que la ville a été évacuée."],
+    [209, "cem_antenne", "matin-09", "Fotoğrafta bir dükkânın önünde park etmiş bir kamyon var. Aracın kime ait olduğuna dair bir belge görmedik.", "La photo montre un camion garé devant un magasin. Nous n'avons vu aucun document établissant à qui il appartient."],
+    [275, "karadeniz_gundem", "bassin-05", "Kıyıdan görülen yük gemisinin hangi seferi yaptığı bilinmiyor. Geminin görünmesi, liman kurallarının değiştiğini göstermiyor.", "On ne sait pas quel trajet effectue le cargo aperçu depuis la côte. Sa présence ne montre pas que les règles du port ont changé."],
+    [322, "cem_antenne", "matin-15", "Esnaf, iki farklı kaynaktan gelen uyarıların aslında aynı mesajın paylaşımı olduğunu söyledi.", "Le commerçant dit que les alertes envoyées par deux sources différentes reprenaient en fait le même message."]
+  ];
+  international.forEach(([minute, actor, asset, content, translation], i) => {
+    post(minute, "international-" + (i + 1), actor, content, { media: mediaBank.get(asset), translation });
+  });
   thread("pillage", 192, [
     [6, "orvale_relais", "Le mot « pillage » est maintenant dans tous les partages. Dans la copie que j'ai reçue, personne n'explique comment les Français ont été identifiés.", "civique-05", rumor],
     [12, "elene_entraide", "Nous avons déplacé des colis, mais pas tous au même endroit ni pour la même raison. Si vous avez perdu des biens, contactez le service civil local sans publier vos coordonnées."],
@@ -134,17 +163,26 @@
       "Reste quelques pains au centre. Les deux fournées de demain n'ont pas changé.",
       "J'ai réparé la poignée de la boîte à livres. Le problème n'était pas la serrure, juste le couvercle gonflé par la pluie."]
   ];
+  const storyPhotos = {
+    gtavi: ["daily-01", "bassin-15"], carburant: ["daily-03", "daily-04"],
+    transports: ["daily-06", "bassin-13"], météo: ["loisirs-03", "daily-05"],
+    foot: ["daily-13", "loisirs-13"], courses: ["daily-10", "bassin-14"],
+    colis: ["daily-12", "loisirs-08"], spectacle: ["daily-15", "bassin-16"],
+    hiver: ["loisirs-15", null], fetes: ["daily-16", "loisirs-16"],
+    cinema: ["loisirs-09", null], quartier: [null, null]
+  };
   stories.forEach(([slug, author, reply, joker, topic, original, followup, joke], index) => {
     const first = 8 + index * 10;
     const last = 185 + index * 11;
+    const [opening, later] = storyPhotos[slug];
     thread("quotidien-" + slug, first, [
-      [0, author, original, null, { distractor: true }],
+      [0, author, original, opening, { distractor: true }],
       [7, reply, followup, null, { distractor: true }],
       [19, joker, joke, null, { distractor: true }]
     ]);
     thread("retour-" + slug, last, [
       [0, reply, `${followup} ${topic}`, null, { distractor: true }],
-      [13, author, `${original} #${topic.replace(/[^\p{L}\p{N}]/gu, "")}`, null, { distractor: true }]
+      [13, author, `${original} #${topic.replace(/[^\p{L}\p{N}]/gu, "")}`, later, { distractor: true }]
     ]);
   });
   scenario.volume = 1280;
