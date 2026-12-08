@@ -38270,7 +38270,7 @@ function renderPostArticle(article, open) {
 function renderPost(post, articleOpen = false) {
   const timestamp = post.sourceDate ? formatNewsDate(post.liveDate) : `${post.relativeTime} · ${post.time}`;
   return `
-    <article class="post ${post.teacherCreated ? "teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
+    <article class="post ${post.teacherCreated && document.body.dataset.mode === "teacher" ? "teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
       ${renderAvatarButton(post.actor, "avatar-feed")}
       <div class="post-body">
         <div class="post-head">

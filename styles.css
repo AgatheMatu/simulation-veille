@@ -1660,7 +1660,7 @@ body {
 .compose-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
 .compose-dialog [hidden] { display: none; }
 .compose-dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; }
-.teacher-created { box-shadow: inset 3px 0 0 var(--blue); }
+body[data-mode="teacher"] .teacher-created { box-shadow: inset 3px 0 0 var(--blue); }
 .teacher-post-label { color: var(--blue); font-size: 12px; font-weight: 700; }
 
 .live-session-button {
