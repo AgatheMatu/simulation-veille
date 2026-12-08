@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261208a" />
+    <link rel="stylesheet" href="./styles.css?v=20261208c" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -122,6 +122,9 @@
           <label>Compte
             <select id="composeActorSelect"></select>
           </label>
+          <label hidden>Inject du temps en cours
+            <select id="composeInject"><option value="">Choisir un brouillon</option></select>
+          </label>
         </div>
         <div class="compose-copy">
           <label>Message en français
@@ -206,7 +209,7 @@
           </label>
         </div>
         <input id="liveRoomCode" type="hidden" />
-        <p class="live-share-help">Après le lancement, copiez ce lien unique. Les élèves arrivent directement dans REDLAND au bon moment et reçoivent vos nouvelles publications. N’utilisez que des contenus simulés, jamais d’information réelle sensible.</p>
+        <p class="live-share-help">Copiez ce lien avant ou après le lancement. Il reste le même pour les deux temps et reçoit vos publications même lorsque le chronomètre est arrêté. N’utilisez que des contenus simulés, jamais d’information réelle sensible.</p>
         <section class="simulation-console" aria-label="Pilotage de la timeline">
           <div class="simulation-console-head">
             <div><span id="simulationStatus">En attente de lancement</span><strong id="simulationClock">T+00:00</strong></div>
@@ -238,7 +241,8 @@
     <script src="./redland-phase-two.js?v=20261204b"></script>
     <script src="./redland-voices.js?v=20261204b"></script>
     <script src="./redland-composer.js?v=20261204d"></script>
-    <script src="./m4-orvale.js?v=20261208b"></script>
-    <script src="./app.js?v=20261208b"></script>
+    <script src="./m4-orvale.js?v=20261208c"></script>
+    <script src="./m4-orvale-injects.js?v=20261208c"></script>
+    <script src="./app.js?v=20261208c"></script>
   </body>
 </html>

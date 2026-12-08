@@ -34524,6 +34524,7 @@ const m4OrvaleData = window.m4OrvaleData;
 if (m4OrvaleData?.scenario) {
   const background = redlandScenario?.actors.filter((actor) => isDistractorActor(actor) || isLiveNewsActor(actor)) || [];
   m4OrvaleData.scenario.actors.push(...background);
+  m4OrvaleData.scenario.dailyMedia = redlandScenario?.dailyMedia || [];
   m4OrvaleData.scenario.trends.push(...(redlandScenario?.trends.filter((trend) => trend.daily) || []));
   Object.assign(avatarAssets, m4OrvaleData.avatarSources);
   for (const media of m4OrvaleData.scenario.mediaLabels) {
@@ -37180,6 +37181,8 @@ function coherentMediaForPost(pool, content, actor, random, minimumScore = 4) {
 }
 
 function contentForSelectedMedia(scenario, media, suspect, random) {
+  const captions = media?.feedText?.[suspect ? "suspect" : "normal"];
+  if (captions?.length) return pick(captions, random);
   if (scenario.id === "deir-ez-zor-convoi-francais") {
     const title = String(media?.title || "ce visuel");
     let group = String(media?.group || "Dossier initial");
@@ -37531,8 +37534,9 @@ function generatePosts(scenario) {
     const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
     const templates = scenarioTemplatesAt(scenario, minute, suspect);
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
-    const hasMedia = random() > (suspect ? 0.10 : 0.48);
-    const media = !earlyRedland && hasMedia && mediaDeck.length ? structuredClone(mediaDeck[i % mediaDeck.length]) : null;
+    const hasMedia = random() > (scenario.id === M4_SCENARIO_ID ? (suspect ? 0.75 : 0.88) : (suspect ? 0.10 : 0.48));
+    const availableMedia = !earlyRedland && hasMedia ? mediaDeck.filter((item) => isMediaReleased(item, minute)) : [];
+    const media = availableMedia.length ? structuredClone(availableMedia[i % availableMedia.length]) : null;
     const baseContent = pick(templates, random);
     const spike = suspect ? 18 + random() * 26 : actor.trust === "high" ? 0.55 + random() * 0.9 : 1.2 + random() * 2.4;
     const likes = Math.floor((20 + random() * 560) * spike);
@@ -37807,6 +37811,10 @@ function chooseEvidenceAsset(options, media, post) {
 
 function isAutomaticScenarioMedia(media) {
   return !media.fixedOnly && !media.composeOnly && media.group !== "Temps 2" && media.group !== "Actualité quotidienne";
+}
+
+function isMediaReleased(media, minute) {
+  return (media.fromMinute ?? 0) <= minute && minute < (media.untilMinute ?? Infinity);
 }
 
 function defaultEvidenceAsset(media, post) {
@@ -38365,10 +38373,12 @@ function createLivePost(renderImmediately = true) {
   const actor = pick(candidates.length ? candidates : regularActors, random);
   const earlyRedland = state.scenario.id === STUDENT_SCENARIO_ID && releaseMinute < 180;
   const templates = scenarioTemplatesAt(state.scenario, releaseMinute, suspect);
-  const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
+  const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || [])
+    .filter((item) => isAutomaticScenarioMedia(item) && isMediaReleased(item, releaseMinute));
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
-  const media = mediaPool.length && random() > (suspect ? 0.12 : 0.55) ? structuredClone(pick(mediaPool, random)) : null;
+  const chanceThreshold = state.scenario.id === M4_SCENARIO_ID ? (suspect ? 0.75 : 0.88) : (suspect ? 0.12 : 0.55);
+  const media = mediaPool.length && random() > chanceThreshold ? structuredClone(pick(mediaPool, random)) : null;
   let post = {
     id: `${state.scenario.id}-live-${Date.now()}-${Math.floor(random() * 9999)}`,
     minute: releaseMinute,
@@ -38406,7 +38416,7 @@ function createRefreshBatch({ reloadNews = true, scrollToTop = true } = {}) {
   persistRefreshPosts();
   renderScenarioInfo();
   refreshLiveTimes();
-  if (scrollToTop) document.querySelector(".feed-shell")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scrollToTop) window.scrollTo?.({ top: 0, behavior: "smooth" });
   return batchSize;
 }
 
@@ -41125,9 +41135,48 @@ function openPostComposer() {
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
+  renderOrvaleInjects();
+  if (els.composeMediaSearch) els.composeMediaSearch.placeholder = state.scenario.id === M4_SCENARIO_ID
+    ? "Hangar, camions, mer Noire…" : "Reaper, Rafale, otages…";
   setComposeDeliveryMode();
   els.composeDialog.showModal();
   if (!liveSync.enabled) void prepareTeacherFeed();
+}
+
+function orvaleComposeInjects() {
+  if (!isTeacherPage() || state.scenario?.id !== M4_SCENARIO_ID) return [];
+  const phase = simulationClock.status === "waiting" ? 1 : simulationClock.phase;
+  return (window.m4OrvaleInjects || []).filter((inject) => inject.phase === phase);
+}
+
+function renderOrvaleInjects() {
+  const select = document.querySelector("#composeInject");
+  if (!select) return;
+  const injects = orvaleComposeInjects();
+  select.closest("label").hidden = !injects.length;
+  select.innerHTML = '<option value="">Choisir un brouillon</option>' +
+    injects.map((inject) => `<option value="${escapeHtml(inject.id)}">${escapeHtml(inject.label)}</option>`).join("");
+}
+
+function loadOrvaleInject(id) {
+  const inject = orvaleComposeInjects().find((item) => item.id === id);
+  if (!inject || !els.composeText || !els.composeActorSelect) return;
+  els.composeActorSelect.value = inject.actor;
+  els.composeText.value = inject.text;
+  if (els.composeMediaSearch) els.composeMediaSearch.value = "";
+  if (els.composeMediaSelect) {
+    els.composeMediaSelect.value = "";
+    renderComposeMediaOptions();
+    els.composeMediaSelect.value = inject.asset || "";
+    previewSelectedComposeMedia();
+  }
+  cancelComposeTranslation();
+  setComposeLanguage(inject.language || "fr");
+  if (inject.translation && els.composeTranslation) {
+    cancelComposeTranslation();
+    els.composeTranslation.value = inject.translation;
+    showComposeTranslationStatus();
+  }
 }
 
 function setComposeDeliveryMode() {
@@ -41443,7 +41492,7 @@ async function publishComposePost() {
     renderScenarioInfo();
     renderFeed();
     els.composeDialog.close();
-    document.querySelector(".feed-shell")?.scrollIntoView({ block: "start" });
+    window.scrollTo?.({ top: 0 });
     state.composePostId = "";
     setLiveStatus(inLiveSession ? "connected" : "waiting", inLiveSession
       ? "Publication envoyée aux élèves" : "Publication locale uniquement");
@@ -41501,6 +41550,10 @@ function bindEvents() {
     setComposeLanguage(els.composeLanguage.value);
   });
   if (els.composeText) els.composeText.addEventListener("input", () => queueComposeTranslation());
+  document.querySelector("#composeInject")?.addEventListener("change", (event) => {
+    loadOrvaleInject(event.target.value);
+    event.target.value = "";
+  });
   if (els.composeTranslation) els.composeTranslation.addEventListener("input", () => {
     cancelComposeTranslation();
     const translated = Boolean(els.composeTranslation.value.trim());

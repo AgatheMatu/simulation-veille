@@ -1783,7 +1783,7 @@ body {
 
 .topbar {
   display: grid;
-  grid-template-columns: minmax(500px, 1fr) auto;
+  grid-template-columns: minmax(430px, 1fr) minmax(0, max-content);
   min-height: 88px;
   height: auto;
   gap: 20px;
@@ -1842,7 +1842,7 @@ body {
 }
 
 .toolbar {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 7px;
 }
 
@@ -1852,7 +1852,7 @@ body {
 }
 
 .select-wrap select {
-  max-width: 330px;
+  max-width: 252px;
   border-color: var(--line-strong);
   background: #ffffff;
 }

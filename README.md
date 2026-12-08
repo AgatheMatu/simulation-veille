@@ -50,7 +50,9 @@ La séance ne demande ni compte supplémentaire, ni adresse de serveur, ni confi
 - **Temps 1 · 3 h :** convoi sans destination connue et contestations locales pendant la première heure. La piste industrielle apparaît à T+1 h 04 et l'approche n'est annoncée qu'à T+2 h 59 ;
 - **Temps 2 · 3 h :** arrivée devant l'usine, analyse d'indices contradictoires, confirmation progressive de son usage par DIISH, puis destruction du site et bataille des récits sur ses conséquences.
 
-Le choix du scénario reste côté enseignant. **M4 · Orvale** propose **Premières alertes** (3 h) puis **Recoupements** (3 h), sans remplacer REDLAND.
+Le choix du scénario reste côté enseignant. **M4 · CAUCASIANLAND** se déroule dans le district d'Orvale après la prise de contrôle du pays par REDLAND. Il comporte deux temps de trois heures : **Dossier objectif 1 · Hangar**, puis **Dossier objectif 2 · Camions**. Il ne remplace pas le scénario REDLAND.
+
+Dans **Créer un post**, le menu **Inject du temps en cours** charge un brouillon avec son compte et, selon le cas, son visuel. Rien n'est envoyé avant de cliquer sur **Publier dans le fil élève**. Les images du hangar, de la rue, de la note recadrée, des véhicules, du ciel et des silhouettes en mer ont été créées pour M4. Les deux cartes de contexte utilisent les contours physiques de [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/). Aucun document du brief n'est publié.
 
 Dans **Séance en direct**, copie le lien élève, même avant le lancement. **Page élève** ouvre ce même fil. **Publier dans le fil élève** transmet le message indépendamment du chronomètre : avant le lancement, pendant une pause et après son arrêt. Le même lien reste utilisable au changement de temps. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
 
@@ -72,7 +74,7 @@ Dans **Créer un post**, écris en français puis choisis la **Langue de publica
 
 Dans la banque, les groupes **REDLAND · Aviation**, **Incidents et évacuation**, **Personnes retenues et secours** et **Archives et vérification** proposent les visuels dédiés à la composition manuelle. **Rechercher un visuel** filtre la liste par mot-clé. **Proposer un visuel** ne réécrit ni le texte ni la traduction. Les scènes sont des créations pour l'exercice et ne documentent pas des événements réels. La fiche de signalement DIISH masque intégralement le contenu attribué au groupe.
 
-REDLAND reste le scénario par défaut. Le menu enseignant permet aussi de sélectionner M4 · Orvale. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans sa banque.
+REDLAND reste le scénario par défaut. Le menu enseignant permet aussi de sélectionner M4 · CAUCASIANLAND. La banque de composition REDLAND utilise une sélection vérifiée de visuels du scénario ; les photos d'actualité générale restent dans le fil, pas dans sa banque.
 
 Les nouveaux profils sont regroupés sous **Ambassades et ambassadeurs** et **Habitants de REDLAND** dans le sélecteur de publication. Les prises de parole sur une éventuelle offre iranienne distinguent la proposition, la rumeur d'accord et l'absence de transfert confirmé.
 
@@ -88,6 +90,8 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `redland-phase-two.js`
 - `redland-voices.js`
 - `redland-composer.js`
+- `m4-orvale.js`
+- `m4-orvale-injects.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`
