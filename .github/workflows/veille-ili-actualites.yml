@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p _site
-          cp index.html e.html eleve.html app.js redland-phase-one.js redland-phase-two.js redland-voices.js redland-composer.js m4-orvale.js m4-orvale-injects.js styles.css actualites.json .nojekyll _site/
+          cp index.html e.html eleve.html app.js redland-phase-one.js redland-phase-two.js redland-voices.js redland-composer.js m4-orvale.js m4-orvale-voices.js m4-orvale-media.js m4-orvale-threads.js m4-orvale-injects.js styles.css actualites.json .nojekyll _site/
           cp -R assets _site/assets
 
       - name: Creer le paquet Pages

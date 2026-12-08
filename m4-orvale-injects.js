@@ -26,6 +26,21 @@ window.m4OrvaleInjects = [
     translation: "Municipal services in CAUCASIANLAND continue to publish their opening hours. REDLAND does not confirm the district-wide alerts circulating online."
   },
   {
+    id: "village-rally", phase: 1, label: "Rassemblement : photo de la place sous la pluie", actor: "@levan_gorieli",
+    text: "Plusieurs habitants se sont rassemblés sur la place. Des drapeaux russes sont visibles. Personne à qui j'ai parlé ne dit représenter tout le quartier.",
+    asset: "m4-hiver-01.jpg"
+  },
+  {
+    id: "rafale-archive", phase: 1, label: "Aviation : image d'illustration d'un Rafale", actor: "@arthur_lenoir",
+    text: "Cette image illustre la forme générale d'un Rafale en vol. Elle ne confirme pas que cet appareil était à CAUCASIANLAND aujourd'hui.",
+    asset: "m4-archives-air-01.jpg"
+  },
+  {
+    id: "neighbours", phase: 1, label: "Quartier haut : échange entre habitants", actor: "@merab_habitant",
+    text: "On a parlé des bruits sous mon porche avec les voisins. Ils les ont entendus à des moments différents ; personne ne dit avoir vu des tirs.",
+    asset: "m4-hiver-09.jpg"
+  },
+  {
     id: "vehicles", phase: 2, label: "Photo du convoi sans identification", actor: "@samir_bennour",
     text: "Plusieurs véhicules apparaissent sur cette photo. Aucun témoin que nous avons joint n'a pu établir à qui ils appartiennent. Nous recherchons l'auteur de l'image.",
     asset: "orvale-vehicules.jpg"
@@ -48,5 +63,35 @@ window.m4OrvaleInjects = [
     id: "map", phase: 2, label: "Carte : géographie et échanges", actor: "@bassin_observatoire",
     text: "Les échanges de céréales et le coût de l'assurance maritime sont deux sujets à suivre. Cette carte situe les bassins ; elle ne permet pas de dater la photo qui circule.",
     asset: "orvale-carte-bassins.svg"
+  },
+  {
+    id: "pillage-claim", phase: 2, label: "Accusation de pillage autour d'une photo de cartons", actor: "@orvale_priorite",
+    text: "Des cartons devant une vitrine sont présentés comme une preuve de pillage par des Français. Aucune personne n'est identifiable sur le cliché d'origine.",
+    asset: "m4-civique-05.jpg"
+  },
+  {
+    id: "burned-bus", phase: 2, label: "Bus incendié, attribution non vérifiée", actor: "@fil_bassin",
+    text: "Faute de fichier d'origine, la rédaction ne peut pas confirmer que le bus de cette photo est un véhicule humanitaire.",
+    asset: "m4-air-13.jpg"
+  },
+  {
+    id: "plane-wreck", phase: 2, label: "Photo d'épave attribuée à un Rafale", actor: "@mathis_decrypte",
+    text: "Une photo d'épave est relayée comme celle d'un Rafale. Les débris visibles ne suffisent pas à identifier le type d'avion ni la date.",
+    asset: "m4-archives-air-03.jpg"
+  },
+  {
+    id: "parachute", phase: 2, label: "Photo de parachute présentée comme une éjection", actor: "@cellule_verif",
+    text: "Le cliché montre une voile et une silhouette, mais ne permet pas de dire qui est dessous ni ce qui a précédé la prise de vue.",
+    asset: "m4-archives-air-04.jpg"
+  },
+  {
+    id: "help-hall", phase: 2, label: "Habitants et distribution de couvertures", actor: "@eva_civils",
+    text: "Des habitants ont été accueillis à la salle municipale. La photo montre le début de la distribution ; nous n'avons pas de bilan pour tout Orvale.",
+    asset: "m4-hiver-07.jpg"
+  },
+  {
+    id: "plant-smoke", phase: 2, label: "Vue lointaine d'une fumée industrielle", actor: "@caucasus24",
+    text: "Plusieurs témoins disent voir de la fumée. Aucun ne peut identifier l'origine depuis son point de vue. Nous n'avons pas de confirmation indépendante.",
+    asset: "m4-air-10.jpg"
   }
 ];

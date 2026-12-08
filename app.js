@@ -40933,7 +40933,7 @@ function renderComposeMediaOptions() {
   const previous = els.composeMediaSelect.value;
   const mediaGroups = new Map();
   for (const media of composeMediaOptions(state.scenario)) {
-    const searchable = normalizeSearchText([media.title, media.group, ...composeMediaKeywords(media.asset)].join(" "));
+    const searchable = normalizeSearchText([media.title, media.group, ...(media.keywords || []), ...composeMediaKeywords(media.asset)].join(" "));
     if (query && media.asset !== previous && !query.split(/\s+/).every((word) => searchable.includes(word))) continue;
     const group = media.group || "Illustrations du scénario";
     if (!mediaGroups.has(group)) mediaGroups.set(group, []);
@@ -41220,10 +41220,16 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   const redland = scenario.id === STUDENT_SCENARIO_ID;
   if (!Object.hasOwn(composeLanguages, language)) return null;
   if (scenario.id === M4_SCENARIO_ID) {
-    const minute = timelineIsActive() ? simulationElapsedSeconds() / 60 : scenarioDurationMinutes(scenario);
+    const minute = simulationElapsedSeconds() / 60;
+    const profileDrafts = scenario.fixedPosts.filter((post) => post.actor === actor.handle && post.minute <= minute
+      && (post.language || "fr") === language && (language === "fr" || post.translation));
+    const alternatives = profileDrafts.filter((post) => post.content !== previousContent);
+    const knownMediaText = media?.feedText?.[composeSuspect(actor) ? "suspect" : "normal"] || [];
+    if (!media && alternatives.length) return pick(alternatives, random);
     const options = scenarioTemplatesAt(scenario, minute, composeSuspect(actor));
     const varied = options.filter((option) => option !== els.composeText?.value);
-    const content = media ? `Au sujet de cette photo : « ${media.title} ». Avez-vous retrouvé sa date et son premier auteur ?`
+    const content = knownMediaText.length ? pick(knownMediaText, random) : media
+      ? `Au sujet de cette photo : « ${media.title} ». Avez-vous retrouvé sa date et son premier auteur ?`
       : pick(varied.length ? varied : options, random);
     return { content, language: "fr" };
   }
@@ -41326,11 +41332,13 @@ function proposeComposeVisual() {
   const bank = composeMediaOptions(state.scenario);
   const assets = new Set(bank.map((media) => media.asset));
   const redlandVisuals = redlandFeaturedMedia.filter(({ media }) => assets.has(media.asset));
-  const ranked = redlandVisuals.map(({ media }) => ({
+  const visualCandidates = state.scenario.id === M4_SCENARIO_ID ? bank : redlandVisuals.map(({ media }) => media);
+  const ranked = visualCandidates.map((media) => ({
     media,
-    score: composeMediaKeywords(media.asset).reduce((max, keyword) => {
+    score: [...(media.keywords || []), ...composeMediaKeywords(media.asset)].reduce((max, keyword) => {
       const term = normalizedMatchText(keyword);
-      return message.includes(term) ? Math.max(max, term.length) : max;
+      if (!term || !message.includes(term)) return max;
+      return state.scenario.id === M4_SCENARIO_ID ? max + term.length : Math.max(max, term.length);
     }, 0)
   })).sort((a, b) => b.score - a.score);
   const random = mulberry32(hashSeed(`${state.scenario.id}:compose-media:${Date.now()}`));

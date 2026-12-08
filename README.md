@@ -54,6 +54,14 @@ Le choix du scénario reste côté enseignant. **M4 · CAUCASIANLAND** se dérou
 
 Dans **Créer un post**, le menu **Inject du temps en cours** charge un brouillon avec son compte et, selon le cas, son visuel. Rien n'est envoyé avant de cliquer sur **Publier dans le fil élève**. Les images du hangar, de la rue, de la note recadrée, des véhicules, du ciel et des silhouettes en mer ont été créées pour M4. Les deux cartes de contexte utilisent les contours physiques de [Natural Earth](https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/). Aucun document du brief n'est publié.
 
+### Banque M4 · CAUCASIANLAND
+
+L'édition du 8 décembre comporte 1 280 publications de départ réparties sur les deux temps. Les comptes d'ambassades, de journalistes, de cartographes, de fact-checkers, de riverains et d'humoristes sont également disponibles dans le sélecteur enseignant. Une partie du fil parle de la vie quotidienne. Les prises de parole autour de GTA VI s'appuient sur [l'annonce de sortie de Rockstar](https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available) ; les commentaires attribués aux comptes sont simulés.
+
+Les nouveaux JPEG ont été générés avec l'outil d'image intégré : portraits distincts avec décors liés aux professions ; petites villes des contreforts du Caucase en décembre (ruelles, maisons en pierre et enduit, pluie, collines) ; rassemblements civils et centre d'accueil ; archives d'aviation et conséquences d'incendies sans blessés ; vues de type satellite sans positions réelles ; médias et scènes du quotidien. Les photos de publication résident dans `assets/evidence/m4-*.jpg`, les portraits dans `assets/avatars/m4-portrait-*.jpg`. Les fichiers contiennent une indication de leur provenance synthétique.
+
+Dans **Créer un post**, **Rechercher un visuel** accepte notamment « rafale », « parachute », « bus », « manifestation », « satellite » ou « GTA VI ». **Proposer un visuel** choisit une illustration existante selon le texte du brouillon ; ce bouton ne génère pas une nouvelle photo.
+
 Dans **Séance en direct**, copie le lien élève, même avant le lancement. **Page élève** ouvre ce même fil. **Publier dans le fil élève** transmet le message indépendamment du chronomètre : avant le lancement, pendant une pause et après son arrêt. Le même lien reste utilisable au changement de temps. Côté élève, **Actualiser** récupère aussi les publications manquées que le relais conserve. Seul l'espace enseignant marque les publications créées pendant l'exercice.
 
 Le fil partagé est propre au scénario et au navigateur enseignant qui l'a créé. Conserve ce navigateur pour publier dans le même fil. Le relais conserve les publications temporairement ; ce fil n'est pas une archive permanente.
@@ -91,6 +99,9 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `redland-voices.js`
 - `redland-composer.js`
 - `m4-orvale.js`
+- `m4-orvale-voices.js`
+- `m4-orvale-media.js`
+- `m4-orvale-threads.js`
 - `m4-orvale-injects.js`
 - `styles.css`
 - `actualites.json`
