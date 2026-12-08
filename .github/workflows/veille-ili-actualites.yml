@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -31,7 +32,7 @@ jobs:
         run: python tools/update_actualites.py --output actualites.json
 
       - name: Preparer GitHub Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Preparer le site statique
         shell: bash
@@ -41,11 +42,25 @@ jobs:
           cp -R assets _site/assets
 
       - name: Creer le paquet Pages
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
           retention-days: 1
 
+      - name: Attendre la disponibilite du paquet Pages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..10}; do
+            artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id') || artifact=
+            if [[ -n "$artifact" ]]; then exit 0; fi
+            sleep 3
+          done
+          echo "::error::Le paquet Pages n'est pas encore visible dans GitHub Actions."
+          exit 1
+
       - name: Publier le site
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
