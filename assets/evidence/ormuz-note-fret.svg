@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="titre">
+  <title id="titre">Note de marché : indice de devis de fret</title>
+  <metadata>VEILLE-ILI · Document synthétique pour la mission Ormuz</metadata>
+  <rect width="1000" height="630" fill="#fafaf8"/>
+  <g font-family="Arial,sans-serif" fill="#23303c">
+    <text x="52" y="62" font-size="25" font-weight="700" fill="#29666e">VEILLE FRET DU GOLFE</text>
+    <text x="52" y="119" font-size="39" font-weight="700">Indice de devis de fret</text>
+    <text x="52" y="155" font-size="24">Segment : liaisons marchandes du Golfe · base 100</text>
+    <path d="M113 211v277h815m-815-72h815m-815-93h815m-815-97h815" fill="none" stroke="#c6ced1" stroke-width="2"/>
+    <g font-size="22" text-anchor="end">
+      <text x="94" y="423">100</text><text x="94" y="330">105</text><text x="94" y="233">110</text>
+    </g>
+    <path d="M161 416l180-19 181-55 181 34 174-92" stroke="#2d6c77" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-size="23">
+      <text x="146" y="522">Point 1</text><text x="493" y="522">Point 3</text><text x="840" y="522">Point 5</text>
+      <text x="52" y="593">Montants proposés, pas frais constatés. Aucun prix à la pompe dans cette série.</text>
+    </g>
+  </g>
+</svg>

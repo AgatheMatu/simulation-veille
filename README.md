@@ -78,6 +78,14 @@ Le fil partagé est propre au scénario et au navigateur enseignant qui l'a cré
 
 Les nouveaux profils REDLAND (Donald Tromp, Maya Caldwell, Adrian Mercer et Leïla Darwish) sont disponibles dans **Créer un post**. Les images importées depuis un ordinateur sont hébergées temporairement pour le direct. Pour conserver un visuel disponible plus longtemps, privilégier la banque d'images du site.
 
+## Mission Ormuz · BLUELAND
+
+Dans **Scénario**, choisir **Mission Ormuz · BLUELAND**, puis ouvrir **Séance en direct**. Le même lien court élève reste valide pour les deux temps de trois heures. Le fil scénarisé comporte 640 publications de départ. Le temps 1 présente les premiers comptages, les avis portuaires et un survol allégué ; le temps 2 présente les reprises, les doublons possibles et les conséquences sur les liaisons et le fret. BLUE observe depuis GREENLAND. REDLAND et PINKLAND ont des prises de parole distinctes.
+
+Les 32 profils comprennent des voix locales et internationales, des journalistes, juristes, témoins, autorités portuaires et analystes. Les publications écrites pour le scénario utilisent le français, l'arabe, le persan, l'anglais, le russe et le mandarin. Les traductions restent côté enseignant.
+
+La banque Ormuz comporte 45 photos générées et 16 portraits originaux, ainsi que deux cartes schématiques et deux documents d'exercice. Les séries photo représentent un littoral aride, des navires civils et leurs sillages, des quais et des archives, la presse et la vie quotidienne. Les fichiers sont dans `assets/evidence/ormuz-*` et `assets/avatars/ormuz-portrait-*`. Les cartes illustrent le contexte, sans coordonnées, itinéraires ni positions réelles. Les supports d'origine ne sont pas publiés.
+
 ## Actualités réelles automatiques
 
 VEILLE-ILI importe les titres, dates et liens issus des flux RSS de France 24, RFI, franceinfo et Le Monde. REDLAND inclut en plus une sélection datée de nouvelles institutionnelles vérifiées, résumées et reliées à leur source. Ces éléments portent la mention **Actualité réelle** et ne sont pas des événements du scénario.
@@ -113,6 +121,7 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `m4-orvale-media.js`
 - `m4-orvale-threads.js`
 - `m4-orvale-reportage.js`
+- `mission-ormuz.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`

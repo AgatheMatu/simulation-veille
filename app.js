@@ -34532,6 +34532,14 @@ if (m4OrvaleData?.scenario) {
   }
   builtInScenarios.push(m4OrvaleData.scenario);
 }
+const ormuzData = window.ormuzData;
+if (ormuzData?.scenario) {
+  Object.assign(avatarAssets, ormuzData.avatarSources);
+  for (const media of ormuzData.scenario.mediaLabels) {
+    evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
+  }
+  builtInScenarios.push(ormuzData.scenario);
+}
 for (let index = 127; index <= 136; index += 1) {
   const asset = `deir-ez-zor-convoi-francais_${index}.jpg`;
   evidenceAssets[asset] = `./assets/evidence/${asset}`;
@@ -36593,11 +36601,11 @@ function distractorMediaForScenario(scenario, actor, index, random, content) {
 function distractorPostForScenario(scenario, actor, index, duration, random, releaseMinute) {
   const burst = actor.trust === "low" ? 2.8 + random() * 8 : actor.trust === "high" ? 0.6 + random() * 1.4 : 0.9 + random() * 3.8;
   const minute = releaseMinute ?? random() * duration;
-  const m4 = scenario.id === M4_SCENARIO_ID;
-  const related = m4 && random() < 0.98 ? (scenario.dailyMedia || [])
+  const staged = usesStagedMedia(scenario);
+  const related = staged && random() < 0.98 ? (scenario.dailyMedia || [])
     .filter((media) => media.handles?.includes(actor.handle)) : [];
   const photo = related.length ? pick(related, random) : null;
-  const content = photo ? m4DailyCaption(photo, random) : distractorPostContent(actor, random, m4);
+  const content = photo ? stagedDailyCaption(photo, random) : distractorPostContent(actor, random, staged);
   return {
     id: `${scenario.id || "scenario"}-noise-${index}`,
     minute,
@@ -36613,7 +36621,7 @@ function distractorPostForScenario(scenario, actor, index, duration, random, rel
   };
 }
 
-function m4DailyCaption(media, random) {
+function stagedDailyCaption(media, random) {
   if (media.feedText?.normal?.length) return pick(media.feedText.normal, random);
   const subject = media.title;
   return pick([
@@ -37210,7 +37218,7 @@ function coherentMediaForPost(pool, content, actor, random, minimumScore = 4) {
 }
 
 function contentForSelectedMedia(scenario, media, suspect, random) {
-  if (scenario.id === M4_SCENARIO_ID && media?.repostBy) {
+  if (usesStagedMedia(scenario) && media?.repostBy) {
     const source = media.repostBy;
     const subject = media.title;
     return pick(suspect ? [
@@ -37561,19 +37569,19 @@ function generatePosts(scenario) {
   );
   const generated = [];
   const generatedCount = Math.max(0, volume - fixedPosts.length - politicalPosts.length - ngoPosts.length - adversarialPosts.length - fieldSourcePosts.length - mediaPosts.length - botPosts.length - chinaPosts.length);
-  const distractorTarget = distractorActors.length ? Math.floor(generatedCount * 0.46) : 0;
+  const distractorTarget = distractorActors.length ? Math.floor(generatedCount * (scenario.distractorShare ?? 0.46)) : 0;
   const scenarioTarget = Math.max(0, generatedCount - distractorTarget);
   const scenarioTrends = scenario.trends.filter((trend) => !trend.daily);
   const mediaDeck = (scenario.mediaLabels || []).filter(isAutomaticScenarioMedia);
-  const m4PhotoWindows = scenario.id === M4_SCENARIO_ID ? new Map() : null;
+  const photoWindows = usesStagedMedia(scenario) ? new Map() : null;
   for (let index = mediaDeck.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(random() * (index + 1));
     [mediaDeck[index], mediaDeck[swapIndex]] = [mediaDeck[swapIndex], mediaDeck[index]];
   }
 
   for (let i = 0; i < scenarioTarget; i += 1) {
-    const stagedMinute = m4PhotoWindows ? m4ReleaseMinute(scenario, duration, random) : null;
-    const pressure = stagedMinute === null ? 0 : m4PhaseProgress(scenario, stagedMinute);
+    const stagedMinute = photoWindows ? stagedReleaseMinute(scenario, duration, random) : null;
+    const pressure = stagedMinute === null ? 0 : stagedPhaseProgress(scenario, stagedMinute);
     const suspectChance = stagedMinute === null
       ? 0.48 + (i > volume * 0.28 ? 0.12 : 0) + (i > volume * 0.65 ? 0.08 : 0)
       : 0.24 + 0.54 * pressure;
@@ -37584,9 +37592,9 @@ function generatePosts(scenario) {
     const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
     const templates = scenarioTemplatesAt(scenario, minute, suspect);
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
-    const hasMedia = random() > (m4PhotoWindows ? 0.025 : (suspect ? 0.10 : 0.48));
+    const hasMedia = random() > (photoWindows ? 0.025 : (suspect ? 0.10 : 0.48));
     const availableMedia = !earlyRedland && hasMedia ? mediaDeck.filter((item) => isMediaReleased(item, minute)) : [];
-    const selected = m4PhotoWindows ? chooseM4Photo(availableMedia, minute, random, m4PhotoWindows)
+    const selected = photoWindows ? chooseStagedPhoto(availableMedia, minute, random, photoWindows)
       : availableMedia[i % availableMedia.length];
     const media = selected ? structuredClone(selected) : null;
     const baseContent = pick(templates, random);
@@ -37856,7 +37864,9 @@ function renderMedia(media, post) {
 
 function evidenceImageSource(asset) {
   const src = evidenceAssets[asset];
-  return src && /^m4-/.test(asset) ? `${src}?v=20261208g` : src;
+  if (!src) return src;
+  if (/^ormuz-/.test(asset)) return `${src}?v=20261209c`;
+  return /^m4-/.test(asset) ? `${src}?v=20261208g` : src;
 }
 
 function chooseEvidenceAsset(options, media, post) {
@@ -37876,7 +37886,7 @@ function isMediaReleased(media, minute) {
     && minute < (media.repostUntilMinute ?? media.untilMinute ?? Infinity);
 }
 
-function chooseM4Photo(pool, minute, random, photoWindows) {
+function chooseStagedPhoto(pool, minute, random, photoWindows) {
   if (!pool.length) return null;
   const bucket = Math.floor(minute / 15);
   if (!photoWindows.has(bucket)) photoWindows.set(bucket, new Map());
@@ -37887,18 +37897,18 @@ function chooseM4Photo(pool, minute, random, photoWindows) {
   return chosen;
 }
 
-function m4PhaseProgress(scenario, minute) {
+function stagedPhaseProgress(scenario, minute) {
   const first = scenario.phases[0].minutes;
   return Math.min(1, minute < first ? minute / first : (minute - first) / scenario.phases[1].minutes);
 }
 
-function m4ReleaseMinute(scenario, duration, random) {
+function stagedReleaseMinute(scenario, duration, random) {
   const minute = random() * duration;
   const first = scenario.phases[0].minutes;
   const start = minute < first ? 0 : first;
   const length = start ? scenario.phases[1].minutes : first;
   // Keep the daily background steady; scenario posts build pressure within each time.
-  return start + length * m4PhaseProgress(scenario, minute) ** 0.64;
+  return start + length * stagedPhaseProgress(scenario, minute) ** 0.64;
 }
 
 function defaultEvidenceAsset(media, post) {
@@ -37978,7 +37988,11 @@ function renderScenarioOptions() {
 }
 
 function isSelectableScenario(scenario) {
-  return scenario?.id === STUDENT_SCENARIO_ID || scenario?.id === M4_SCENARIO_ID;
+  return Object.values(shortStudentScenarios).includes(scenario?.id);
+}
+
+function usesStagedMedia(scenario) {
+  return scenario?.id === M4_SCENARIO_ID || scenario?.id === ORMUZ_SCENARIO_ID;
 }
 
 function renderScenarioInfo() {
@@ -38421,10 +38435,10 @@ function createLivePost(renderImmediately = true) {
     ? Math.min(duration, simulationElapsedSeconds() / 60)
     : duration;
   const distractorActors = state.scenario.actors.filter((actor) => isDistractorActor(actor));
-  if (distractorActors.length && random() < 0.42) {
+  if (distractorActors.length && random() < (state.scenario.distractorShare ?? 0.42)) {
     const actor = pick(distractorActors, random);
     const post = distractorPostForScenario(state.scenario, actor, `live-${Date.now()}-${Math.floor(random() * 9999)}`, duration, random,
-      state.scenario.id === M4_SCENARIO_ID ? releaseMinute : undefined);
+      usesStagedMedia(state.scenario) ? releaseMinute : undefined);
     post.actor = actor;
     post.minute = releaseMinute;
     post.manualRefresh = true;
@@ -38440,8 +38454,9 @@ function createLivePost(renderImmediately = true) {
     }
     return post;
   }
-  const suspect = random() < (state.scenario.id === M4_SCENARIO_ID
-    ? 0.24 + 0.54 * m4PhaseProgress(state.scenario, releaseMinute) : 0.72);
+  const staged = usesStagedMedia(state.scenario);
+  const suspect = random() < (staged
+    ? 0.24 + 0.54 * stagedPhaseProgress(state.scenario, releaseMinute) : 0.72);
   const regularActors = state.scenario.actors.filter((actor) =>
     !isPoliticalActor(actor)
     && !isDistractorActor(actor)
@@ -38459,14 +38474,13 @@ function createLivePost(renderImmediately = true) {
   const actor = pick(candidates.length ? candidates : regularActors, random);
   const earlyRedland = state.scenario.id === STUDENT_SCENARIO_ID && releaseMinute < 180;
   const templates = scenarioTemplatesAt(state.scenario, releaseMinute, suspect);
-  const m4 = state.scenario.id === M4_SCENARIO_ID;
-  const visualMinute = m4 ? Math.min(releaseMinute, duration - 1 / 60) : releaseMinute;
+  const visualMinute = staged ? Math.min(releaseMinute, duration - 1 / 60) : releaseMinute;
   const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || [])
     .filter((item) => isAutomaticScenarioMedia(item) && isMediaReleased(item, visualMinute));
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
-  const chanceThreshold = m4 ? 0.025 : (suspect ? 0.12 : 0.55);
-  const recent = m4 ? new Set(state.posts.filter((post) => post.manualRefresh && post.media?.asset).slice(0, 12).map((post) => post.media.asset)) : null;
+  const chanceThreshold = staged ? 0.025 : (suspect ? 0.12 : 0.55);
+  const recent = staged ? new Set(state.posts.filter((post) => post.manualRefresh && post.media?.asset).slice(0, 12).map((post) => post.media.asset)) : null;
   const different = recent ? mediaPool.filter((item) => !recent.has(item.asset)) : mediaPool;
   const media = mediaPool.length && random() > chanceThreshold
     ? structuredClone(pick(different.length ? different : mediaPool, random)) : null;
@@ -38634,7 +38648,7 @@ async function importScenario(file) {
   const parsed = JSON.parse(text);
   const scenarios = Array.isArray(parsed) ? parsed : [parsed];
   const imported = scenarios.find(isSelectableScenario);
-  if (!imported) throw new Error("Sélectionnez un scénario REDLAND ou M4 · Orvale.");
+  if (!imported) throw new Error("Sélectionnez un scénario disponible.");
   addScenario(imported);
   renderScenarioOptions();
   await selectTeacherScenario(imported.id);
@@ -38665,7 +38679,7 @@ function validateScenario(scenario) {
 function applyScenarioJson() {
   try {
     const scenario = JSON.parse(els.scenarioEditor.value);
-    if (!isSelectableScenario(scenario)) throw new Error("Sélectionnez un scénario REDLAND ou M4 · Orvale.");
+    if (!isSelectableScenario(scenario)) throw new Error("Sélectionnez un scénario disponible.");
     addScenario(scenario);
     renderScenarioOptions();
     if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
@@ -39832,6 +39846,8 @@ const liveSync = {
 
 const STUDENT_SCENARIO_ID = "deir-ez-zor-convoi-francais";
 const M4_SCENARIO_ID = "m4-orvale";
+const ORMUZ_SCENARIO_ID = "mission-ormuz";
+const shortStudentScenarios = { R: STUDENT_SCENARIO_ID, M: M4_SCENARIO_ID, O: ORMUZ_SCENARIO_ID };
 const PUBLISHED_STUDENT_URL = "https://agathematu.github.io/simulation-veille/eleve.html";
 const SHARED_LIVE_SERVER = "https://ntfy.sh";
 const SIMULATION_PHASE_SECONDS = 3 * 60 * 60;
@@ -39927,7 +39943,7 @@ function applySimulationMeta(meta = {}) {
 }
 
 function timelineIsActive() {
-  return simulationClock.startedOnce || (!isTeacherPage() && (liveSync.enabled || state.scenario?.id === M4_SCENARIO_ID));
+  return simulationClock.startedOnce || (!isTeacherPage() && (liveSync.enabled || usesStagedMedia(state.scenario)));
 }
 
 function simulationVisiblePosts(posts) {
@@ -40089,12 +40105,13 @@ function shortStudentCode(room, scenarioId) {
     code = studentLinkAlphabet[Number(value & 31n)] + code;
     value >>= 5n;
   }
-  return (scenarioId === M4_SCENARIO_ID ? "M" : "R") + code;
+  const prefix = Object.keys(shortStudentScenarios).find((key) => shortStudentScenarios[key] === scenarioId);
+  return (prefix || "R") + code;
 }
 
 function parseShortStudentCode(value) {
   const code = String(value || "").trim().toUpperCase().replace(/-/g, "");
-  if (!/^[MR][01][0-9A-HJKMNP-TV-Z]{19}$/.test(code)) return null;
+  if (!Object.hasOwn(shortStudentScenarios, code[0]) || !/^[01][0-9A-HJKMNP-TV-Z]{19}$/.test(code.slice(1))) return null;
   let decoded = 0n;
   for (const digit of code.slice(1)) {
     const bits = studentLinkAlphabet.indexOf(digit);
@@ -40102,7 +40119,7 @@ function parseShortStudentCode(value) {
     decoded = decoded * 32n + BigInt(bits);
   }
   return { room: "F" + decoded.toString(16).padStart(24, "0").toUpperCase(),
-    scenarioId: code[0] === "M" ? M4_SCENARIO_ID : STUDENT_SCENARIO_ID };
+    scenarioId: shortStudentScenarios[code[0]] };
 }
 
 function encodeFeedBytes(bytes) {
@@ -40193,7 +40210,7 @@ async function selectTeacherScenario(id) {
     loadScenario(id);
   }
   const url = new URL(window.location.href);
-  if (id === M4_SCENARIO_ID) url.searchParams.set("scenario", id);
+  if (id !== STUDENT_SCENARIO_ID) url.searchParams.set("scenario", id);
   else url.searchParams.delete("scenario");
   if (window.location.href !== url.href) {
     try { window.history.replaceState(null, "", url); } catch (error) { /* File previews may block history changes. */ }
@@ -40253,7 +40270,9 @@ async function liveRequest(path = "", options = {}) {
 function buildStudentBaseUrl(scenarioId = state.scenario?.id) {
   const page = new URL(window.location.href);
   const target = new URL(page.protocol === "https:" ? new URL("./eleve.html", page).href : PUBLISHED_STUDENT_URL);
-  if (scenarioId === M4_SCENARIO_ID) target.searchParams.set("scenario", scenarioId);
+  if (scenarioId && scenarioId !== STUDENT_SCENARIO_ID && Object.values(shortStudentScenarios).includes(scenarioId)) {
+    target.searchParams.set("scenario", scenarioId);
+  }
   return target.href;
 }
 
@@ -40918,7 +40937,7 @@ function initializeLiveSync() {
   } else if (isTeacherPage()) {
     setLiveStatus("waiting", "Séance hors ligne");
     void prepareTeacherFeed();
-  } else if (state.scenario.id === M4_SCENARIO_ID && !studentSessionCodeFromLocation()) {
+  } else if (usesStagedMedia(state.scenario) && !studentSessionCodeFromLocation()) {
     setLiveStatus("waiting", "En attente du lien enseignant");
   }
   startSimulationTimer();
@@ -41308,8 +41327,9 @@ function openPostComposer() {
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
-  if (els.composeMediaSearch) els.composeMediaSearch.placeholder = state.scenario.id === M4_SCENARIO_ID
-    ? "Hangar, camions, mer Noire…" : "Reaper, Rafale, otages…";
+  if (els.composeMediaSearch) els.composeMediaSearch.placeholder = state.scenario.id === ORMUZ_SCENARIO_ID
+    ? "Ferry, pétrolier, comptage…" : state.scenario.id === M4_SCENARIO_ID
+      ? "Hangar, camions, mer Noire…" : "Reaper, Rafale, otages…";
   setComposeDeliveryMode();
   els.composeDialog.showModal();
   if (!liveSync.enabled) void prepareTeacherFeed();
@@ -41355,7 +41375,7 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   const scenario = state.scenario;
   const redland = scenario.id === STUDENT_SCENARIO_ID;
   if (!Object.hasOwn(composeLanguages, language)) return null;
-  if (scenario.id === M4_SCENARIO_ID) {
+  if (usesStagedMedia(scenario)) {
     const minute = simulationElapsedSeconds() / 60;
     const profileDrafts = scenario.fixedPosts.filter((post) => post.actor === actor.handle && post.minute <= minute
       && (post.language || "fr") === language && (language === "fr" || post.translation));
@@ -41468,13 +41488,14 @@ function proposeComposeVisual() {
   const bank = composeMediaOptions(state.scenario);
   const assets = new Set(bank.map((media) => media.asset));
   const redlandVisuals = redlandFeaturedMedia.filter(({ media }) => assets.has(media.asset));
-  const visualCandidates = state.scenario.id === M4_SCENARIO_ID ? bank : redlandVisuals.map(({ media }) => media);
+  const staged = usesStagedMedia(state.scenario);
+  const visualCandidates = staged ? bank : redlandVisuals.map(({ media }) => media);
   const ranked = visualCandidates.map((media) => ({
     media,
     score: [...(media.keywords || []), ...composeMediaKeywords(media.asset)].reduce((max, keyword) => {
       const term = normalizedMatchText(keyword);
       if (!term || !message.includes(term)) return max;
-      return state.scenario.id === M4_SCENARIO_ID ? max + term.length : Math.max(max, term.length);
+      return staged ? max + term.length : Math.max(max, term.length);
     }, 0)
   })).sort((a, b) => b.score - a.score);
   const random = mulberry32(hashSeed(`${state.scenario.id}:compose-media:${Date.now()}`));

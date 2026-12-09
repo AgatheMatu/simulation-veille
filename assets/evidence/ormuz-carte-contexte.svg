@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="titre">
+  <title id="titre">Le détroit d'Ormuz et les rives du scénario</title>
+  <rect width="1000" height="630" fill="#fcfcfa"/>
+  <g font-family="Arial,sans-serif">
+    <text x="30" y="39" font-size="21" font-weight="700" fill="#376369">VEILLE DU GOLFE</text>
+    <text x="30" y="80" font-size="39" font-weight="700" fill="#18383e">Le détroit et ses rives</text>
+    <rect x="30" y="105" width="940" height="470" fill="#a9d8e6"/>
+    <path d="M30 105h940v123c-30-10-49-22-87-21-46 1-59-18-113-18-46 0-51 26-87 33-37 8-66-9-112-6-44 3-76 25-113 10-45-18-60-42-102-44-57-2-75 31-129 25-59-7-81-48-134-40-29 5-44 14-63 25Z" fill="#e1ae94"/>
+    <path d="M30 489c71-20 142-18 205-45 55-23 142-32 188-65 53-38 118-10 146-51 15-23 20-53 45-66 12-6 20 1 17 12-8 29 6 36 4 57-3 35-25 45-14 80 7 28-14 49 1 73 18 27 66 64 83 91H30Z" fill="#b9c9a5"/>
+    <path d="M783 575c26-20 47-32 66-59 30-45 67-53 81-86 10-24 19-46 40-55v200Z" fill="#e4b7c8"/>
+    <path d="M524 250c14-6 31-5 37 2 4 8-13 13-27 12-14-1-18-9-10-14Z" fill="#e1ae94"/>
+    <g font-size="27" font-weight="700">
+      <text x="355" y="154" fill="#693b34">REDLAND</text>
+      <text x="290" y="524" fill="#2f503e">GREENLAND</text>
+      <text x="806" y="556" fill="#6e3d54">PINKLAND</text>
+      <text x="112" y="347" fill="#1e5364">Golfe Persique</text>
+      <text x="701" y="355" fill="#1e5364">Golfe d'Oman</text>
+      <text x="660" y="261" font-size="20" fill="#224a5a">Détroit d'Ormuz</text>
+    </g>
+    <text x="30" y="608" font-size="21" fill="#405866">Schéma de situation · rivages simplifiés, non à l'échelle</text>
+  </g>
+</svg>
