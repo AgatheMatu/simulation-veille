@@ -56,9 +56,11 @@ Dans **Créer un post**, choisis le compte, écris le message et sélectionne é
 
 ### Banque M4 · CAUCASIANLAND
 
-L'édition du 9 décembre comporte 1 316 publications de départ réparties sur les deux temps. Les comptes d'ambassades, de journalistes, de cartographes, de fact-checkers, de riverains et d'humoristes sont également disponibles dans le sélecteur enseignant. Une partie du fil parle de la vie quotidienne. Les prises de parole autour de GTA VI s'appuient sur [l'annonce de sortie de Rockstar](https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available) ; les commentaires attribués aux comptes sont simulés.
+L'édition du 9 décembre comporte 1 331 publications de départ réparties sur les deux temps. Les comptes d'ambassades, de journalistes, de cartographes, de fact-checkers, de riverains et d'humoristes sont également disponibles dans le sélecteur enseignant. Une partie du fil parle de la vie quotidienne. Les prises de parole autour de GTA VI s'appuient sur [l'annonce de sortie de Rockstar](https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available) ; les commentaires attribués aux comptes sont simulés.
 
 Six nouveaux cas à recouper arrivent au fil de la séance : quai, foyer et hangar au temps 1 ; traversées maritimes, livraison de caisses et citation traduite au temps 2. Les 36 publications ajoutées s'appuient sur huit scènes générées pour l'exercice (`assets/evidence/m4-recoupement-*.jpg`). Seize portraits distincts (`assets/avatars/m4-portrait-recoupement-*.jpg`) équipent quatorze nouveaux comptes et renouvellent ceux de Whalid le Berber et de Vladmir Poutin. Tous sont sélectionnables dans **Créer un post**.
+
+La banque reportage ajoute 45 photos générées et deux cartes schématiques (`assets/evidence/m4-reportage-*`). Les séries photographiques couvrent le littoral et les contreforts, le hangar et les archives, les camions et les livraisons, la mer Noire et les services, ainsi que l'actualité quotidienne. Les cartes reprennent le cadre géographique général des supports M4, sans carte d'origine, itinéraire, emplacement précis ou état de la circulation. Le fil n'utilise chaque nouveau visuel de scénario qu'à partir du moment où sa publication source apparaît, dans le temps correspondant.
 
 Les nouveaux JPEG ont été générés avec l'outil d'image intégré : portraits distincts avec décors liés aux professions ; petites villes des contreforts du Caucase en décembre (ruelles, maisons en pierre et enduit, collines) ; rassemblements civils et centre d'accueil ; archives d'aviation et conséquences d'incendies sans blessés ; vues de type satellite sans positions réelles ; médias et scènes du quotidien. Les photos de publication résident dans `assets/evidence/m4-*.jpg`, les portraits dans `assets/avatars/m4-portrait-*.jpg`. Les fichiers contiennent une indication de leur provenance synthétique.
 
@@ -110,6 +112,7 @@ Les fichiers doivent être déposés **à la racine** du dépôt GitHub, et non 
 - `m4-orvale-voices.js`
 - `m4-orvale-media.js`
 - `m4-orvale-threads.js`
+- `m4-orvale-reportage.js`
 - `styles.css`
 - `actualites.json`
 - `.nojekyll`

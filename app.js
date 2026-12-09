@@ -36594,7 +36594,7 @@ function distractorPostForScenario(scenario, actor, index, duration, random, rel
   const burst = actor.trust === "low" ? 2.8 + random() * 8 : actor.trust === "high" ? 0.6 + random() * 1.4 : 0.9 + random() * 3.8;
   const minute = releaseMinute ?? random() * duration;
   const m4 = scenario.id === M4_SCENARIO_ID;
-  const related = m4 && random() < 0.91 ? (scenario.dailyMedia || [])
+  const related = m4 && random() < 0.98 ? (scenario.dailyMedia || [])
     .filter((media) => media.handles?.includes(actor.handle)) : [];
   const photo = related.length ? pick(related, random) : null;
   const content = photo ? m4DailyCaption(photo, random) : distractorPostContent(actor, random, m4);
@@ -36614,6 +36614,7 @@ function distractorPostForScenario(scenario, actor, index, duration, random, rel
 }
 
 function m4DailyCaption(media, random) {
+  if (media.feedText?.normal?.length) return pick(media.feedText.normal, random);
   const subject = media.title;
   return pick([
     `${subject}. Un aperçu en images de ce qui se passe aujourd'hui.`,
@@ -37583,7 +37584,7 @@ function generatePosts(scenario) {
     const earlyRedland = scenario.id === STUDENT_SCENARIO_ID && minute < 180;
     const templates = scenarioTemplatesAt(scenario, minute, suspect);
     const trend = pick(scenarioTrends.length ? scenarioTrends : scenario.trends, random).tag;
-    const hasMedia = random() > (m4PhotoWindows ? 0.10 : (suspect ? 0.10 : 0.48));
+    const hasMedia = random() > (m4PhotoWindows ? 0.025 : (suspect ? 0.10 : 0.48));
     const availableMedia = !earlyRedland && hasMedia ? mediaDeck.filter((item) => isMediaReleased(item, minute)) : [];
     const selected = m4PhotoWindows ? chooseM4Photo(availableMedia, minute, random, m4PhotoWindows)
       : availableMedia[i % availableMedia.length];
@@ -38458,12 +38459,13 @@ function createLivePost(renderImmediately = true) {
   const actor = pick(candidates.length ? candidates : regularActors, random);
   const earlyRedland = state.scenario.id === STUDENT_SCENARIO_ID && releaseMinute < 180;
   const templates = scenarioTemplatesAt(state.scenario, releaseMinute, suspect);
+  const m4 = state.scenario.id === M4_SCENARIO_ID;
+  const visualMinute = m4 ? Math.min(releaseMinute, duration - 1 / 60) : releaseMinute;
   const mediaPool = earlyRedland ? [] : (state.scenario.mediaLabels || [])
-    .filter((item) => isAutomaticScenarioMedia(item) && isMediaReleased(item, releaseMinute));
+    .filter((item) => isAutomaticScenarioMedia(item) && isMediaReleased(item, visualMinute));
   const scenarioTrends = state.scenario.trends.filter((item) => !item.daily);
   const trend = pick(scenarioTrends.length ? scenarioTrends : state.scenario.trends, random).tag;
-  const m4 = state.scenario.id === M4_SCENARIO_ID;
-  const chanceThreshold = m4 ? 0.10 : (suspect ? 0.12 : 0.55);
+  const chanceThreshold = m4 ? 0.025 : (suspect ? 0.12 : 0.55);
   const recent = m4 ? new Set(state.posts.filter((post) => post.manualRefresh && post.media?.asset).slice(0, 12).map((post) => post.media.asset)) : null;
   const different = recent ? mediaPool.filter((item) => !recent.has(item.asset)) : mediaPool;
   const media = mediaPool.length && random() > chanceThreshold

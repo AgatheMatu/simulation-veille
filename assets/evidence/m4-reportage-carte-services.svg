@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="title desc">
+  <title id="title">CAUCASIANLAND : secteurs de services civils</title>
+  <desc id="desc">Représentation schématique de trois catégories : services du littoral, services de proximité et services des communes de l'intérieur, sans emplacement ni itinéraire.</desc>
+  <rect width="1000" height="630" fill="#ffffff"/>
+  <text x="30" y="39" fill="#466a6e" font-family="Arial, sans-serif" font-size="21" font-weight="700">CAUCASIANLAND</text>
+  <text x="30" y="83" fill="#142d39" font-family="Arial, sans-serif" font-size="38" font-weight="700">Secteurs de services civils</text>
+  <rect x="28" y="112" width="944" height="454" fill="#c5e0e7"/>
+  <path d="M440 112H972V566H350C356 527 430 506 432 458C437 409 377 395 380 348C383 311 454 283 465 236C474 191 419 172 440 112Z" fill="#f1deb1"/>
+  <path d="M668 112H972V566H631C602 531 644 507 642 477C640 414 575 406 582 359C592 318 644 287 642 240C644 191 629 167 668 112Z" fill="#c4d2a7"/>
+  <path d="M828 112H972V566H792C751 528 818 488 792 452C765 418 728 395 737 350C746 316 811 287 803 239C795 194 787 172 828 112Z" fill="#a9bf9f"/>
+  <g font-family="Arial, sans-serif" fill="#253b47">
+    <text x="112" y="290" font-size="29" font-weight="700">Mer Noire</text>
+    <text x="490" y="203" font-size="26" font-weight="700">Littoral</text>
+    <text x="490" y="232" font-size="20">Liaisons civiles</text>
+    <text x="489" y="387" font-size="26" font-weight="700">Vallée</text>
+    <text x="489" y="416" font-size="20">Services de proximité</text>
+    <text x="702" y="258" font-size="26" font-weight="700">Intérieur</text>
+    <text x="702" y="287" font-size="20">Services communaux</text>
+    <text x="30" y="609" font-size="20">Schéma non à l'échelle · Aucun état des services indiqué</text>
+  </g>
+</svg>

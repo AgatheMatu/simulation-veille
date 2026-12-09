@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="title desc">
+  <title id="title">CAUCASIANLAND : du littoral aux contreforts</title>
+  <desc id="desc">Schéma non à l'échelle de la mer, du littoral, d'une vallée et de collines imaginaires. Il ne contient aucun lieu précis.</desc>
+  <rect width="1000" height="630" fill="#ffffff"/>
+  <svg x="28" y="106" width="944" height="467" viewBox="0 0 944 467">
+    <rect width="944" height="467" fill="#a3d8e6"/>
+    <path d="M470 0H944V467H360C374 429 458 416 453 360C448 300 382 288 398 237C412 193 488 183 490 142C493 104 444 99 448 60Z" fill="#f3edc8"/>
+    <path d="M630 0H944V467H563C550 431 612 400 598 348C586 302 551 288 561 249C573 198 640 181 619 132C594 94 634 58 630 0Z" fill="#b9c9a0"/>
+    <path d="M782 0H944V467H762C721 431 783 398 760 361C741 326 712 315 715 273C718 229 786 210 784 179C782 139 744 121 758 83Z" fill="#82a383"/>
+    <path d="M945 238C862 217 804 256 738 253C688 252 693 281 635 281C586 282 575 251 534 253C482 255 461 274 428 267" fill="none" stroke="#4393ae" stroke-width="8" stroke-linecap="round"/>
+    <path d="M112 149h108m-95 23h89M143 340h127m-106 23h95" stroke="#c9edf4" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#203849" font-family="Arial, sans-serif" font-size="25" font-weight="700">
+      <text x="88" y="242">Mer Noire</text>
+      <text x="475" y="212">Littoral</text>
+      <text x="534" y="374">Vallée intérieure</text>
+      <text x="727" y="115">Contreforts</text>
+    </g>
+  </svg>
+  <text x="30" y="39" fill="#466a6e" font-family="Arial, sans-serif" font-size="21" font-weight="700">CAUCASIANLAND</text>
+  <text x="30" y="83" fill="#142d39" font-family="Arial, sans-serif" font-size="38" font-weight="700">Du littoral aux contreforts</text>
+  <text x="30" y="609" fill="#44546b" font-family="Arial, sans-serif" font-size="20">Carte de contexte · Schéma non à l'échelle</text>
+</svg>
