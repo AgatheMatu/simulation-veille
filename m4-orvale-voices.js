@@ -97,6 +97,7 @@
     scenario.actors.push({
       handle: "@" + handle, name, bio, location: composeGroup === daily ? "France et CAUCASIANLAND" : "CAUCASIANLAND et mer Noire",
       language, avatar, composeGroup, scriptedOnly: true, verified: verified && !low,
+      accountType: composeGroup === politics ? "political" : undefined,
       stance: low ? "amplifier" : composeGroup === civic || composeGroup === daily ? "citizen" : composeGroup === verify ? "analyst" : "media",
       trust: low ? "low" : verified || composeGroup === verify ? "high" : "medium",
       followers: low ? 71 + index * 23 : composeGroup === politics ? 74300 + index * 1901 : 820 + index * 137,
@@ -130,6 +131,34 @@
     const avatar = `m4-juriste-0${index + 1}.jpg`;
     avatarSources[avatar] = `./assets/avatars/${avatar}`;
     add(handle, name, "Droit international et protection des civils", bio, language, avatar, 76 + index);
+  });
+
+  const casePortrait = (index) => {
+    const avatar = `m4-portrait-recoupement-${String(index).padStart(2, "0")}.jpg`;
+    avatarSources[avatar] = `./assets/avatars/${avatar}`;
+    return avatar;
+  };
+  for (const [handle, index] of [["@whalid_berbere", 1], ["@vladmir_poutin", 2]]) {
+    scenario.actors.find((actor) => actor.handle === handle).avatar = casePortrait(index);
+  }
+  const additionalVoices = [
+    ["sarah_mercier", "Sarah Mercier", politics, "Députée française. Membre de la commission des affaires étrangères dans le scénario.", "fr"],
+    ["laurent_delaunay", "Laurent Delaunay", politics, "Sénateur français. Travaille sur les transports, les collectivités et le contrôle de l'action publique.", "fr"],
+    ["ines_vautrin", "Inès Vautrin", "Droit international et protection des civils", "Avocate en droit international humanitaire. Chroniques sur la qualification des faits et la protection des civils.", "fr"],
+    ["idris_ndour", "Idris N’Dour", "Droit international et protection des civils", "International law lecturer. Evidence and language in public reporting.", "en"],
+    ["celine_abadi", "Céline Abadi", aid, "Médecin dans un centre de santé civil. Je relaie les horaires du centre et les avis publics locaux.", "fr"],
+    ["daria_tuman", "Дарья Туман", press, "Корреспондент по делам Причерноморья. Местные новости и архивы.", "ru"],
+    ["nika_sadradze", "Nika Sadradze", press, "Chroniqueur du littoral. Je couvre les transports civils et les informations du port.", "fr"],
+    ["tamara_gelashvili", "Tamara Gelashvili", aid, "Accueil du foyer municipal d'Orvale. Pour les horaires, je renvoie toujours à notre publication datée.", "fr"],
+    ["karim_qattan", "كريم قطان", press, "صحافي إقليمي يتابع أخبار القوقاز والتقارير الإنسانية.", "ar"],
+    ["zeynep_kaya", "Zeynep Kaya", press, "Yerel radyo muhabiri. Karadeniz, ulaşım ve röportajlar.", "tr"],
+    ["luca_varga", "Luca Varga | Mer Noire", verify, "Maritime archives and open sources. I compare published images, not current ship positions.", "en"],
+    ["nora_kader", "Nora Kader | Archives visuelles", verify, "Je travaille sur les images de presse. Je garde le lien de la première publication au lieu de sa seule capture.", "fr"],
+    ["alice_regnier", "Alice Régnier", aid, "Bénévole dans une association de soutien civil. Je ne publie pas les données des familles.", "fr"],
+    ["jules_marin", "Jules Marin", daily, "Humour, radio locale et chroniques de la vie quotidienne. Mes chutes ne sont pas des dépêches.", "fr"]
+  ];
+  additionalVoices.forEach(([handle, name, group, bio, language], index) => {
+    add(handle, name, group, bio, language, casePortrait(index + 3), 80 + index);
   });
 
   const byHandle = new Map(scenario.actors.map((actor) => [actor.handle.slice(1), actor]));

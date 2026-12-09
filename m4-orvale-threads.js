@@ -8,6 +8,46 @@
     });
   });
   const rumor = { suspect: true, likes: 6500, reposts: 2870, replies: 597 };
+  thread("nouveau-quai", 43, [
+    [0, "orvale_relais", "Le titre a changé entre deux téléchargements. On est passé de « personnes sur le quai » à « terminal réquisitionné ». La photo, elle, est la même.", "recoupement-a-01", rumor],
+    [13, "nika_sadradze", "Sur place, les personnes en gilet attendent l'ouverture du passage. J'ai vu des voyageurs revenir vers la billetterie, pas un avis de fermeture générale."],
+    [30, "laurent_delaunay", "On me signale une modification d'accès au terminal. J'ai demandé qu'on distingue clairement une déviation temporaire d'une réquisition."],
+    [50, "orvale_transports", "Mise à jour de la liaison : la file d'attente change de côté pendant l'entretien de l'accès. La traversée reste indiquée comme ouverte sur notre bulletin."]
+  ]);
+  thread("nouveau-foyer", 97, [
+    [0, "daria_tuman", "В чатах пишут, что пункт приёма закрылся. На снимке видны стулья и сумки, но объявления о закрытии на нём нет.", "recoupement-a-02", { translation: "Des groupes disent que le centre d'accueil a fermé. Sur la photo, on voit des chaises et des sacs, pas un avis de fermeture." }],
+    [12, "tamara_gelashvili", "L'annexe nord est fermée pour le rangement. L'accueil principal continue. Le message qui circule ne précise pas de quelle salle il est question."],
+    [27, "celine_abadi", "Les horaires de l'accueil et le motif d'une vérification sanitaire sont deux informations différentes. Notre service n'a pas émis d'avis fermant tout le foyer."],
+    [50, "sarah_mercier", "Les annonces qui circulent prennent des photos pour des décisions officielles. Il faut donner aux habitants les horaires et les contacts vérifiés, pas seulement un démenti."]
+  ]);
+  thread("nouveau-hangar", 144, [
+    [0, "orvale_enfil", "On me dit que le cliché sombre date de cet après-midi. Le même fichier était déjà relayé dans un fil sur des travaux anciens.", "recoupement-a-03", rumor],
+    [8, "whalid_berbere", "J'ai partagé parce que l'expéditeur disait être du quartier. Il ne me répond plus depuis que je lui demande quand et où il a pris la photo."],
+    [16, "karim_qattan", "تختلف أوصاف المبنى بين الشهادات. لدينا صورة مقصوصة، لكننا لم نعثر بعد على الملف الأصلي الذي يحدد تاريخها.", null, { translation: "Les descriptions du bâtiment diffèrent selon les témoins. Nous avons une photo recadrée, mais pas encore le fichier original qui permettrait de la dater." }],
+    [27, "caucasus24", "Le plan large reçu par la rédaction montre une porte claire. Elle n'apparaît pas sur le premier cadrage, et aucun autre détail ne nous permet de relier les deux images.", "recoupement-a-04"],
+    [32, "ines_vautrin", "Le bâtiment est-il le même ? À quelle date ? Ces questions restent ouvertes. Elles doivent être résolues avant de tirer une conclusion sur les dégâts ou leur cause."]
+  ]);
+  thread("nouvelle-traversee", 220, [
+    [0, "vladmir_poutin", "Вопрос о гражданском судоходстве требует разъяснений. Мы не считаем анонимную публикацию подтверждением приостановки рейсов.", null, { translation: "La question de la circulation des navires civils exige des éclaircissements. Une publication anonyme ne confirme pas une suspension des traversées." }],
+    [6, "luca_varga", "The earliest version I found describes a merchant vessel. A later copy ties it to a frigate and a suspension notice, but neither claim appears in that first caption.", "recoupement-b-01", { translation: "La première version que j'ai trouvée décrit un navire marchand. Une reprise l'associe à une frégate et à un avis de suspension, mais aucune de ces affirmations ne figure dans la première légende." }],
+    [17, "nika_sadradze", "Un service a perdu du temps au quai. Les agents parlent d'un retard : personne n'a pu me montrer un ordre qui arrêterait toutes les traversées."],
+    [35, "zeynep_kaya", "İşletmeci bir seferin geciktiğini bildirdi. Bütün seferlerin durdurulduğuna dair bir açıklama yayımlamadı.", null, { translation: "L'exploitant a annoncé le retard d'une traversée. Il n'a pas publié d'annonce suspendant tous les services." }],
+    [51, "atlas_mer_noire", "Sur une carte de contexte, on peut montrer quels bassins bordent la région. La photo d'un navire, elle, ne dit pas qui aurait décidé de fermer un service."]
+  ]);
+  thread("nouvelles-caisses", 251, [
+    [0, "orvale_relais", "Une copie parle de cartons confisqués, une autre de caisses appartenant à des particuliers. Les deux légendes sont apposées sur la même photo.", "recoupement-b-02", rumor],
+    [10, "whalid_berbere", "L'expéditeur me confirme qu'il n'a pas vu le déchargement jusqu'au bout. Je demande à ceux qui reprennent mon message de ne pas présenter ça comme un vol établi."],
+    [22, "tamara_gelashvili", "Le foyer a reçu une livraison ; une autre était attendue. Je ne peux pas établir que les caisses que montre cette photo sont celles qui nous manquent."],
+    [35, "karim_qattan", "في الصورة الأوسع تظهر الصناديق ذاتها وعربة نقل. لا نملك وثيقة تحدد الجهة التي استلمتها أو محتواها.", "recoupement-b-03", { translation: "Sur la vue plus large, on retrouve les mêmes caisses et on aperçoit un chariot. Nous n'avons aucun document qui établisse qui les a réceptionnées ni leur contenu." }],
+    [53, "sarah_mercier", "Je demande que l'association puisse rendre compte de la livraison sans exposer les personnes qui en bénéficient. Le désaccord sur la photo ne remplace pas ses relevés."]
+  ]);
+  thread("nouvelle-citation", 322, [
+    [0, "jules_marin", "En six reprises, « des gens sont partis » est devenu « une ville vidée ». Je cherche toujours à quelle minute l'entretien aurait dit ça."],
+    [6, "zeynep_kaya", "Röportajda, bazı ailelerin yakınlarına gittiğini söyledim. Mahallenin zorla boşaltıldığını söylemedim. Ses kaydının tamamını saklıyoruz.", "recoupement-b-04", { translation: "Dans l'entretien, j'ai dit que certaines familles étaient parties chez des proches. Je n'ai pas dit que le quartier avait été évacué de force. Nous conservons l'enregistrement intégral." }],
+    [15, "orvale_relais", "Une nouvelle capture ajoute le mot « ordre ». Elle cite la même émission, sans minute d'écoute. Aucune source nouvelle n'est citée.", "recoupement-b-04", rumor],
+    [25, "idris_ndour", "A caption can add a claim that the source never made. Keep separate the statements about families leaving, an alleged order, and any evidence of coercion.", null, { translation: "Une légende peut ajouter une affirmation que la source n'a jamais faite. Distinguez les déclarations sur le départ de familles, l'ordre allégué et les preuves éventuelles de contrainte." }],
+    [35, "cellule_verif", "Dans le passage complet, le témoin évoque le départ de quelques familles. Il ne parle ni d'un ordre ni d'une évacuation générale. Le nombre de personnes reste inconnu."]
+  ]);
   thread("passerelle", 51, [
     [0, "whalid_berbere", "J'ai reçu la photo du ferry avec deux légendes. Une dit que des Français arrivent ; l'autre parle d'une image ancienne. Je n'ai pas la vidéo d'origine.", "observations-03"],
     [25, "sandrine_roussot", "Des images de quai s'échangent avec des affirmations graves. Les autorités doivent apporter des éléments datés avant qu'on tire des conclusions sur le rôle de la France."],
@@ -229,7 +269,7 @@
       [13, author, `${original} #${topic.replace(/[^\p{L}\p{N}]/gu, "")}`, later, { distractor: true }]
     ]);
   });
-  scenario.volume = 1280;
+  scenario.volume = 1316;
   scenario.trends.push(
     { tag: "#GTAVI", count: "72,8 k", daily: true },
     { tag: "#Gazole", count: "34,2 k", daily: true },

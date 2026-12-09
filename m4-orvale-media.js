@@ -328,5 +328,17 @@
     [265, "toma_atelier", "Peinture dans une pièce en travaux", "La peinture est posée. On laisse sécher avant de remettre les meubles, et l'accueil réouvre comme prévu.", "travaux maison emploi"],
     [317, "ana_librairie", "Lecteurs dans une salle culturelle", "On a rajouté une table pour les derniers arrivés à la rencontre. Ceux qui sont restés ont vu le débat se prolonger après la fermeture.", "culture livre agenda"]
   ], true);
+  sheet("recoupement-a", "CAUCASIANLAND · Quai, accueil et hangars", [
+    [38, "orvale_echos", "Employés sur le quai d'un ferry", "Le service du quai aurait été suspendu pour laisser de la place à des Français. On m'envoie cette photo du ferry et des gens en gilet. Quelqu'un est passé au terminal ?", "ferry port quai france liaison", true],
+    [91, "orvale_priorite", "Foyer avec des chaises et des sacs", "Des groupes disent que le foyer a été fermé après l'alerte sur les punaises de lit. Cette photo est présentée comme celle des derniers arrivants avant la fermeture.", "foyer accueil fermeture literie rumeur", true],
+    [139, "orvale_relais", "Détail sombre sur la tôle d'un hangar", "Une nouvelle version présente ce plan comme celui du hangar d'Orvale après des dégâts. On distingue surtout une bande sombre sur la tôle. Le nom du lieu ne figure pas sur le fichier.", "hangar tôle dégradation archives", true],
+    [170, "nora_kader", "Hangar à porte claire et façade de tôle", "Le reportage local montre une porte claire et une autre disposition de la façade. Nous n'avons pas de plan commun qui permette d'identifier le bâtiment de la première photo.", "hangar façade comparaison archives"]
+  ]);
+  sheet("recoupement-b", "CAUCASIANLAND · Mer, aide et médias", [
+    [216, "fil_bassin", "Navire marchand à l'horizon", "Une capture affirme que la « frégate fantôme » a forcé l'arrêt des traversées. La photo jointe montre une coque à l'horizon, mais elle ne vient pas d'un exploitant de ferry.", "frégate fantôme mer traversées cargo", true],
+    [246, "orvale_priorite", "Caisses orange près d'un camion de livraison", "Des comptes affirment que la coalition a pris les caisses destinées au foyer. L'image circule sans la fin de la scène ni le nom du photographe.", "camions caisses fret chargement refuge", true],
+    [284, "alice_regnier", "Manutentionnaires et caisses au dépôt", "Voici un cadre plus large de la scène des caisses orange. On voit le chariot et plusieurs personnes. Nous cherchons toujours ce que dit le bon de réception, pas seulement la légende.", "camions caisses réception secours"],
+    [318, "orvale_enfil", "Enregistreur et carnet dans un studio", "Une citation attribuée à une intervenante tourne sous un visuel de studio : « le quartier a été évacué de force ». Je n'ai trouvé ni l'entretien complet ni la phrase dans sa langue d'origine.", "radio citation traduction débat juriste", true]
+  ]);
   data.mediaBank = bank;
 })();
