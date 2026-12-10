@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="titre">
+  <title id="titre">Deux espaces maritimes distincts : Ormuz et le golfe d’Aden</title>
+  <rect width="1000" height="630" fill="#f3f6f7"/>
+  <g font-family="system-ui, sans-serif" fill="#172f40">
+    <text x="42" y="64" font-size="35" font-weight="700">Deux espaces maritimes distincts</text>
+    <text x="42" y="100" font-size="21">Schéma régional sans itinéraires ni échelle</text>
+    <g transform="translate(42 144)">
+      <rect width="438" height="400" rx="8" fill="#cfe6ed"/>
+      <path d="M0 64H438V164L371 146 316 179 265 159 231 167 177 144 116 122 67 135 0 118Z" fill="#ede0c4"/>
+      <path d="M0 278 58 287 98 257 145 259 197 273 243 239 274 198 292 211 303 265 351 306 394 321 438 352V400H0Z" fill="#ede0c4"/>
+      <circle cx="263" cy="188" r="13" fill="none" stroke="#a34320" stroke-width="4"/>
+      <text x="24" y="40" font-weight="700" font-size="24">Détroit d’Ormuz</text>
+      <text x="28" y="215" font-size="19">Golfe Persique</text>
+      <text x="306" y="252" font-size="18">Golfe d’Oman</text>
+      <text x="268" y="117" font-size="18">Iran</text>
+      <text x="258" y="342" font-size="18">Oman</text>
+    </g>
+    <g transform="translate(520 144)">
+      <rect width="438" height="400" rx="8" fill="#cfe6ed"/>
+      <path d="M0 64H438V116L378 134 334 130 295 147 255 152 225 169 169 163 120 190 68 167 28 136 0 138Z" fill="#ede0c4"/>
+      <path d="M0 233 35 241 74 220 102 241 130 251 177 242 214 252 265 241 316 252 365 233 411 221 389 253 346 277 310 319 251 359 226 400H0Z" fill="#ede0c4"/>
+      <text x="24" y="40" font-weight="700" font-size="24">Golfe d’Aden</text>
+      <text x="210" y="113" font-size="18">Yémen</text>
+      <text x="149" y="211" font-size="19">Golfe d’Aden</text>
+      <text x="38" y="305" font-size="18">Corne de l’Afrique</text>
+    </g>
+    <text x="42" y="586" font-size="19">Repères : suivi des mobilités de l’OIM, Yémen, octobre 2026.</text>
+  </g>
+</svg>

@@ -37464,16 +37464,23 @@ function safeLiveNewsUrl(value) {
 
 function liveNewsPostsForScenario(scenario, now = parisNow()) {
   if (!scenario || !Array.isArray(liveNewsCache.items)) return [];
-  const editorial = scenario.id === redlandScenario?.id ? redlandVoicesData?.news || [] : [];
-  return [...editorial, ...liveNewsCache.items].flatMap((item, index) => {
-    const actor = scenario.actors.find((candidate) => candidate.handle === item.handle && isLiveNewsActor(candidate));
+  const editorial = scenario.realNews || (scenario.id === redlandScenario?.id ? redlandVoicesData?.news || [] : []);
+  const digest = scenario.newsDigestHandle && scenario.actors.find((actor) => actor.handle === scenario.newsDigestHandle && isLiveNewsActor(actor));
+  const seen = new Set();
+  const posts = [...editorial, ...liveNewsCache.items].flatMap((item, index) => {
+    const scheduledNews = Boolean(digest && index < editorial.length && Number.isFinite(item.minute));
+    if (item.background && !scheduledNews) return [];
+    const actor = scenario.actors.find((candidate) => candidate.handle === item.handle && isLiveNewsActor(candidate)) || digest;
     const title = String(item.title || "").replace(/\s+/g, " ").trim().slice(0, 260);
     const published = new Date(item.publishedAt || "");
-    if (!actor || !title || Number.isNaN(published.getTime())) return [];
+    const sourceUrl = safeLiveNewsUrl(item.url);
+    if (!actor || !title || !sourceUrl || !Number.isFinite(published.getTime()) || seen.has(sourceUrl)) return [];
     if (published > now) return [];
-    const liveDate = published;
+    const sourceAge = (now - published) / 60000;
+    if (sourceAge > (scheduledNews ? 365 * 24 * 60 : 72 * 60)) return [];
+    seen.add(sourceUrl);
+    const liveDate = scheduledNews ? livePostDate(item.minute, scenarioDurationMinutes(scenario), now) : published;
     const ageMinutes = Math.max(0, Math.floor((now - liveDate) / 60000));
-    if (ageMinutes > 72 * 60) return [];
     const seed = hashSeed(`live-news:${item.id || title}`);
     const random = mulberry32(seed);
     const reach = Math.min(1, Math.log10(Math.max(1000, Number(actor.followers) || 1000)) / 7);
@@ -37495,13 +37502,18 @@ function liveNewsPostsForScenario(scenario, now = parisNow()) {
       time: formatTime(liveDate),
       relativeTime: formatRelativeTime(liveDate, now),
       liveNews: true,
-      sourceUrl: safeLiveNewsUrl(item.url),
+      ...(scheduledNews ? { scheduledNews: true, minute: item.minute, distractor: false } : {}),
+      sourceUrl,
       sourceName: String(item.source || actor.name).slice(0, 80),
-      sourceDate: /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? item.date : "",
+      sourceDate: published.toISOString().slice(0, 10),
       category: String(item.category || "actualite").slice(0, 40)
     };
     return [normalizePostEngagement(post, now)];
-  }).slice(0, 32);
+  });
+  return [
+    ...posts.filter((post) => post.scheduledNews),
+    ...posts.filter((post) => !post.scheduledNews).sort((a, b) => b.liveDate - a.liveDate).slice(0, digest ? 10 : 32)
+  ];
 }
 
 function mergeLiveNewsPosts(posts, scenario) {
@@ -37510,9 +37522,11 @@ function mergeLiveNewsPosts(posts, scenario) {
     .sort((a, b) => b.liveDate - a.liveDate);
 }
 
-function renderLiveNewsSource(post) {
+function renderNewsSource(post) {
   if (!post.liveNews || !post.sourceUrl) return "";
-  return `<a class="live-news-source" href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">Actualité réelle · ${escapeHtml(post.sourceName || "Source")}</a>`;
+  const date = post.sourceDate ? formatNewsDate(new Date(post.sourceDate + "T00:00:00Z")) : "";
+  const label = [post.sourceName || "Source", date].filter(Boolean).join(" · ");
+  return `<a class="live-news-source" href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
 }
 
 async function loadLiveNews(force = false) {
@@ -38025,26 +38039,54 @@ function renderScenarioInfo() {
   renderSidebarNews();
 }
 
+function sidebarNewsForScenario(scenario, now = new Date()) {
+  const sanitize = (items) => items.flatMap((item) => {
+    const title = String(item.title || "").trim().slice(0, 260);
+    const source = String(item.source || "").trim().slice(0, 80);
+    const url = safeLiveNewsUrl(item.url);
+    const date = new Date(item.publishedAt || "");
+    const ageDays = (now - date) / 86400000;
+    if (!title || !source || !url || !Number.isFinite(ageDays) || ageDays < 0) return [];
+    return [{ title, source, url, date, ageDays, background: item.background === true, category: item.category }];
+  });
+  const byDate = (a, b) => b.date - a.date;
+  const regional = sanitize(scenario?.realNews || []);
+  const context = regional.filter((item) => item.background && item.ageDays <= 365).sort(byDate).slice(0, 2);
+  const freshRegional = regional.filter((item) => !item.background && item.ageDays <= 7).sort(byDate);
+  const keyTopics = [
+    ...freshRegional.filter((item) => item.category === "Ormuz").slice(0, 3),
+    ...freshRegional.filter((item) => item.category === "Aviation").slice(0, 2),
+    ...freshRegional.filter((item) => item.category === "Oman").slice(0, 1)
+  ];
+  const general = sanitize(liveNewsCache.items).filter((item) => item.ageDays <= 3).sort(byDate);
+  const others = [...keyTopics, ...general, ...freshRegional];
+  const seen = new Set(context.map((item) => item.url));
+  const distinct = others.filter((item) => {
+    if (seen.has(item.url)) return false;
+    seen.add(item.url);
+    return true;
+  });
+  return [...distinct.slice(0, (keyTopics.length ? 9 : 6) - context.length), ...context];
+}
+
 function renderSidebarNews() {
   const sidebar = document.querySelector(".sidebar-news");
   if (!sidebar) return;
-  sidebar.dataset.original ??= sidebar.innerHTML;
-  if (state.scenario.id !== redlandScenario?.id) {
-    sidebar.innerHTML = sidebar.dataset.original;
-    return;
-  }
-  const news = state.posts.filter((post) => post.liveNews && post.sourceUrl).slice(0, 5);
-  sidebar.innerHTML = news.length ? news.map((post) => `
+  const news = sidebarNewsForScenario(state.scenario);
+  const key = news.map((item) => `${item.url} ${item.title} ${item.date.toISOString()}`).join("|");
+  if (sidebar.dataset.newsKey === key) return;
+  sidebar.dataset.newsKey = key;
+  sidebar.innerHTML = news.length ? news.map((item) => `
     <article>
-      <span>${escapeHtml(post.sourceName)}</span>
-      <strong><a href="${escapeHtml(post.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.content)}</a></strong>
-      <small>${escapeHtml(formatNewsDate(post.liveDate))} · Actualité réelle</small>
+      <span>${escapeHtml(item.source)}</span>
+      <strong><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a></strong>
+      <small><time datetime="${item.date.toISOString()}">${escapeHtml(formatNewsDate(item.date))}</time></small>
     </article>
   `).join("") : '<article><strong>Aucune actualité récente disponible.</strong></article>';
 }
 
 function formatNewsDate(date) {
-  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" });
+  return date.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Paris" });
 }
 
 function normalizeSearchText(value) {
@@ -38407,7 +38449,7 @@ function renderPostArticle(article, open) {
 }
 
 function renderPost(post, articleOpen = false) {
-  const timestamp = post.sourceDate ? formatNewsDate(post.liveDate) : `${post.relativeTime} · ${post.time}`;
+  const timestamp = `${post.relativeTime} · ${post.time}`;
   const markedTeacherPost = post.teacherCreated && isTeacherPage();
   return `
     <article class="post${markedTeacherPost ? " teacher-created" : ""}" data-post-id="${escapeHtml(post.id)}">
@@ -38422,7 +38464,7 @@ function renderPost(post, articleOpen = false) {
         </div>
         <p class="post-content" lang="${escapeHtml(post.language || post.actor.language || "fr")}" dir="auto">${linkify(escapeHtml(post.content))}</p>
         ${renderPostTranslation(post)}
-        ${renderLiveNewsSource(post)}
+        ${renderNewsSource(post)}
         ${renderPostArticle(post.article, articleOpen)}
         ${renderMedia(post.media, post)}
         <div class="post-foot">
@@ -39965,19 +40007,20 @@ function applySimulationMeta(meta = {}) {
 }
 
 function timelineIsActive() {
-  return simulationClock.startedOnce || (!isTeacherPage() && (liveSync.enabled || usesStagedMedia(state.scenario)));
+  return simulationClock.startedOnce || (!isTeacherPage() && (liveSync.enabled
+    || (state.scenario?.id !== ORMUZ_SCENARIO_ID && usesStagedMedia(state.scenario))));
 }
 
 function simulationVisiblePosts(posts) {
   if (!timelineIsActive()) return posts;
-  if (simulationClock.status === "waiting") return posts.filter((post) => post.teacherCreated || post.distractor || post.liveNews);
+  if (simulationClock.status === "waiting") return posts.filter((post) => post.teacherCreated || post.distractor || (post.liveNews && !post.scheduledNews));
   const now = parisNow();
   const elapsedSeconds = simulationElapsedSeconds();
   const elapsedMinutes = elapsedSeconds / 60;
   return posts
-    .filter((post) => post.teacherCreated || post.liveNews || Number(post.minute || 0) <= elapsedMinutes)
+    .filter((post) => post.teacherCreated || (post.liveNews && !post.scheduledNews) || Number(post.minute || 0) <= elapsedMinutes)
     .map((post) => {
-      if (post.teacherCreated || post.liveNews || post.manualRefresh) return post;
+      if (post.teacherCreated || (post.liveNews && !post.scheduledNews) || post.manualRefresh) return post;
       const releasedSeconds = Math.max(0, elapsedSeconds - Number(post.minute || 0) * 60);
       const liveDate = new Date(now.getTime() - releasedSeconds * 1000);
       return normalizePostEngagement({
@@ -40967,7 +41010,7 @@ function initializeLiveSync() {
   } else if (isTeacherPage()) {
     setLiveStatus("waiting", "Séance hors ligne");
     void prepareTeacherFeed();
-  } else if (usesStagedMedia(state.scenario) && !studentSessionCodeFromLocation()) {
+  } else if (timelineIsActive() && !studentSessionCodeFromLocation()) {
     setLiveStatus("waiting", "En attente du lien enseignant");
   }
   startSimulationTimer();

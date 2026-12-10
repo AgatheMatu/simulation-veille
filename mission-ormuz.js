@@ -84,6 +84,24 @@
       ["ormuz_hadi", "ريما الهادي", witnesses, "أنقل أخبار السوق والحي، ولا أتحدث باسم الميناء.", "ar"],
       ["ormuz_legoff", "Simon Le Goff", verification, "Chroniqueur aéronautique. Une silhouette reconnaissable ne donne ni l'heure ni le lieu.", "fr"],
       ["ormuz_stclair", "Béatrice Saint-Clair", newsroom, "Rédactrice en chef. Nous publions ce que nous pouvons attribuer et ce qui reste à confirmer.", "fr"]
+    ],
+    crise: [
+      ["ormuz_sofia_masri", "صوفيا المصري", newsroom, "صحافية دولية. أتابع البيانات الرسمية وأقارنها بتقارير الميدان.", "ar"],
+      ["ormuz_martel", "Félix Martel", newsroom, "Journaliste aviation. Communiqués, archives et suivi des enquêtes.", "fr"],
+      ["ormuz_darvishi", "فرح درویشی", verification, "پژوهشگر تصویر. به دنبال نسخه اصلی عکس‌ها و تاریخ انتشارشان هستم.", "fa"],
+      ["ormuz_qureshi", "Nabil Qureshi", verification, "Open-source researcher. I keep observations separate from claims about causes.", "en"],
+      ["ormuz_valere", "Émilie Valère", politics, "Députée française. Contrôle parlementaire et protection des équipages civils.", "fr"],
+      ["ormuz_saunier", "Karim Saunier", politics, "Porte-parole diplomatique français du scénario. Points publics et communiqués.", "fr"],
+      ["ormuz_chase", "Daniel Chase", politics, "President of the Atlantic Republic of Ashford. Public briefings and diplomatic statements.", "en"],
+      ["ormuz_rahmani", "سحر رحمانی", politics, "رئیس‌جمهور نَهریا. پیام‌ها و مواضع رسمی ریاست‌جمهوری.", "fa"],
+      ["ormuz_rashidi", "آية الراشدي", diplomacy, "سفيرة منطقة الخليج لدى غرينلاند. الشؤون القنصلية والبحرية.", "ar"],
+      ["ormuz_vallon", "André Vallon", diplomacy, "Ambassadeur de France auprès de PINKLAND dans l’exercice.", "fr"],
+      ["ormuz_vaziri", "عمر وزیری", diplomacy, "سفیر ردلند در بینکلند. اطلاعیه‌های دیپلماتیک و پیام‌های عمومی.", "fa"],
+      ["ormuz_tan", "June Tan", diplomacy, "Ambassador of the Republic of Ellandra. Trade and maritime diplomacy.", "en"],
+      ["ormuz_esther", "Esther Mina", newsroom, "Maritime news presenter. I cover crews, transport costs and official notices.", "en"],
+      ["ormuz_volkov", "Иван Волков", verification, "Проверяю первоисточники фотографий и время публичных заявлений.", "ru"],
+      ["ormuz_younes", "أميرة يونس", aid, "أتحدث باسم جمعية مدنية لدعم عائلات البحارة والمسافرين.", "ar"],
+      ["ormuz_benaim", "Léo Benaïm", newsroom, "Rédacteur indépendant. Archives de presse, traductions et rectificatifs.", "fr"]
     ]
   };
   for (const [family, rows] of Object.entries(additionalPortraits)) {
@@ -127,7 +145,8 @@
     ["ormuz_red_presse", "ردلند | دفتر مطبوعاتی", diplomacy, "بیانیه‌های دفتر مطبوعاتی ردلند و اطلاعیه‌های عمومی.", "RL", "#923f48", { ...official, language: "fa" }],
     ["ormuz_amb_fr", "Ambassade de France · GREENLAND", diplomacy, "Communiqués publics, contacts consulaires et déplacements civils.", "AF", "#315e87", official],
     ["ormuz_echo_jet", "L’Écho des Jetées", newsroom, "Rédaction locale : marché, transports et vie du littoral.", "EJ", "#814332", { verified: true }],
-    ["ormuz_regard_merc", "Le Regard des Marchés", economics, "Économie internationale, prix alimentaires et transports.", "RM", "#336360", { verified: true }]
+    ["ormuz_regard_merc", "Le Regard des Marchés", economics, "Économie internationale, prix alimentaires et transports.", "RM", "#336360", { verified: true }],
+    ["ormuz_actualites", "Revue d’actualité · Sources", newsroom, "Titres réels et liens vers les publications d'origine. Ce compte ne publie pas les événements du scénario.", "AR", "#30575d", { accountType: "live_news", readOnly: true }]
   ];
   for (const [handle, name, group, bio, mark, color, extra] of channelRows) {
     const avatar = "ormuz-logo-" + handle;
@@ -464,6 +483,87 @@
   post(276, "fantome-russe-rectification", "ormuz_stclair", "Dans les fichiers les plus nets que nous avons reçus, aucun pavillon n'est lisible. Nous retirons la nationalité de la légende, sans conclure que le navire n'existe pas.", { image: "tension-orbite-05" });
   post(313, "fin-rapport-frigates", "ormuz_leila", "Nous gardons trois affirmations séparées : la nationalité, le lieu de stationnement et l'interception. Aucune photo reçue ne permet d'établir les trois.");
 
+  const migration = "Ormuz · Mobilités et protection en mer";
+  series("mobilites", migration, [
+    [78, "ormuz_relais11", "Petite embarcation éloignée, sans littoral visible", "La photo tourne sous « bateau de migrants à Ormuz ». Je n'ai trouvé ni le lieu d'origine, ni une source qui établisse qui se trouve à bord.", { suspect: true, keywords: "migrants embarcation rumeur Ormuz vérification" }],
+    [101, "ormuz_ndiaye", "Préparation de fournitures dans une permanence civile", "Notre équipe prépare de l'eau et des couvertures pour les personnes qui en auraient besoin. Ces stocks ne prouvent ni un débarquement ni la présence de migrants à Ormuz.", { keywords: "ONG protection fournitures migration accueil" }],
+    [132, "ormuz_emilie", "Petits bateaux de pêche au mouillage", "Les bateaux photographiés sur ce quai sont décrits par les pêcheurs comme des embarcations de travail. Cette photo ne permet pas d'identifier le bateau de l'autre image.", { keywords: "pêche embarcations vérification migrants" }],
+    [260, "ormuz_julian", "Cargo éloigné et petite embarcation au premier plan", "A large ship and a small boat can be seen in this frame. Neither the passengers' status nor any link between the two vessels has been independently established.", { translation: "On voit un grand navire et une petite embarcation. Ni le statut des passagers ni un lien entre les deux bateaux n'ont été établis de manière indépendante.", keywords: "cargo bateau équipages migration comptage" }]
+  ]);
+  picture("carte-mobilites", 112, "ormuz_ousmane", "Ormuz et le golfe d’Aden, deux zones distinctes", migration,
+    "Les rapports sur les traversées entre la Corne de l'Afrique et le Yémen ne documentent pas ce bateau à Ormuz. Le golfe d'Aden et le détroit d'Ormuz sont deux zones différentes.",
+    { map: true, keywords: "carte migration OIM golfe d'Aden Yémen Ormuz" });
+  post(89, "mobilites-relai-rumeur", "ormuz_direct24", "La même image change de légende : « bateau de pêche » dans un premier partage, « arrivée de migrants » dans l'autre. Aucun des deux ne cite la publication originale.", { ...rumor, image: "mobilites-01" });
+  post(123, "mobilites-ong", "ormuz_ponts", "لا يمكن معرفة وضع الركاب أو جنسيتهم من صورة قارب. نرجو عدم نشر صور تُعرّف بهم.", { translation: "Une photo d'un bateau ne permet pas de déduire le statut ou la nationalité des passagers. Merci de ne pas diffuser d'images qui permettraient de les identifier.", image: "mobilites-02" });
+  post(149, "mobilites-contexte", "ormuz_radio", "Un bulletin parle de traversées entre la Corne de l'Afrique et le Yémen. La traduction qui circule remplace « golfe d'Aden » par « détroit d'Ormuz ». Ce n'est pas le même lieu.", { image: "carte-mobilites" });
+  post(172, "mobilites-quiproquo", "ormuz_robin", "La photo du bateau a été utilisée pour illustrer deux lieux différents. Les copies montrent le même cadrage. Rien dans ce fichier ne confirme un débarquement à Ormuz.", { image: "mobilites-01" });
+  post(219, "crise-2026-equipages", "ormuz_villareal", "Reports on the 2026 crisis describe risks to civilian crews. They do not prove that the boat in the photo currently circulating was in distress.", { translation: "Les rapports sur la crise de 2026 décrivent des risques pour les équipages civils. Ils ne prouvent pas que le bateau de la photo qui circule était en détresse.", image: "ong-03" });
+  post(267, "crise-2026-marches", "ormuz_farih", "Le rapport pétrolier de décembre décrit une volatilité liée entre autres aux flux du Golfe. On ne peut pas transformer cette tendance en prix de demain à une station précise.", { image: "actualite-08" });
+  post(280, "crise-2026-ports", "ormuz_veille_fret", "En temps de crise, un changement dans le trafic commercial documente un secteur. Cela ne renseigne ni sur l'ensemble des bateaux présents ni sur les personnes à bord.", { image: "mobilites-04" });
+  post(304, "mobilites-prepare", "ormuz_secours", "L'accueil reste ouvert. Nous n'avons aucune arrivée à annoncer sur la base de cette image. Une information sur l'assistance ne doit pas être présentée comme un bilan.", { image: "mobilites-02" });
+  post(329, "mobilites-deux-bilans", "ormuz_amina", "La source régionale rapporte des mouvements humains sur une période et une zone données. Ce n'est ni un relevé des bateaux visibles à Ormuz ni une preuve concernant un navire précis.", { image: "carte-mobilites" });
+
+  const crisisDesk = "Ormuz · Crise 2026, aviation et presse maritime";
+  series("crise-presse", crisisDesk, [
+    [61, "ormuz_martel", "F-16 en vol, image d’illustration", "WESTMERE signale la perte d'un F-16 et indique que son pilote a été secouru. La photo d'illustration n'est pas celle de la perte de l'appareil.", { keywords: "F-16 avion perte presse archives" }],
+    [69, "ormuz_sillage", "Fragment gris sur une rive, origine inconnue", "Ce fragment est présenté comme un débris du F-16. Ceux qui le diffusent lui donnent déjà une cause : aucun lien avec l'appareil n'est établi dans le fichier reçu.", { suspect: true, keywords: "F-16 débris accident archive rumeur" }],
+    [75, "ormuz_younes", "Embarcation de secours à quai", "نتابع بيان إنقاذ الطيار. صورة زورق على الرصيف لا توثق عملية الإنقاذ.", { translation: "Nous suivons le communiqué sur le sauvetage du pilote. La photo d'un bateau à quai ne documente pas le sauvetage.", keywords: "secours pilote ONG bateau" }],
+    [94, "ormuz_benaim", "Deux dépêches ouvertes à la rédaction", "La première dépêche établit le sauvetage selon le communiqué. La seconde cite une attribution de REDLAND ; ce n'est pas encore une confirmation de WESTMERE.", { keywords: "F-16 dépêche vérification chronologie" }],
+    [123, "ormuz_esther", "Navire marchand et fumée vus de loin", "A thin plume is visible, but this photo does not establish what happened to the merchant ship. We are keeping competing explanations separate.", { translation: "Un mince panache est visible, mais cette photo n'établit pas ce qui est arrivé au navire marchand. Nous distinguons les différentes hypothèses.", keywords: "navire commercial fumée attribution Ormuz" }],
+    [174, "ormuz_sofia_masri", "Deux navires lointains et de l’écume sur l’eau", "تتحدث بعض الحسابات عن ألغام، وتطرح مصادر أخرى تفسيرات مختلفة. لا تفصل هذه الصورة بين الروايات.", { translation: "Des comptes parlent de mines et d'autres sources avancent des explications différentes. Cette photo ne permet pas de trancher.", keywords: "navires commerce mines attribution hypothèses" }],
+    [223, "ormuz_qureshi", "Analyse d’images de navires à la rédaction", "Three accounts cite the same picture. A picture of smoke and a copy of the same caption are not separate confirmations.", { translation: "Trois comptes citent la même image. Une photo de fumée et des copies de sa légende ne font pas plusieurs confirmations.", keywords: "OSINT navire preuves mêmes sources" }],
+    [245, "ormuz_vallon", "Micros avant un point consulaire", "Nous faisons le point sur les services consulaires. Les conclusions d'une enquête aérienne ne disent rien, à elles seules, des causes d'un incident maritime.", { keywords: "ambassade France point presse aviation" }],
+    [293, "ormuz_tan", "Équipe civile dans un bureau de fret", "Operators have asked for clear notices and better information for their crews. One carrier's notice does not speak for the entire strait.", { translation: "Les exploitants demandent des avis clairs et une meilleure information des équipages. L'avis d'une compagnie ne décrit pas à lui seul tout le détroit.", keywords: "ambassade commerce fret équipages" }]
+  ]);
+  post(82, "crise-f16-premiere-attribution", "ormuz_vaziri", "ردلند می‌گوید یک هواپیمای دیگر از همان کشور در حادثه نقش داشته است. هنوز نتیجه‌ای از طرف وست‌میر منتشر نشده است.", { translation: "REDLAND affirme qu'un autre appareil du même pays a joué un rôle dans l'incident. WESTMERE n'a pas encore publié de conclusion.", image: "crise-presse-01" });
+  post(88, "crise-f16-image-anonyme", "ormuz_direct24", "On m'envoie ce fragment comme « preuve définitive ». Le fichier ne montre ni numéro reconnaissable ni témoin de l'accident.", { ...rumor, image: "crise-presse-02" });
+  post(106, "crise-f16-photo-ancienne", "ormuz_darvishi", "عکس پرواز از حادثه جداست. در هیچ‌یک از نسخه‌های دریافتی نمی‌توان تاریخ ثبت آن را تأیید کرد.", { translation: "La photo en vol est distincte de l'accident. Aucune copie reçue ne permet d'établir la date du cliché.", image: "crise-presse-01" });
+  post(116, "crise-f16-declaration-mehran", "ormuz_mehran", "خواستار انتشار اطلاعات روشن درباره حادثه هستیم. بیانیه‌ها و عکس‌های شبکه‌های اجتماعی جای نتیجه بررسی را نمی‌گیرند.", { translation: "Nous demandons la publication d'informations claires sur l'incident. Des déclarations et des photos de réseaux sociaux ne remplacent pas les conclusions de l'enquête." });
+  post(132, "crise-ormuz-navires-attribution", "ormuz_relais11", "Le titre dit « cause certaine » alors que la seule photo montre de la fumée. Aucun rapport public sur ce navire n'est joint.", { ...rumor, image: "crise-presse-05" });
+  post(143, "crise-f16-soutien-familles", "ormuz_rashidi", "تُقدَّم المساعدة القنصلية. لا يمكن تعميم التصريحات بشأن هذا الحادث على وضع جميع الرحلات المدنية.", { translation: "Une assistance consulaire est apportée. On ne peut pas extrapoler les déclarations sur cet incident à l'ensemble des vols civils.", image: "crise-presse-03" });
+  post(151, "crise-france-questions", "ormuz_valere", "Le sauvetage, l'origine de l'image et la cause de l'accident appellent des réponses différentes. Je pose ces trois questions séparément au gouvernement.", { image: "crise-presse-04" });
+  post(158, "crise-f16-point-preliminaire", "ormuz_morley", "Our preliminary assessment points to another aircraft from our own forces. The pilot has been rescued. A full review is still under way.", { translation: "Notre évaluation préliminaire met en cause un autre appareil de nos propres forces. Le pilote a été secouru. L'examen complet est toujours en cours." });
+  post(165, "crise-deux-communiques", "ormuz_volkov", "Первое заявление и предварительная оценка появились в разное время. То, что они сходятся в одном пункте, не подтверждает остальные детали в соцсетях.", { translation: "La première déclaration et l'évaluation préliminaire ne sont pas parues au même moment. Leur convergence sur un point ne valide pas les autres détails sur les réseaux.", image: "crise-presse-04" });
+  post(191, "crise-ashford-declaration", "ormuz_chase", "We will speak with partners about crew safety. We are not assigning a cause to the merchant-ship reports without verified findings.", { translation: "Nous parlerons avec nos partenaires de la sécurité des équipages. Nous n'attribuons pas de cause aux signalements concernant les navires marchands sans conclusions vérifiées." });
+  post(208, "crise-nahria-contacts", "ormuz_rahmani", "در گفت‌وگو با همسایگان بر ایمنی دریانوردان غیرنظامی تأکید کردیم. به گمانه‌زنی‌ها درباره منشأ حادثه نمی‌پیوندیم.", { translation: "Nous avons insisté auprès de nos voisins sur la sécurité des marins civils. Nous ne nous joignons pas aux spéculations sur l'origine de l'incident." });
+  post(252, "crise-france-chronologie", "ormuz_saunier", "Nous distinguons le cas de l'avion et les incidents qui touchent les équipages marchands. Les deux dossiers n'ont ni les mêmes sources ni les mêmes conclusions.", { image: "crise-presse-08" });
+  post(258, "crise-campagne-valeur", "ormuz_vaudrin", "Dans cette campagne, je demande que les propositions sur les approvisionnements soient chiffrées. Une rumeur sur un navire ne constitue pas un programme économique.", { image: "diplomatie-06" });
+  post(281, "crise-poutin-nuance", "ormuz_poutin", "Наше заявление о дипломатической поддержке было условным. Расследование авиационного инцидента и безопасность торговых судов — разные вопросы.", { translation: "Notre déclaration de soutien diplomatique était conditionnelle. L'enquête aérienne et la sécurité des navires marchands sont deux questions distinctes." });
+  post(315, "crise-nombre-navires", "ormuz_esther", "A register of reported incidents does not count every vessel at sea. We distinguish published incidents from claims still under review.", { translation: "Un registre de signalements ne compte pas tous les navires en mer. Nous séparons les incidents publiés des affirmations en cours d'examen.", image: "crise-presse-07" });
+  post(351, "crise-bilan-martel", "ormuz_martel", "Dernier point : le sauvetage annoncé, l'attribution préliminaire publiée plus tard et les photos d'origine incertaine sont trois éléments différents. Nous ne les fusionnons pas.", { image: "crise-presse-04" });
+
+  post(36, "marchands-alerte-ar", "ormuz_nour", "عاجل | تتوالى البلاغات عن حوادث تطال سفناً تجارية في هرمز. نتواصل مع شركات الشحن لتأكيد ظروف كل حادث. الصورة لسفينة تجارية وليست من موقع حادث.", { translation: "Dernière minute : les signalements concernant des navires marchands se succèdent à Ormuz. Nous contactons les compagnies pour confirmer les circonstances de chaque incident. La photo montre un navire marchand, pas le lieu d'un incident.", image: "cote-04" });
+  post(62, "marchands-inquietude", "ormuz_busaidi", "بعض أهالي البحارة يسألون إن كانت التحذيرات تشمل كل السفن. لا نعرف أكثر مما نشرته الشركات، وننتظر منها معلومات بشأن الطواقم.", { translation: "Des familles de marins se demandent si les alertes concernent tous les navires. Nous n'en savons pas plus que ce que les compagnies ont publié et attendons de leurs nouvelles sur les équipages." });
+  post(91, "marchands-rumeur-avis", "ormuz_direct24", "Ça tourne dans les groupes de fret : un « avis général » concernerait tous les navires marchands. Sur la capture, je ne vois pourtant ni date ni service émetteur.", { ...rumor, image: "cote-04" });
+  post(97, "marchands-redland", "ormuz_red_presse", "دفتر مطبوعاتی ردلند تأکید می‌کند که ایمنی دریانوردان غیرنظامی باید حفظ شود. تصویری که در شبکه‌های اجتماعی به نام این دفتر منتشر شده، از کانال رسمی ما نیست.", { translation: "Le bureau de presse de REDLAND rappelle que la sécurité des marins civils doit être préservée. La capture diffusée au nom de ce bureau sur les réseaux ne vient pas de son canal officiel.", image: "crise-presse-04" });
+  post(127, "marchands-familles-ong", "ormuz_younes", "نطلب من وسائل الإعلام التواصل مع الشركات قبل نشر أسماء البحارة أو قوائم لم تُتحقق صحتها. أسر الطواقم تحتاج إلى معلومات دقيقة.", { translation: "Nous demandons aux médias de joindre les compagnies avant de publier des noms ou des listes non vérifiées. Les familles des équipages ont besoin d'informations fiables.", image: "mobilites-02" });
+  post(136, "marchands-attribution-presse", "ormuz_sofia_masri", "تتحدث التقارير عن هجمات على سفن تجارية في مضيق هرمز. وينسب مركز المعلومات البحرية المشترك بعض الحوادث إلى الحرس الثوري الإيراني. أما سجل المنظمة البحرية الدولية فيؤكد وقوع الحوادث المدرجة فيه، ولا يبتّ وحده في المسؤولية عن كل حادث.", { translation: "Des rapports font état d'attaques contre des navires marchands à Ormuz. Le Centre maritime conjoint attribue certains incidents aux Gardiens de la révolution iraniens. Le registre de l'OMI confirme les incidents répertoriés, sans établir à lui seul la responsabilité pour chacun.", image: "crise-presse-05" });
+  post(156, "marchands-ambassade-green", "ormuz_kindi", "تؤكد غرينلاند ضرورة حماية البحارة المدنيين. نحن على اتصال بشركات الشحن، ولم نصدر بياناً ينسب المسؤولية عن هذه الحوادث إلى طرف بعينه.", { translation: "GREENLAND insiste sur la protection des marins civils. Nous sommes en contact avec les compagnies maritimes et n'avons publié aucune attribution de ces incidents.", image: "crise-presse-04" });
+  post(182, "marchands-ambassade-pink", "ormuz_rawi", "تلقينا أسئلة عما إذا كانت التحذيرات تعني توقف الملاحة. لا يجوز الخلط بين قرار شركة بتأجيل رحلة وإغلاق المضيق.", { translation: "On nous demande si les alertes signifient que la navigation est à l'arrêt. Le report d'une traversée par une compagnie ne signifie pas que le détroit est fermé.", image: "crise-presse-06" });
+  post(228, "marchands-recoupement-osint", "ormuz_masri", "ثلاث صور تُنشر على أنها لحوادث مختلفة. في اثنتين منها شكل السفينة والسحب متطابقان. نحتاج إلى النسخ الأصلية قبل أن نضيفها إلى الحصيلة.", { translation: "Trois photos sont présentées comme trois incidents. Dans deux d'entre elles, la silhouette du navire et les nuages sont identiques. Il nous faut les originaux avant de les inclure dans le bilan.", image: "crise-presse-07" });
+  post(313, "marchands-bilan-ambassade", "ormuz_vallon", "Nous faisons le point avec les familles et les armateurs. Le bilan distingue les incidents confirmés, ceux encore examinés et les affirmations d'origine inconnue.", { image: "crise-presse-08" });
+
+  const newsShareMinutes = {
+    "ormuz-onu-crise": 15, "ormuz-omi-dec": 30, "ormuz-f16-iran": 57, "ormuz-oim-route": 69,
+    "ormuz-navires-lemonde": 87, "ormuz-f16-centcom": 109, "ormuz-eia-dec": 146, "ormuz-oman-singapour": 182,
+    "ormuz-jmic-dec": 80
+  };
+  const realNews = [
+    ["ormuz-omi-dec", "Ormuz : l’OMI actualise son suivi des incidents concernant la navigation commerciale", "Organisation maritime internationale", "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-strait-of-hormuz.aspx", "2026-12-08", "Ormuz"],
+    ["ormuz-oman-singapour", "Oman et Singapour annoncent une coopération maritime renforcée", "Affaires étrangères d’Oman", "https://www.fm.gov.om/en/67957/", "2026-12-08", "Diplomatie"],
+    ["ormuz-oman-suisse", "Oman et la Suisse tiennent des consultations politiques", "Affaires étrangères d’Oman", "https://www.fm.gov.om/en/68139/", "2026-12-09", "Oman"],
+    ["ormuz-eia-dec", "Pétrole : les perspectives de décembre de l’EIA soulignent la volatilité des cours", "EIA", "https://www.eia.gov/outlooks/steo/report/global_oil.php", "2026-12-08", "Énergie"],
+    ["ormuz-f16-centcom", "Crash du F-16 : le commandement américain évoque un ciblage par erreur", "Le Monde avec AFP", "https://www.lemonde.fr/international/article/2026/12/06/crash-d-un-f-16-pres-de-l-iran-l-avion-de-chasse-a-ete-cible-par-erreur-par-un-autre-appareil-americain_6818893_3210.html", "2026-12-06", "Aviation"],
+    ["ormuz-f16-iran", "Crash du F-16 : l’armée iranienne donne sa version, le pilote a été secouru", "Le Monde avec AFP", "https://www.lemonde.fr/international/article/2026/12/05/l-armee-iranienne-affirme-que-le-crash-du-f-16-americain-dont-le-pilote-a-ete-secouru-a-ete-cause-par-un-tir-d-un-autre-avion-de-chasse-americain_6818365_3211.html", "2026-12-05", "Aviation"],
+    ["ormuz-navires-lemonde", "Navires marchands à Ormuz : Le Monde examine la version des mines", "Le Monde", "https://www.lemonde.fr/international/article/2026/12/05/dans-le-detroit-d-ormuz-de-plus-en-plus-de-navires-attaques-mais-des-mines-introuvables_6818500_3210.html", "2026-12-05", "Ormuz"],
+    ["ormuz-jmic-dec", "Le Centre maritime conjoint attribue plusieurs attaques contre des navires marchands à l’Iran", "Bloomberg", "https://www.bloomberg.com/news/articles/2026-12-08/rising-attacks-outside-hormuz-heap-pressure-on-gulf-oil-and-gas", "2026-12-08", "Ormuz"],
+    ["ormuz-fao-nov", "Alimentation : l’indice mondial de la FAO a reculé en novembre", "FAO", "https://www.fao.org/newsroom/detail/fao-food-price-index-declines-in-november--led-by-maize-and-sugar-prices/en", "2026-12-04", "Économie mondiale"],
+    ["ormuz-oim-route", "Golfe d’Aden : l’OIM documente les traversées de la Corne de l’Afrique vers le Yémen", "Organisation internationale pour les migrations", "https://dtm.iom.int/reports/yemen-flow-monitoring-registry-dashboard-incoming-and-outgoing-migrants-october-2026?close=true", "2026-11-07", "Migrations", true],
+    ["ormuz-onu-crise", "Crise d’Ormuz de 2026 : l’ONU alerte sur les effets de l’escalade sur la navigation", "Nations unies", "https://www.un.org/en/node/243975", "2026-05-06", "Crise d’Ormuz de 2026", true]
+  ].map(([id, title, source, url, date, category, background = false]) => ({
+    id, title, source, url, date, publishedAt: date + "T00:00:00Z", category, background, minute: newsShareMinutes[id]
+  }));
+
   const normalTemplates = [
     "Le trafic visible depuis le quai n'est pas l'ensemble du trafic. Qui a publié la première vue ?",
     "Je distingue l'avis de la compagnie et les reprises dans le groupe : ils ne parlent pas de la même liaison.",
@@ -506,7 +606,7 @@
         { tag: "#PortsDuGolfe", count: "6,1 k" }, { tag: "#Fret", count: "5,2 k" },
         { tag: "#PrixÀLaPompe", count: "3,4 k", daily: true }, { tag: "#VieDuQuai", count: "2,1 k", daily: true }
       ],
-      actors, normalTemplates, suspectTemplates, fixedPosts, mediaLabels, clues: [],
+      actors, normalTemplates, suspectTemplates, fixedPosts, mediaLabels, realNews, newsDigestHandle: "@ormuz_actualites", clues: [],
       dailyMedia: mediaLabels.filter((media) => media.daily),
       laterTemplates: {
         fromMinute: continuation,
