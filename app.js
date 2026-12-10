@@ -38039,40 +38039,37 @@ function renderScenarioInfo() {
   renderSidebarNews();
 }
 
+const sidebarNewsMaxAge = 48 * 60 * 60 * 1000;
+let sidebarNewsExpiresAt = Infinity;
+
 function sidebarNewsForScenario(scenario, now = new Date()) {
   const sanitize = (items) => items.flatMap((item) => {
     const title = String(item.title || "").trim().slice(0, 260);
     const source = String(item.source || "").trim().slice(0, 80);
     const url = safeLiveNewsUrl(item.url);
     const date = new Date(item.publishedAt || "");
-    const ageDays = (now - date) / 86400000;
-    if (!title || !source || !url || !Number.isFinite(ageDays) || ageDays < 0) return [];
-    return [{ title, source, url, date, ageDays, background: item.background === true, category: item.category }];
+    const age = now - date;
+    if (item.background || !title || !source || !url || !(age >= 0 && age < sidebarNewsMaxAge)) return [];
+    return [{ title, source, url, date, category: item.category }];
   });
   const byDate = (a, b) => b.date - a.date;
-  const regional = sanitize(scenario?.realNews || []);
-  const context = regional.filter((item) => item.background && item.ageDays <= 365).sort(byDate).slice(0, 2);
-  const freshRegional = regional.filter((item) => !item.background && item.ageDays <= 7).sort(byDate);
-  const keyTopics = [
-    ...freshRegional.filter((item) => item.category === "Ormuz").slice(0, 3),
-    ...freshRegional.filter((item) => item.category === "Aviation").slice(0, 2),
-    ...freshRegional.filter((item) => item.category === "Oman").slice(0, 1)
-  ];
-  const general = sanitize(liveNewsCache.items).filter((item) => item.ageDays <= 3).sort(byDate);
-  const others = [...keyTopics, ...general, ...freshRegional];
-  const seen = new Set(context.map((item) => item.url));
-  const distinct = others.filter((item) => {
+  const regional = sanitize(scenario?.realNews || []).sort(byDate);
+  const regionalHeadlines = regional.filter(({ category }) => category === "Ormuz").slice(0, 2);
+  const general = sanitize(liveNewsCache.items);
+  const otherHeadlines = [...general, ...regional].sort(byDate);
+  const seen = new Set();
+  return [...regionalHeadlines, ...otherHeadlines].filter((item) => {
     if (seen.has(item.url)) return false;
     seen.add(item.url);
     return true;
-  });
-  return [...distinct.slice(0, (keyTopics.length ? 9 : 6) - context.length), ...context];
+  }).slice(0, 7);
 }
 
 function renderSidebarNews() {
   const sidebar = document.querySelector(".sidebar-news");
   if (!sidebar) return;
   const news = sidebarNewsForScenario(state.scenario);
+  sidebarNewsExpiresAt = Math.min(...news.map(({ date }) => date.getTime() + sidebarNewsMaxAge));
   const key = news.map((item) => `${item.url} ${item.title} ${item.date.toISOString()}`).join("|");
   if (sidebar.dataset.newsKey === key) return;
   sidebar.dataset.newsKey = key;
@@ -38082,7 +38079,7 @@ function renderSidebarNews() {
       <strong><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a></strong>
       <small><time datetime="${item.date.toISOString()}">${escapeHtml(formatNewsDate(item.date))}</time></small>
     </article>
-  `).join("") : '<article><strong>Aucune actualité récente disponible.</strong></article>';
+  `).join("") : '<article><strong>Aucun titre publié dans les dernières 48 heures.</strong></article>';
 }
 
 function formatNewsDate(date) {
@@ -40063,7 +40060,10 @@ function updateSimulationUi(forceRender = false) {
 
 function startSimulationTimer() {
   window.clearInterval(simulationClock.timer);
-  simulationClock.timer = window.setInterval(() => updateSimulationUi(false), 1000);
+  simulationClock.timer = window.setInterval(() => {
+    updateSimulationUi(false);
+    if (Date.now() >= sidebarNewsExpiresAt) renderSidebarNews();
+  }, 1000);
   updateSimulationUi(true);
 }
 

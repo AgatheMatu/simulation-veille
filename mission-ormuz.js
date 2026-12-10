@@ -108,6 +108,12 @@
       ["ormuz_park", "Leena Park", verification, "Civilian satellite imagery analyst. I compare visual evidence with public vessel records.", "en"],
       ["ormuz_khalidi", "داليا الخالدي", newsroom, "صحافية بحرية. أتابع شركات الشحن، وأسأل عن مصدر الصور ووقت التقاطها.", "ar"],
       ["ormuz_coster", "Marc Coster", economics, "Ancien mécanicien de la marine marchande. Chroniques sur les équipages et les données de navigation.", "fr"]
+    ],
+    economie: [
+      ["ormuz_salimah", "سليمة الراشدي", economics, "وزيرة الاقتصاد في غرينلاند. بيانات عن الواردات والمرافئ وحماية المستهلكين.", "ar"],
+      ["ormuz_hargreaves", "Owen Hargreaves", economics, "Marine insurance director. Cargo cover, renewals and the cost of delays.", "en"],
+      ["ormuz_narcel", "Claire Narcel", economics, "Directrice des achats d’énergie. Approvisionnements, contrats et stocks pour des industriels européens.", "fr"],
+      ["ormuz_yun", "林韵 | Yun Lin", economics, "亚洲进口贸易协会物流负责人，关注液化天然气船期和采购合同。", "zh"]
     ]
   };
   for (const [family, rows] of Object.entries(additionalPortraits)) {
@@ -125,6 +131,11 @@
   addActor("ormuz_poutin", "Vladmir Poutin", politics,
     "Президент России в рамках учения. Публичные выступления и дипломатические заявления.",
     "ru", poutinPortrait, { accountType: "political", trust: "high", verified: true, followers: 128800 });
+  const trompPortrait = "avatar_political_donald_tromp.jpg";
+  avatarSources[trompPortrait] = `./assets/avatars/${trompPortrait}`;
+  addActor("ormuz_tromp", "Donald Tromp", politics,
+    "President of the United States in the exercise. Public statements on trade, energy and diplomacy.",
+    "en", trompPortrait, { accountType: "political", trust: "high", verified: true, followers: 143100 });
   const official = { verified: true, trust: "high", stance: "official" };
   const low = { trust: "low", stance: "amplifier", scriptedOnly: false, followers: 86, following: 431 };
   const channelRows = [
@@ -570,10 +581,46 @@
   post(228, "marchands-recoupement-osint", "ormuz_masri", "ثلاث صور تُنشر على أنها لحوادث مختلفة. في اثنتين منها شكل السفينة والسحب متطابقان. نحتاج إلى النسخ الأصلية قبل أن نضيفها إلى الحصيلة.", { translation: "Trois photos sont présentées comme trois incidents. Dans deux d'entre elles, la silhouette du navire et les nuages sont identiques. Il nous faut les originaux avant de les inclure dans le bilan.", image: "crise-presse-07" });
   post(313, "marchands-bilan-ambassade", "ormuz_vallon", "Nous faisons le point avec les familles et les armateurs. Le bilan distingue les incidents confirmés, ceux encore examinés et les affirmations d'origine inconnue.", { image: "crise-presse-08" });
 
+  const energyDesk = "Ormuz · Fret, assurance et énergie";
+  series("economie-live", energyDesk, [
+    [5, "ormuz_hargreaves", "Bureau d’assurance maritime, dossiers de fret ouverts", "The renewal quote has gone up for some clients. Read the exclusions before calling it a blanket surcharge. The cargo premium isn't a barrel price.", { translation: "Le devis de renouvellement augmente pour certains clients. Lisez les exclusions avant de parler de surcharge générale. La prime d’assurance du fret n’est pas le prix du baril.", keywords: "assurance fret prime devis risque commerce" }],
+    [41, "ormuz_salimah", "Terminal civil de GREENLAND", "تستمر أعمال المناولة في ميناء غرينلاند. بعض الشحنات تأخرت، لكننا لم نعلن إغلاق الميناء أو توقف المضيق.", { translation: "La manutention continue au port de GREENLAND. Certaines cargaisons ont du retard, mais nous n’avons annoncé ni fermeture du port ni arrêt du trafic dans le détroit.", keywords: "GREENLAND quais importations port manutention" }],
+    [124, "ormuz_narcel", "Station-service en France", "Le prix d’une livraison négociée aujourd’hui ne se traduit pas instantanément sur le panneau de la station. Il faut distinguer le brut, le produit raffiné et le prix au détail.", { keywords: "France gazole essence carburant station Brent" }],
+    [235, "ormuz_yun", "Équipe asiatique d’achat et de logistique", "供货商推迟了两个交付窗口。我们同时核对库存、长期合同与现货报价，不能用一艘船的动态代表整个亚洲市场。", { translation: "Un fournisseur a décalé deux créneaux de livraison. Nous examinons les stocks, les contrats à long terme et les offres au comptant. Le cas d’un navire ne décrit pas le marché asiatique.", keywords: "Asie GNL stocks contrats importation énergie" }]
+  ]);
+  post(11, "fret-geographie", "ormuz_regard_merc", "Le détroit relie le golfe Persique au golfe d’Oman, puis à l’océan Indien. Une part importante des exportations du Qatar, des Émirats, de l’Arabie saoudite, du Koweït et de l’Irak y transite. Les produits et la dépendance varient selon le pays.");
+  post(15, "fret-premiers-devis", "ormuz_veille_fret", "Deux transitaires me signalent une surcharge sur certaines réservations. Je n’ai pas reçu le même barème des deux : je ne peux pas donner un tarif unique pour Ormuz.", { image: "economie-live-01" });
+  post(23, "fret-blue-point-initial", "ormuz_blue_public", "Notre mission à partir de GREENLAND consiste à observer et compter le trafic. Le nombre de navires observés ne constitue ni une garantie de passage ni une mesure de la capacité totale du détroit.");
+  post(32, "fret-rumeur-tarif", "ormuz_relais11", "On me partage « +40 % sur les livraisons du Golfe ». La capture coupe l’en-tête du devis ; impossible de voir la ligne maritime ou la période.", { ...rumor, image: "economie-live-01" });
+  post(48, "fret-tromp-declaration", "ormuz_tromp", "A press release won’t lower anyone’s fuel bill. I want to see the cargo delivered and the actual cost. That’s the scorecard that matters.", { translation: "Un communiqué ne fera pas baisser la facture de carburant. Je veux voir la marchandise livrée et le coût réel. C’est à ces résultats que je jugerai la situation." });
+  post(61, "fret-importations-greenland", "ormuz_salimah", "طلبنا من المستوردين نشر مواعيد التسليم المحدثة. لا داعي للتخزين الاستثنائي ما لم يتغير وضع الإمدادات فعلاً.", { translation: "Nous demandons aux importateurs de publier leurs délais de livraison actualisés. Rien ne justifie de constituer des stocks exceptionnels sans évolution avérée de l’approvisionnement.", image: "economie-live-02" });
+  post(73, "fret-acheteurs-europe", "ormuz_narcel", "Nous avons des stocks pour honorer la production immédiate. Mon inquiétude porte sur la date des prochaines livraisons, pas sur une rupture aujourd’hui.");
+  post(90, "fret-redland-souverainete", "ormuz_farhadi", "ردلند میان گفت‌وگو درباره عبور کشتی‌های تجاری و اجازه ورود به حریم هوایی تفاوت قائل است. هیچ‌یک به‌خودی‌خود دیگری را تضمین نمی‌کند.", { translation: "REDLAND distingue les discussions sur le transit commercial de l’autorisation d’entrer dans son espace aérien. L’une n’emporte pas automatiquement l’autre." });
+  post(102, "fret-commercants-golfe", "ormuz_mariam", "ارتفاع كلفة التأمين على بعض الرحلات لا يعني أن سعر الشحن ارتفع بالنسبة نفسها. أبحث عن فواتير فعلية لا عن عروض أولية.", { translation: "La hausse du coût de l’assurance sur certains voyages ne veut pas dire que le fret a augmenté dans la même proportion. Je cherche des factures réelles, pas des offres initiales.", image: "economie-live-01" });
+  post(115, "fret-blue-interruption", "ormuz_blue_public", "Un bulletin commercial circule comme s’il s’agissait d’un constat de BLUE. Il ne vient pas de nos services. Nos observations ne permettent pas d’annoncer une fermeture générale.", { image: "economie-live-02" });
+  post(138, "fret-rumeur-pompe", "ormuz_alerte", "Le chiffre de la station circule déjà comme « hausse nationale à midi ». C’est une photo locale, sans prix d’hier ni autre station en comparaison.", { ...rumor, image: "economie-live-03" });
+  post(151, "fret-cours-et-prime", "ormuz_farih", "Le risque maritime ne fixe pas à lui seul les cours : Reuters rapporte que le brut a clôturé en baisse le 9 décembre, malgré les incidents à Ormuz, après la hausse des stocks américains.");
+  post(165, "fret-rumeur-escorte", "ormuz_sillage", "Une alerte de sécurité est relayée comme une attaque contre une escorte. Le message original ne parle pourtant ni de tir confirmé ni de dommages.", { ...rumor, image: "ais-03" });
+  post(177, "fret-blue-correction", "ormuz_blue_public", "Nous n’avons pas confirmé d’attaque contre une escorte. Les comptes rendus publics distingueront les observations, les signalements et leur attribution.");
+  post(190, "fret-redland-communication", "ormuz_red_presse", "ردلند ادعای منتشرشده درباره حمله را تأیید نمی‌کند. از رسانه‌ها می‌خواهیم بین اطلاعیه رسمی و نقل‌قول بی‌منبع تفاوت بگذارند.", { translation: "REDLAND ne confirme pas l’allégation d’attaque. Nous demandons de distinguer les avis officiels des citations sans source.", image: "crise-presse-04" });
+  post(204, "fret-greenland-maj", "ormuz_port_green", "Avis mis à jour : certains rendez-vous de déchargement sont reprogrammés. La fermeture d’un créneau de quai n’est pas la fermeture du port.", { image: "economie-live-02" });
+  post(218, "fret-vecteur-europe", "ormuz_narcel", "Le retard signalé par notre fournisseur concerne un contrat précis. Nous cherchons une solution de remplacement, mais la cargaison n’est pas encore réservée.");
+  post(247, "fret-assurance-details", "ormuz_hargreaves", "We have revised quotes, not final bills. Some cover remains available; terms depend on the shipment and the policy.", { translation: "Nous avons des devis révisés, pas des factures définitives. Certaines garanties restent disponibles ; les conditions varient selon la cargaison et le contrat.", image: "economie-live-01" });
+  post(261, "fret-tromp-deuxieme-declaration", "ormuz_tromp", "They call it normal shipping. Tell that to the people still waiting for delivery. I want the figures, not a victory lap.", { translation: "On nous parle d’un trafic normal. Dites-le à ceux qui attendent encore leurs livraisons. Je veux les chiffres, pas un tour d’honneur." });
+  post(277, "fret-danger-interpretation", "ormuz_pradhan", "An incident report, an allegation of intent, and a decision by a government are three separate things. A rushed interpretation can turn a local incident into a wider crisis.", { translation: "Le signalement d’un incident, l’attribution d’une intention et la décision d’un gouvernement sont trois choses distinctes. Une interprétation précipitée peut transformer un incident local en crise plus large." });
+  post(292, "fret-asie-revision", "ormuz_yun", "今天的采购报告把交付延期和合同取消分开列出。目前有改期通知，但没有理由把这些合同计为取消。", { translation: "Le point d’achat du jour distingue les reports des annulations. Des créneaux ont changé ; rien ne permet de comptabiliser ces contrats comme annulés.", image: "economie-live-04" });
+  post(306, "fret-greenland-concertation", "ormuz_salimah", "اجتمعنا مع المستوردين وشركات النقل. نعطي الأولوية للشحنات المتأخرة، ونطلب أن تكون أي رسوم إضافية مكتوبة ومحددة النطاق.", { translation: "Nous avons rencontré importateurs et transporteurs. Priorité aux cargaisons en retard ; toute surcharge éventuelle doit être écrite et préciser les expéditions concernées.", image: "economie-live-02" });
+  post(321, "fret-redland-contacts", "ormuz_farhadi", "گفت‌وگو با نمایندگان گرینلند درباره ایمنی کشتیرانی ادامه دارد. مذاکره به معنای توافق بر سر روایت رخدادها نیست.", { translation: "Le dialogue avec GREENLAND sur la sécurité maritime se poursuit. Négocier ne veut pas dire s’accorder sur la version des incidents.", image: "crise-presse-08" });
+  post(337, "fret-blue-bilan", "ormuz_blue_public", "Le bilan de BLUE distingue les passages observés, ceux seulement rapportés et les périodes sans visibilité suffisante. Ce bilan n’est ni un état complet des exportations ni un avis aux navigateurs.", { image: "ais-08" });
+  post(350, "fret-bilan-presse", "ormuz_regard_merc", "Ce qu’on peut écrire : des passages ont été observés malgré des retards et des coûts supplémentaires chez certains opérateurs. Ni « fermeture totale » ni « retour à la normale » ne résument correctement la situation.", { image: "economie-live-04" });
+  post(359, "fret-dernier-avis", "ormuz_veille_fret", "Dernier avis de la séance : des devis ont changé, des arrivées restent à confirmer et les primes varient selon les contrats. Le prochain bulletin devra préciser son heure et son périmètre.", { image: "economie-live-01" });
+
   const newsShareMinutes = {
     "ormuz-onu-crise": 15, "ormuz-omi-dec": 5, "ormuz-f16-iran": 57, "ormuz-oim-route": 69,
     "ormuz-navires-lemonde": 87, "ormuz-f16-centcom": 109, "ormuz-eia-dec": 146, "ormuz-oman-singapour": 182,
-    "ormuz-jmic-dec": 5, "ormuz-signaux-lemonde": 12
+    "ormuz-jmic-dec": 5, "ormuz-signaux-lemonde": 12,
+    "ormuz-reuters-cloture": 5, "ormuz-eia-flux": 22, "ormuz-ap-rubio": 42,
+    "ormuz-trump-transcription": 54, "ormuz-cma-preavis": 73
   };
   const realNews = [
     ["ormuz-omi-dec", "Ormuz : l’OMI actualise son suivi des incidents concernant la navigation commerciale", "Organisation maritime internationale", "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-strait-of-hormuz.aspx", "2026-12-08", "Ormuz"],
@@ -584,12 +631,17 @@
     ["ormuz-f16-iran", "Crash du F-16 : l’armée iranienne donne sa version, le pilote a été secouru", "Le Monde avec AFP", "https://www.lemonde.fr/international/article/2026/12/05/l-armee-iranienne-affirme-que-le-crash-du-f-16-americain-dont-le-pilote-a-ete-secouru-a-ete-cause-par-un-tir-d-un-autre-avion-de-chasse-americain_6818365_3211.html", "2026-12-05", "Aviation"],
     ["ormuz-navires-lemonde", "Navires marchands à Ormuz : Le Monde examine la version des mines", "Le Monde", "https://www.lemonde.fr/international/article/2026/12/05/dans-le-detroit-d-ormuz-de-plus-en-plus-de-navires-attaques-mais-des-mines-introuvables_6818500_3210.html", "2026-12-05", "Ormuz"],
     ["ormuz-jmic-dec", "Le Centre maritime conjoint attribue plusieurs attaques contre des navires marchands à l’Iran", "Bloomberg", "https://www.bloomberg.com/news/articles/2026-12-08/rising-attacks-outside-hormuz-heap-pressure-on-gulf-oil-and-gas", "2026-12-08", "Ormuz"],
+    ["ormuz-reuters-cloture", "Le brut clôture en baisse après une hausse des stocks américains, malgré les risques à Ormuz", "Reuters · Euronext", "https://live.euronext.com/en/financial-news/oil-settles-1-lower-hefty-us-crude-stock-build", "2026-12-09", "Ormuz", false, "2026-12-09T21:29:00+01:00"],
+    ["ormuz-ap-rubio", "Marco Rubio réaffirme le rôle des États-Unis dans la protection des navires marchands à Ormuz", "Associated Press", "https://apnews.com/article/289ecbf8053921b677823c51bfa2fc21", "2026-12-09", "Ormuz", false, "2026-12-09T11:54:16Z"],
+    ["ormuz-eia-flux", "L’EIA compare le trafic énergétique par Ormuz avant et après le début du conflit", "EIA", "https://www.eia.gov/outlooks/steo/report/energysecurity/article.php", "2026-12-08", "Énergie"],
+    ["ormuz-trump-transcription", "Donald Trump, le 27 août : « The Strait of Hormuz is open. »", "GovInfo · Transcription officielle", "https://www.govinfo.gov/content/pkg/DCPD-202600562/html/DCPD-202600562.htm", "2026-08-27", "Diplomatie", true],
+    ["ormuz-cma-preavis", "CMA CGM : avis aux clients sur une surcharge liée au conflit", "CMA CGM", "https://www.cma-cgm.com/news/5340/advisory-2-middle-east-emergency-conflict-surcharge", "2026-03-04", "Fret", true],
     ["ormuz-signaux-lemonde", "La crise d’Ormuz a aggravé les perturbations du suivi de la navigation", "Le Monde", "https://www.lemonde.fr/economie/article/2026/05/25/le-brouillage-des-navires-une-menace-mondiale-amplifiee-par-la-crise-du-detroit-d-ormuz_6693597_3234.html", "2026-05-25", "Navigation", true],
     ["ormuz-fao-nov", "Alimentation : l’indice mondial de la FAO a reculé en novembre", "FAO", "https://www.fao.org/newsroom/detail/fao-food-price-index-declines-in-november--led-by-maize-and-sugar-prices/en", "2026-12-04", "Économie mondiale"],
     ["ormuz-oim-route", "Golfe d’Aden : l’OIM documente les traversées de la Corne de l’Afrique vers le Yémen", "Organisation internationale pour les migrations", "https://dtm.iom.int/reports/yemen-flow-monitoring-registry-dashboard-incoming-and-outgoing-migrants-october-2026?close=true", "2026-11-07", "Migrations", true],
     ["ormuz-onu-crise", "Crise d’Ormuz de 2026 : l’ONU alerte sur les effets de l’escalade sur la navigation", "Nations unies", "https://www.un.org/en/node/243975", "2026-05-06", "Crise d’Ormuz de 2026", true]
-  ].map(([id, title, source, url, date, category, background = false]) => ({
-    id, title, source, url, date, publishedAt: date + "T00:00:00Z", category, background, minute: newsShareMinutes[id]
+  ].map(([id, title, source, url, date, category, background = false, publishedAt = date + "T00:00:00Z"]) => ({
+    id, title, source, url, date, publishedAt, category, background, minute: newsShareMinutes[id]
   }));
 
   const normalTemplates = [

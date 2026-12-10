@@ -104,17 +104,17 @@ def safe_http_url(value: str) -> str:
     return value.strip()
 
 
-def parse_datetime(value: str, fallback: datetime) -> datetime:
+def parse_datetime(value: str) -> datetime | None:
     value = (value or "").strip()
     if not value:
-        return fallback
+        return None
     try:
         parsed = parsedate_to_datetime(value)
     except (TypeError, ValueError, OverflowError):
         try:
             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         except ValueError:
-            return fallback
+            return None
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
@@ -169,11 +169,9 @@ def fetch_source(source: dict[str, str], fetched_at: datetime) -> list[dict[str,
     for node in feed_nodes(root):
         title = plain_text(child_text(node, ("title",)))
         link = safe_http_url(item_link(node))
-        published = parse_datetime(
-            child_text(node, ("pubdate", "published", "updated", "dc:date", "date")),
-            fetched_at,
-        )
-        if not title or not link or published < oldest or published > fetched_at + timedelta(minutes=10):
+        publication = child_text(node, ("pubdate", "published"))
+        published = parse_datetime(publication or child_text(node, ("date",)))
+        if not title or not link or published is None or published < oldest or published > fetched_at + timedelta(minutes=10):
             continue
         item_id = hashlib.sha256(f"{source['name']}|{link}|{title}".encode("utf-8")).hexdigest()[:20]
         result.append(
