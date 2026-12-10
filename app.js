@@ -34647,7 +34647,7 @@ function parisNow() {
 }
 
 function scenarioDurationMinutes(scenario) {
-  if (scenario?.phases?.length === 2) return scenario.phases.reduce((total, phase) => total + phase.minutes, 0);
+  if (scenario?.phases?.length) return scenario.phases.reduce((total, phase) => total + phase.minutes, 0);
   const match = String(scenario.timeWindow || "").match(/(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})/);
   if (!match) return 300;
   const start = Number(match[1]) * 60 + Number(match[2]);
@@ -34657,6 +34657,9 @@ function scenarioDurationMinutes(scenario) {
 
 function scenarioTemplatesAt(scenario, minute, suspect) {
   if (scenario.id === STUDENT_SCENARIO_ID && minute < 180) return redlandTimeOneTemplates(minute, suspect);
+  if (scenario.laterTemplates && minute >= scenario.laterTemplates.fromMinute) {
+    return scenario.laterTemplates[suspect ? "suspect" : "normal"];
+  }
   if (scenario.phaseTwoTemplates && minute >= scenario.phases[0].minutes) {
     return scenario.phaseTwoTemplates[suspect ? "suspect" : "normal"];
   }
@@ -37584,7 +37587,7 @@ function generatePosts(scenario) {
     const pressure = stagedMinute === null ? 0 : stagedPhaseProgress(scenario, stagedMinute);
     const suspectChance = stagedMinute === null
       ? 0.48 + (i > volume * 0.28 ? 0.12 : 0) + (i > volume * 0.65 ? 0.08 : 0)
-      : 0.24 + 0.54 * pressure;
+      : stagedSuspectChance(scenario, stagedMinute);
     const suspect = random() < suspectChance;
     const candidates = regularActors.filter((actor) => suspect ? actor.trust === "low" : actor.trust !== "low");
     const actor = pick(candidates.length ? candidates : regularActors, random);
@@ -37899,13 +37902,23 @@ function chooseStagedPhoto(pool, minute, random, photoWindows) {
 
 function stagedPhaseProgress(scenario, minute) {
   const first = scenario.phases[0].minutes;
-  return Math.min(1, minute < first ? minute / first : (minute - first) / scenario.phases[1].minutes);
+  const second = scenario.phases[1];
+  return Math.min(1, !second || minute < first ? minute / first : (minute - first) / second.minutes);
+}
+
+function stagedSuspectChance(scenario, minute) {
+  const progress = stagedPhaseProgress(scenario, minute);
+  if (!Number.isFinite(scenario.escalationMinute)) return 0.24 + 0.54 * progress;
+  const phase = scenario.phases[1] && minute >= scenario.phases[0].minutes ? 1 : 0;
+  const trigger = scenario.escalationMinute / scenario.phases[phase].minutes;
+  if (progress < trigger) return 0.12;
+  return 0.52 + 0.26 * (progress - trigger) / (1 - trigger);
 }
 
 function stagedReleaseMinute(scenario, duration, random) {
   const minute = random() * duration;
   const first = scenario.phases[0].minutes;
-  const start = minute < first ? 0 : first;
+  const start = scenario.phases[1] && minute >= first ? first : 0;
   const length = start ? scenario.phases[1].minutes : first;
   // Keep the daily background steady; scenario posts build pressure within each time.
   return start + length * stagedPhaseProgress(scenario, minute) ** 0.64;
@@ -38456,7 +38469,7 @@ function createLivePost(renderImmediately = true) {
   }
   const staged = usesStagedMedia(state.scenario);
   const suspect = random() < (staged
-    ? 0.24 + 0.54 * stagedPhaseProgress(state.scenario, releaseMinute) : 0.72);
+    ? stagedSuspectChance(state.scenario, releaseMinute) : 0.72);
   const regularActors = state.scenario.actors.filter((actor) =>
     !isPoliticalActor(actor)
     && !isDistractorActor(actor)
@@ -38670,9 +38683,9 @@ function validateScenario(scenario) {
   if (missing.length) {
     throw new Error(`Champ manquant dans le scénario : ${missing.join(", ")}`);
   }
-  if (scenario.phases && (scenario.phases.length !== 2
+  if (scenario.phases && (![1, 2].includes(scenario.phases.length)
       || scenario.phases.some((phase) => !Number.isInteger(phase.minutes) || phase.minutes < 1))) {
-    throw new Error("Indiquez deux durées en minutes.");
+    throw new Error("Indiquez une ou deux durées en minutes.");
   }
 }
 
@@ -39879,10 +39892,18 @@ function scenarioIdFromLocation() {
   return selectedPublicScenario(new URLSearchParams(window.location.search).get("scenario"));
 }
 
+function hasSinglePhase(scenario = state.scenario) {
+  return scenario?.phases?.length === 1;
+}
+
+function sessionPhase(phase, scenario = state.scenario) {
+  return !hasSinglePhase(scenario) && Number(phase) === 2 ? 2 : 1;
+}
+
 function phaseBounds(phase, scenario = state.scenario) {
   const first = scenario?.phases ? scenario.phases[0].minutes * 60 : SIMULATION_PHASE_SECONDS;
   const last = scenario?.phases ? scenarioDurationMinutes(scenario) * 60 : SIMULATION_PHASE_SECONDS * 2;
-  return phase === 2 ? { start: first, end: last } : { start: 0, end: first };
+  return sessionPhase(phase, scenario) === 2 ? { start: first, end: last } : { start: 0, end: first };
 }
 
 function formatPhaseDuration(minutes) {
@@ -39903,7 +39924,8 @@ function formatSimulationClock(seconds = simulationElapsedSeconds()) {
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
   const secs = total % 60;
-  return `Temps ${simulationClock.phase} · T+${hours ? `${String(hours).padStart(2, "0")}:` : ""}${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  const prefix = hasSinglePhase() ? "" : `Temps ${simulationClock.phase} · `;
+  return `${prefix}T+${hours ? `${String(hours).padStart(2, "0")}:` : ""}${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 function simulationMetaPayload() {
@@ -39924,7 +39946,7 @@ function applySimulationMeta(meta = {}) {
   const nextBase = Math.max(0, Number(meta.simulationBaseSeconds) || 0);
   const nextBaseAt = Date.parse(meta.simulationBaseAt || meta.updatedAt || new Date().toISOString());
   const nextSpeed = Math.max(0.25, Math.min(10, Number(meta.simulationSpeed) || 1));
-  const nextPhase = Number(meta.simulationPhase) === 2 ? 2 : 1;
+  const nextPhase = sessionPhase(meta.simulationPhase);
   const changed = nextStatus !== simulationClock.status
     || Math.abs(nextBase - simulationClock.baseSeconds) > 1
     || Math.abs(nextBaseAt - simulationClock.baseAt) > 1500
@@ -39970,6 +39992,10 @@ function simulationVisiblePosts(posts) {
 
 function updateSimulationUi(forceRender = false) {
   const seconds = simulationElapsedSeconds();
+  if (hasSinglePhase() && simulationClock.status === "running" && seconds >= phaseBounds(1).end) {
+    simulationClock.status = "ended";
+    simulationClock.baseSeconds = seconds;
+  }
   const clockLabel = formatSimulationClock(seconds);
   if (els.simulationClock) els.simulationClock.textContent = clockLabel;
   if (els.simulationStatus) {
@@ -39977,7 +40003,7 @@ function updateSimulationUi(forceRender = false) {
       waiting: "En attente de lancement",
       running: "Simulation en cours",
       paused: "Simulation en pause",
-      ended: "Simulation terminee"
+      ended: "Simulation terminée"
     }[simulationClock.status] || "En attente";
   }
   if (els.liveClassStatus?.dataset.kind === "connected" && timelineIsActive()) {
@@ -40014,7 +40040,7 @@ async function syncSimulationMeta() {
 
 function setSimulationPosition(status, seconds, phase = simulationClock.phase) {
   simulationClock.status = status;
-  simulationClock.phase = Number(phase) === 2 ? 2 : 1;
+  simulationClock.phase = sessionPhase(phase);
   const { start, end } = phaseBounds(simulationClock.phase);
   simulationClock.baseSeconds = Math.min(end, Math.max(start, Number(seconds) || start));
   simulationClock.baseAt = Date.now();
@@ -40727,7 +40753,10 @@ function fillLiveDialog() {
   [els.startLocalSession, els.startPhaseTwo].forEach((button, index) => {
     if (!button) return;
     const phase = (phases || defaultPhases)[index];
-    button.querySelector(".phase-launch-kicker").textContent = `Temps ${index + 1} · ${formatPhaseDuration(phase.minutes)}`;
+    button.hidden = !phase;
+    if (!phase) return;
+    const label = hasSinglePhase() ? "Séance unique" : `Temps ${index + 1}`;
+    button.querySelector(".phase-launch-kicker").textContent = `${label} · ${formatPhaseDuration(phase.minutes)}`;
     button.querySelector("strong").textContent = phase.title;
     button.querySelector("small").textContent = phase.description;
   });
@@ -40742,7 +40771,8 @@ function openLiveDialog() {
 }
 
 async function startLocalSession(phase = 1) {
-  const selectedPhase = Number(phase) === 2 ? 2 : 1;
+  const selectedPhase = sessionPhase(phase);
+  const startedLabel = hasSinglePhase() ? "Mission en direct" : `Temps ${selectedPhase} en direct`;
   if (!liveSync.enabled) await prepareTeacherFeed();
   if (liveSync.enabled && liveSync.mode === "shared"
       && (isStandingFeed(liveSync.room) || selectedPhase !== simulationClock.phase)) {
@@ -40764,9 +40794,9 @@ async function startLocalSession(phase = 1) {
       if (!liveSync.enabled || liveSync.room !== room) return;
       applySimulationMeta(meta);
       await liveRequest("meta", { method: "PATCH", body: JSON.stringify(meta) });
-      setLiveStatus("connected", `Temps ${selectedPhase} en direct · même lien élève`);
+      setLiveStatus("connected", `${startedLabel} · même lien élève`);
     } catch (error) {
-      setLiveStatus("error", `Changement de temps non confirmé : ${error.message}`);
+      setLiveStatus("error", `Lancement non confirmé : ${error.message}`);
     }
     return;
   }
@@ -40798,7 +40828,7 @@ async function startLocalSession(phase = 1) {
     if (els.liveRoomCode) els.liveRoomCode.value = liveSync.room;
     if (els.liveStudentLink) els.liveStudentLink.value = buildStudentLiveUrl();
     if (els.copyStudentLiveLink) els.copyStudentLiveLink.disabled = false;
-    setLiveStatus("connected", `Temps ${selectedPhase} en direct`);
+    setLiveStatus("connected", startedLabel);
     updateSimulationUi(true);
     connectLiveStream();
   } catch (error) {

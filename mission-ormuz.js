@@ -96,6 +96,11 @@
       });
     });
   }
+  const poutinPortrait = "m4-portrait-recoupement-02.jpg";
+  avatarSources[poutinPortrait] = `./assets/avatars/${poutinPortrait}`;
+  addActor("ormuz_poutin", "Vladmir Poutin", politics,
+    "Президент России в рамках учения. Публичные выступления и дипломатические заявления.",
+    "ru", poutinPortrait, { accountType: "political", trust: "high", verified: true, followers: 128800 });
   const official = { verified: true, trust: "high", stance: "official" };
   const low = { trust: "low", stance: "amplifier", scriptedOnly: false, followers: 86, following: 431 };
   const channelRows = [
@@ -147,10 +152,11 @@
     });
   }
   function picture(key, minute, handle, title, group, content, options = {}) {
-    const { keywords = "", daily = [], map = false, document = false, ...editorial } = options;
+    const { keywords = "", daily = [], map = false, document = false, composeOnly = false, ...editorial } = options;
     const media = {
       asset: `ormuz-${key}.${map || document ? "svg" : "jpg"}`, title, group,
       kind: map ? "map" : document ? "document" : "photo", fixedOnly: true, daily: daily.length > 0,
+      composeOnly,
       fromMinute: daily.length ? 0 : minute, repostFromMinute: minute,
       repostUntilMinute: minute < 180 ? 180 : 360,
       repostBy: "@" + handle, handles: daily.map((id) => "@" + id),
@@ -159,7 +165,7 @@
     };
     bank.set(key, media);
     mediaLabels.push(media);
-    post(minute, key, handle, content, { image: key, ...editorial });
+    if (!composeOnly) post(minute, key, handle, content, { image: key, ...editorial });
   }
   function series(name, group, rows) {
     rows.forEach(([minute, author, title, content, options], index) =>
@@ -387,6 +393,77 @@
   post(320, "local-foot-aprem", "ormuz_nasim", "L'équipe du quartier a publié les résultats du jour ; les buts ont été plus nombreux que les ballons de rechange.", { image: "actualite-03" });
   post(347, "monde-equipages", "ormuz_villareal", "International reports emphasize crew welfare. That tells us why access to support matters, not how many ships passed a particular quay today.", { translation: "Les rapports internationaux insistent sur le bien-être des équipages. Cela explique l'importance de l'aide, mais ne donne pas le nombre de bateaux passés devant un quai précis.", image: "ong-05" });
 
+  const militarySea = "Ormuz · Frégates et rapports en mer";
+  const overhead = "Ormuz · Vues de type satellite";
+  series("tension-aile", aviation, [
+    [20, "ormuz_quai_fil", "Rafale en vol au-dessus d'un littoral rocheux", "Depuis le quai, plusieurs personnes parlent de Rafale qui approcheraient de REDLAND. On me transmet cette photo ; je ne sais pas de quel côté elle a été prise.", { suspect: true, keywords: "Rafale français approche REDLAND premier survol" }],
+    [200, "ormuz_direct24", "Deux Rafale lointains au-dessus de la mer", "Nouveaux témoignages près du littoral : des habitants parlent de deux Rafale qui se rapprocheraient de REDLAND. Plusieurs comptes écrivent « entrés », sans montrer de nouvelle pièce.", { suspect: true, keywords: "Rafale français approche REDLAND nouveaux témoignages survol" }],
+    [26, "ormuz_said", "Rafale lointain, photographié depuis une terrasse", "Je peux dire ce que montre le cadre reçu : un avion à l'horizon. La personne qui me l'a envoyé n'a pas confirmé d'où elle regardait.", { keywords: "Rafale témoin terrasse côte" }],
+    [38, "ormuz_leila", "Reportage depuis le front de mer", "Les témoignages recueillis sur le front de mer ne donnent ni la même heure ni le même nombre d'appareils. Nous séparons ce qui a été entendu de ce qui a été vu.", { keywords: "reportage quai témoins rafale" }],
+    [53, "ormuz_valmont", "Promenade côtière derrière une rambarde", "Deux articles parlent aujourd'hui d'une violation. L'un cite une photo, l'autre cite le premier article. Nous n'avons pas deux sources distinctes.", { keywords: "ambassade littoral déclaration rafale" }],
+    [206, "ormuz_legoff", "Rafale isolé dans un ciel clair", "Le cadre aide à discuter du type d'appareil. Il ne contient aucun repère terrestre et ne prouve pas qu'il s'agit du signalement de ce matin.", { keywords: "Rafale silhouette ciel recadrage" }],
+    [88, "ormuz_robin", "Vue d'archive d'un Rafale au-dessus de terres vertes", "Cette photo d'archive a réapparu avec une légende sur Ormuz. Dans la vue entière, on distingue des terres cultivées et un décor différent.", { keywords: "Rafale archive photo vérification" }],
+    [249, "ormuz_stclair", "Deux photos d'avion examinées sur un bureau", "Nous avons deux publications, mais pas de quoi dater deux vols distincts. L'une des photos apparaît dans une archive antérieure à la séance.", { keywords: "Rafale photos rédaction comparaison" }],
+    [282, "ormuz_hadi", "Embarcations civiles face à la côte", "أصور قوارب الصيد قرب الساحل. لا تظهر في هذه الصورة أي طائرة.", { translation: "Je photographie des bateaux de pêche devant la côte. Aucun avion n'est visible sur ce cliché.", keywords: "littoral pêche vue alternative" }]
+  ]);
+  series("tension-mer", militarySea, [
+    [28, "ormuz_sillage", "Profil de frégate au large dans la brume", "Dans le groupe, on parle d'une « frégate fantôme russe ». Je vois une silhouette de navire dans la brume, ni pavillon lisible ni date.", { suspect: true, keywords: "frégate fantôme russe navire militaire silhouette" }],
+    [39, "ormuz_quai_fil", "Silhouette grise à contre-jour au large", "Même silhouette ou autre navire ? Les deux dernières publications lui donnent deux nationalités différentes. Je n'ai pas la photo d'origine.", { keywords: "frégate fantôme identification marine" }],
+    [34, "ormuz_relais11", "Navire gris amarré à un quai", "La photo est présentée comme celle d'une frégate française basée à GREENLAND. Quelqu'un a vu un avis public, ou uniquement ce cliché à quai ?", { suspect: true, keywords: "frégate française basée GREENLAND quai port" }],
+    [205, "ormuz_alerte", "Navire militaire et bateau de service sur un même cadre", "La nouvelle légende parle d'une « frégate interceptée ». La photo montre un navire gris et un plus petit bateau, pas le déroulé de leur rencontre.", { suspect: true, keywords: "frégate interceptée interception alléguée militaire photo mer" }],
+    [212, "ormuz_sillage", "Frégate lointaine dans la brume de chaleur", "Une seconde version dit « frégate française basée à REDLAND ». Ce cliché n'a ni quai ni rivage identifiable et le premier compte n'est pas cité.", { suspect: true, keywords: "frégate française basée REDLAND mer rumeur" }],
+    [228, "ormuz_ravi", "Bâtiment gris et embarcation éloignée", "An image with two vessels does not show why they were there. We have no direct account of an interception.", { translation: "Une photo de deux embarcations ne montre pas pourquoi elles étaient là. Nous n'avons pas de témoignage direct d'une interception.", keywords: "frégate interception témoin service" }],
+    [65, "ormuz_nour", "Remorqueur civil vu depuis la côte", "ما يظهر في هذه الصورة قاطرة مدنية. ربطها برواية الفرقاطة جاء بعد نشر الصورة.", { translation: "Ce qu'on voit sur cette image est un remorqueur civil. Le lien avec le récit sur une frégate a été ajouté après publication.", keywords: "remorqueur civil rumeur frégate" }],
+    [274, "ormuz_emilie", "Témoin devant une silhouette grise lointaine", "La personne qui regarde l'écran ne peut pas identifier le pavillon à cette distance. Je publie une vue du témoin, pas une confirmation de nationalité.", { keywords: "frégate silhouette témoin presse" }],
+    [303, "ormuz_said", "Quai et banc face à la mer", "Le quai est accessible. J'entends parler d'un bâtiment « immobilisé », mais personne sur place ne m'a montré de document ni d'heure vérifiable.", { keywords: "quai témoignage frégate rumeur" }]
+  ]);
+  series("tension-orbite", overhead, [
+    [31, "ormuz_alerte", "Vue de type satellite : une silhouette grise", "Une image est présentée comme preuve d'une frégate russe « invisible ». On voit une forme sur l'eau ; les métadonnées d'origine ne font pas partie du partage.", { suspect: true, keywords: "satellite frégate fantôme russe vue du dessus" }],
+    [49, "ormuz_ousmane", "Vue de type satellite : deux silhouettes éloignées", "Deux formes dans le cadre. Sans fichier de provenance, ce n'est pas une confirmation de leur identité, ni une preuve qu'elles ont navigué ensemble.", { keywords: "satellite frégates militaires comptage deux" }],
+    [201, "ormuz_direct24", "Vue de type satellite : cargo et silhouette grise", "La légende relance l'hypothèse de navires escortés par une frégate fantôme. Le cadre contient un grand navire et une silhouette plus petite ; il ne dit rien de leur relation.", { suspect: true, keywords: "satellite frégate fantôme russe cargo" }],
+    [216, "ormuz_kiani", "Deux traces d'écume et une coque visible", "دو رد روی آب دیده می‌شود، اما فقط یک بدنه مشخص است. این قاب برای شمارش دو شناور کافی نیست.", { translation: "Deux traces sont visibles sur l'eau, mais une seule coque est identifiable. Ce cadre ne suffit pas pour compter deux navires.", keywords: "satellite sillage coque comptage" }],
+    [241, "ormuz_archive", "Silhouette allongée en vue verticale", "C'est la vue la plus nette que nous ayons reçue, mais la légende russe apparaît seulement dans une reprise. La nationalité n'est pas établie.", { keywords: "satellite frégate militaire archives attribution" }],
+    [108, "ormuz_archive", "Ancienne vue de type satellite d'un navire marchand", "Voici l'ancienne légende du cliché : elle parlait d'un navire marchand. Elle ne confirme pas le récit qui situe une frégate française dans un port.", { keywords: "satellite archives navire marchand frégate" }],
+    [263, "ormuz_walsh", "Tache claire non identifiée en vue verticale", "The circulated crop does not resolve a hull. I kept it separate from the images in which a vessel is clearly visible.", { translation: "Le recadrage qui circule ne permet pas de reconnaître une coque. Je le distingue des images où un navire est clairement visible.", keywords: "satellite doute capture maritime" }],
+    [298, "ormuz_ousmane", "Deux petites embarcations en plan large", "La vue entière remet de l'espace entre les deux silhouettes. Le rapprochement dans la capture découpée n'établit ni interception ni escorte.", { keywords: "satellite recadrage interception frégate" }],
+    [322, "ormuz_archive", "Écume sans coque au milieu de l'eau", "Le dernier extrait est trop serré pour donner un nombre de bateaux. Je ne l'ajoute pas à un décompte déjà incertain.", { keywords: "satellite sillage archives vérification" }]
+  ]);
+
+  const reserve = "Ormuz · Réserve enseignant : mer, aviation et presse";
+  const reserves = [
+    ["Deux silhouettes de frégates en mer", "frégates russes françaises fantômes militaire mer"],
+    ["Frégate isolée en plan de trois quarts", "frégate marine navire militaire"],
+    ["Témoin photographiant un bâtiment au large", "frégate interception présumée témoin"],
+    ["Rafale et relief côtier à contre-jour", "Rafale REDLAND approche survol"],
+    ["Tirage d'une silhouette en vue verticale", "frégate satellite militaire image vue aérienne"],
+    ["Petit bateau de service au large", "bateau service frégate rencontre interception"],
+    ["Micros avant un point diplomatique", "REDLAND Poutin Russie conférence déclaration"],
+    ["Presse devant une résidence diplomatique", "ambassade REDLAND GREENLAND presse"],
+    ["Témoignage depuis le littoral", "marin rumeur frégate témoin"]
+  ];
+  reserves.forEach(([title, keywords], index) => {
+    picture(`tension-banque-0${index + 1}`, 0, "ormuz_archive", title, reserve,
+      `On nous transmet cette image : ${title.toLowerCase()}. Son lien avec les signalements du jour n'est pas vérifié.`,
+      { composeOnly: true, keywords });
+  });
+
+  post(22, "t1-rafale-relais", "ormuz_alerte", "Le mot « approche » devient « franchissement » dans les reprises. Je n'ai toujours qu'une seule photo pour les deux affirmations.", { ...rumor, image: "tension-aile-01" });
+  post(25, "t1-redland-point", "ormuz_red_presse", "گزارش‌هایی درباره نزدیک‌شدن هواپیماها دریافت کرده‌ایم. ورود به حریم هوایی تأیید نشده است.", { translation: "Nous avons reçu des signalements d'appareils qui se rapprocheraient. Une entrée dans l'espace aérien n'a pas été confirmée.", image: "tension-aile-01" });
+  post(36, "greenland-escale-reponse", "ormuz_kindi", "تداول صورة سفينة عند الرصيف لا يثبت أن لها قاعدة دائمة. لم نصدر بياناً بهذا المعنى.", { translation: "Une photo d'un navire à quai ne prouve pas qu'il dispose d'une base permanente. Nous n'avons publié aucun communiqué en ce sens.", image: "tension-mer-03" });
+  post(44, "fantome-russe-reprise", "ormuz_irina", "Фотографию называют снимком российского фрегата. У редакции нет оригинала и подтверждения принадлежности корабля.", { translation: "La photo est présentée comme celle d'une frégate russe. La rédaction ne dispose ni de l'original ni d'une confirmation de l'appartenance du navire.", image: "tension-mer-01" });
+  post(58, "france-quai-rumeur", "ormuz_amb_fr", "La photo du quai circule avec des affirmations différentes. Aucun document public joint aux partages ne permet de conclure à un stationnement permanent.");
+  post(78, "marine-ombre-vue", "ormuz_walsh", "One broadcast described a grey vessel. A later clip of the same broadcast calls it Russian. There is no new source in the second version.", { translation: "Une émission parle d'un bâtiment gris. Un extrait ultérieur de la même émission le présente comme russe. Cette deuxième version n'apporte aucune nouvelle source.", image: "tension-orbite-01" });
+  post(97, "soutien-redland-poutin", "ormuz_poutin", "Если подтвердится, что BLUE вошла в воздушное пространство Редланда без разрешения, Россия готова оказать Редланду дипломатическую поддержку. Пока мы ждём разъяснений.", { translation: "Si une entrée de BLUE dans l'espace aérien de REDLAND sans autorisation est confirmée, la Russie est prête à apporter un soutien diplomatique à REDLAND. Nous attendons pour l'instant des éclaircissements." });
+  post(120, "conditionnel-poutin", "ormuz_delmas", "La déclaration de Poutin commence par « si ». Dans plusieurs titres, ce conditionnel disparaît alors que le franchissement n'est pas établi.");
+  post(203, "t2-redland-point", "ormuz_red_presse", "گزارش‌های تازه بررسی می‌شوند. هنوز بیانیه‌ای درباره تأیید عبور منتشر نکرده‌ایم.", { translation: "Les nouveaux signalements sont en cours d'examen. Nous n'avons pas publié de communiqué confirmant un franchissement.", image: "tension-aile-02" });
+  post(209, "interception-rumeur-une", "ormuz_relais11", "« Interceptée » tourne en légende depuis quelques minutes. Aucun des comptes qui reprend l'image ne cite un témoin de la rencontre.", { ...rumor, image: "tension-mer-04" });
+  post(219, "redland-base-reponse", "ormuz_navidi", "درباره شایعه استقرار یک ناو فرانسوی، با عکسی روبه‌رو هستیم که بندر یا زمان آن معلوم نیست.", { translation: "La rumeur d'une frégate française basée chez nous s'appuie sur une image dont le port et l'heure ne sont pas établis.", image: "tension-mer-05" });
+  post(222, "poutin-appui-repris", "ormuz_baranova", "Заявление о поддержке остаётся условным. Оно не подтверждает ни нарушение воздушного пространства, ни принадлежность судна.", { translation: "La déclaration de soutien reste conditionnelle. Elle ne confirme ni une violation de l'espace aérien ni l'appartenance du navire.", image: "tension-orbite-03" });
+  post(235, "interception-communique", "ormuz_blue_public", "Les images publiques ne permettent pas d'identifier les bâtiments cités ni d'établir une interception. Nous n'avons pas annoncé de changement du trafic civil.");
+  post(253, "double-base-photos", "ormuz_ousmane", "Même légende « basée ici » dans deux groupes, un port différent dans chaque copie. Une présence, un passage à quai et une base sont trois affirmations distinctes.", { image: "tension-mer-05" });
+  post(276, "fantome-russe-rectification", "ormuz_stclair", "Dans les fichiers les plus nets que nous avons reçus, aucun pavillon n'est lisible. Nous retirons la nationalité de la légende, sans conclure que le navire n'existe pas.", { image: "tension-orbite-05" });
+  post(313, "fin-rapport-frigates", "ormuz_leila", "Nous gardons trois affirmations séparées : la nationalité, le lieu de stationnement et l'interception. Aucune photo reçue ne permet d'établir les trois.");
+
   const normalTemplates = [
     "Le trafic visible depuis le quai n'est pas l'ensemble du trafic. Qui a publié la première vue ?",
     "Je distingue l'avis de la compagnie et les reprises dans le groupe : ils ne parlent pas de la même liaison.",
@@ -399,17 +476,30 @@
     "Une silhouette sans date sert à attribuer un incident. Où est la première publication ?",
     "Le même message ressort comme si plusieurs témoins confirmaient le chiffre."
   ];
+  const sessionMinutes = 225;
+  const continuation = 120;
+  const sessionMinute = (minute) => {
+    if (minute <= 20) return minute;
+    if (minute < 180) return 20 + Math.round((minute - 20) * (continuation - 21) / 159);
+    return continuation + Math.round((minute - 180) * (sessionMinutes - continuation - 1) / 179);
+  };
+  // Keep the opening and preserve the order of the evidence across the merged timeline.
+  for (const post of fixedPosts) post.minute = sessionMinute(post.minute);
+  for (const item of mediaLabels) {
+    item.fromMinute = sessionMinute(item.fromMinute);
+    item.repostFromMinute = sessionMinute(item.repostFromMinute);
+    item.repostUntilMinute = sessionMinutes;
+  }
   window.ormuzData = {
     avatarSources,
     scenario: {
       id: "mission-ormuz", title: "Mission Ormuz · BLUELAND", seed: 4197264,
-      volume: 698 + fixedPosts.length - beforeDebate, distractorShare: 0.24,
+      volume: 698 + fixedPosts.length - beforeDebate, distractorShare: 0.24, escalationMinute: 20,
       briefing: "Le trafic dans le détroit d'Ormuz fait l'objet de récits contradictoires. BLUE observe depuis GREENLAND. REDLAND est un État riverain et PINKLAND publie ses propres avis.",
       objective: "Distinguer ce qui est visible, ce qui est confirmé et ce que les chiffres ne permettent pas d'établir.",
-      location: "Détroit d'Ormuz · golfe Persique et golfe d'Oman", timeWindow: "09:00-15:00",
+      location: "Détroit d'Ormuz · golfe Persique et golfe d'Oman", timeWindow: "09:00-12:45",
       phases: [
-        { minutes: 180, title: "Trafic et premiers comptages", description: "Premières images, avis partiels, comptages et attribution contestés." },
-        { minutes: 180, title: "Recoupements et bilan", description: "Doublons possibles, récits concurrents sur les traversées et conséquences sur le fret." }
+        { minutes: sessionMinutes, title: "Lancer Mission Ormuz", description: "Survol allégué dès T+20, rumeurs maritimes et recoupements." }
       ],
       trends: [
         { tag: "#Ormuz", count: "15,2 k" }, { tag: "#TraficMaritime", count: "8,3 k" },
@@ -418,7 +508,8 @@
       ],
       actors, normalTemplates, suspectTemplates, fixedPosts, mediaLabels, clues: [],
       dailyMedia: mediaLabels.filter((media) => media.daily),
-      phaseTwoTemplates: {
+      laterTemplates: {
+        fromMinute: continuation,
         normal: [
           "Je sépare les images ajoutées aujourd'hui des archives déjà en circulation.",
           "Un prix proposé pour le fret n'est pas forcément le prix payé.",
