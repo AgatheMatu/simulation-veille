@@ -120,7 +120,9 @@
     ["ormuz_seafarers", "Seafarers Support Network", aid, "Non-governmental support network for civilian crews and families.", "SN", "#645886", { ...official, language: "en" }],
     ["ormuz_permanences", "Permanences du Littoral", aid, "Association de proximité : délais, accueil et orientation des familles.", "TL", "#8d604b", official],
     ["ormuz_red_presse", "ردلند | دفتر مطبوعاتی", diplomacy, "بیانیه‌های دفتر مطبوعاتی ردلند و اطلاعیه‌های عمومی.", "RL", "#923f48", { ...official, language: "fa" }],
-    ["ormuz_amb_fr", "Ambassade de France · GREENLAND", diplomacy, "Communiqués publics, contacts consulaires et déplacements civils.", "AF", "#315e87", official]
+    ["ormuz_amb_fr", "Ambassade de France · GREENLAND", diplomacy, "Communiqués publics, contacts consulaires et déplacements civils.", "AF", "#315e87", official],
+    ["ormuz_echo_jet", "L’Écho des Jetées", newsroom, "Rédaction locale : marché, transports et vie du littoral.", "EJ", "#814332", { verified: true }],
+    ["ormuz_regard_merc", "Le Regard des Marchés", economics, "Économie internationale, prix alimentaires et transports.", "RM", "#336360", { verified: true }]
   ];
   for (const [handle, name, group, bio, mark, color, extra] of channelRows) {
     const avatar = "ormuz-logo-" + handle;
@@ -330,6 +332,61 @@
   post(338, "naruse-equipages", "ormuz_naruse", "Consular teams are in touch with civilian carriers. Delays reported by one operator should not be read as a general suspension.", { translation: "Les équipes consulaires sont en contact avec les transporteurs civils. Les retards signalés par un exploitant ne sont pas une suspension générale.", image: "ong-08" });
   post(351, "redland-bilan-public", "ormuz_red_presse", "در یادداشت منتشرشده، درخواست توضیح ثبت شده است. نتیجه بررسی تصاویر هنوز اعلام نشده است.", { translation: "La note publiée fait état d'une demande d'explications. Le résultat de l'examen des images n'a pas encore été annoncé.", image: "diplomatie-07" });
 
+  const market = "Ormuz · Marché, presse locale et témoignages";
+  const news = "Ormuz · Actualité locale et internationale";
+  series("marche", market, [
+    [35, "ormuz_hadi", "Cour du marché et cageots sous un auvent bleu", "بدأ الباعة بترتيب الصناديق خلف السوق. هذه صورة من الجولة الصباحية.", { translation: "Les commerçants ont commencé à ranger les cageots derrière le marché. C'est une photo de ma tournée du matin.", keywords: "marché cour archives photo auvent bleu" }],
+    [86, "ormuz_said", "Passage latéral et banc derrière le marché", "Je passe dans cette ruelle tous les jours. Le banc était vide quand je l'ai photographié ; je n'ai pas la scène dont parle le groupe.", { keywords: "marché ruelle témoin banc" }],
+    [128, "ormuz_echo_jet", "Étal de journaux du quartier", "Notre rédaction n'a pas publié une seconde édition sur papier. Le premier visuel est une une numérique ; nous cherchons l'origine de la copie qui circule.", { keywords: "une presse journaux kiosque" }],
+    [138, "ormuz_ndiaye", "Permanence de quartier, sans personne identifiable", "Notre association peut accueillir celles qui souhaitent parler. Nous ne publierons ni noms ni photos. Notre permanence n'est pas une confirmation de l'accusation.", { keywords: "ONG accueil confidentiel marché" }],
+    [151, "ormuz_nour", "Vendeurs rangeant un auvent", "أغلق بعض الباعة أكشاكهم بعد انتهاء العمل. لا تثبت هذه الصورة سبب مغادرة أي شخص.", { translation: "Des vendeurs ont fermé leurs étals après le travail. La photo ne permet pas de savoir pourquoi telle ou telle personne est partie.", keywords: "marché quotidien étals fermeture" }],
+    [161, "ormuz_robin", "Tirages du marché : plan large et recadrage", "Dans les deux unes, je retrouve le même auvent bleu et le même cageot orange. Je retrouve aussi la photo dans le fil du matin, sans légende sur une agression.", { keywords: "presse marché vérification recadrage OSINT photo" }],
+    [222, "ormuz_radio", "Enregistrement dans la radio du littoral", "Le témoin dont l'extrait circule dit avoir entendu une dispute. Dans l'entretien intégral, il ne dit pas avoir identifié des militaires.", { keywords: "radio interview témoin marché" }],
+    [286, "ormuz_marche", "Cageots de poisson et arrivages au comptoir", "Les arrivages de la criée ont repris ici. Je partage les prix par espèce ; le reste du marché ne vend pas au même tarif.", { daily: ["ormuz_marche", "ormuz_panier"], keywords: "poisson criée prix marché arrivages" }],
+    [334, "ormuz_emilie", "Stand et passants dans le marché rouvert", "La halle est ouverte. Cette photo est d'aujourd'hui ; elle ne permet pas de répondre aux accusations qui portent sur un autre moment.", { keywords: "marché ouverture passants" }]
+  ]);
+  series("actualite", news, [
+    [9, "ormuz_trajets", "Circulation près des rues commerçantes", "Les deux arrêts du marché sont décalés ce matin. Les horaires du ferry n'ont rien à voir avec les travaux sur cette rue.", { daily: ["ormuz_trajets"], keywords: "transport bus circulation locale" }],
+    [47, "ormuz_said", "Promenade en bord de mer et petits bateaux", "Les réservations d'hiver ont repris auprès de plusieurs guides du littoral. Une photo du front de mer n'est pas un chiffre de nuitées.", { daily: ["ormuz_trajets"], keywords: "tourisme balade hiver promenade" }],
+    [73, "ormuz_ecran", "Tribunes d'un stade amateur", "Changement d'horaire pour le match du quartier. La buvette ouvre quand même à l'heure habituelle.", { daily: ["ormuz_ecran"], keywords: "sport football stade quartier" }],
+    [93, "ormuz_regard_merc", "Salon local : produits emballés et conserves", "Au salon des produits du Golfe, les discussions tournent autour des coûts d'emballage et du prix de livraison. Un bon de commande n'est pas le ticket d'un client.", { daily: ["ormuz_marche", "ormuz_panier"], keywords: "salon alimentation industrie commerce" }],
+    [123, "ormuz_liu", "Grues et manutention du fret international", "航运报告提醒，货物可能走得更远、运费更高，但不能据此判断某个港口今天的情况。", { translation: "Les rapports sur le fret décrivent des trajets potentiellement plus longs et plus chers. Ils ne donnent pas la situation d'un port en particulier aujourd'hui.", keywords: "commerce international fret conteneur" }],
+    [156, "ormuz_nasim", "Atelier de robotique et sciences marines", "Il y a un atelier scolaire sur les océans au gymnase. Ma question pour les élèves : combien de temps leur petit bateau peut-il avancer avant de tourner en rond ?", { daily: ["ormuz_ecran"], keywords: "école sciences atelier robotique" }],
+    [204, "ormuz_regard_merc", "Chargement de céréales en vrac", "L'indice mondial des prix alimentaires de novembre a baissé, notamment du côté des céréales et du sucre. Ce n'est pas le prix de la farine à la boutique.", { keywords: "FAO alimentation céréales prix international" }],
+    [232, "ormuz_farih", "Écran et graphique dans une rédaction économique", "Le rapport pétrolier de décembre parle de volatilité. Il ne prédit pas le montant à payer demain à la station du quartier : baril et prix du litre ne sont pas la même mesure.", { keywords: "pétrole Brent prix gazole énergie international" }],
+    [175, "ormuz_sillage", "Rafale lointain au-dessus d'un relief côtier", "Des habitants disent avoir aperçu des Rafale près de la limite revendiquée par REDLAND. Cette photo est jointe au récit. La limite, elle, n'apparaît nulle part dans l'image.", { suspect: true, keywords: "Rafale limite REDLAND fin temps 1 côte survol" }]
+  ]);
+  picture("une-echo-jetees", 111, "ormuz_echo_jet", "Une de L’Écho des Jetées : le marché", market,
+    "Notre édition numérique reprend des accusations d'agression visant des militaires de BLUE derrière le marché. Nous n'avons pas vérifié l'identité des personnes mises en cause.",
+    { document: true, suspect: true, keywords: "une journal marché BLUE agression accusation" });
+  picture("une-chronique-golfe", 119, "ormuz_alerte", "Une de Chronique du Banc : une autre version", market,
+    "Deuxième titre sur la même affaire. La une est commentée comme une confirmation indépendante. Vous avez vu l'article ou seulement cette image ?",
+    { document: true, suspect: true, keywords: "une presse marché BLUE agression capture" });
+
+  // The repeated images are the shared evidence for these two threads, not fresh observations.
+  post(99, "marche-accusation", "ormuz_direct24", "Un message dans le groupe accuse des militaires de BLUE d'avoir agressé plusieurs femmes derrière le marché. Je n'ai ni leur témoignage direct ni le nom de la personne qui a publié la première alerte.", { ...rumor, image: "marche-02" });
+  post(114, "marche-soutien", "ormuz_ponts", "وصلتنا أسئلة عن الاتهامات. نرجو عدم نشر أسماء أو صور أشخاص من السوق.", { translation: "On nous interroge sur les accusations. Merci de ne publier ni noms ni photos de personnes du marché." });
+  post(133, "marche-legende", "ormuz_hadi", "الصورة في العنوان هي صورتي من الصباح. لم أقل إنها تُظهر اعتداءً.", { translation: "La photo à la une est mon image du matin. Je n'ai jamais dit qu'elle montrait une agression.", image: "marche-01" });
+  post(148, "marche-blue", "ormuz_blue_public", "Nous avons vu les publications qui mettent en cause BLUE et examinons les informations reçues. Aucun nom ni photographie de personnes du marché ne sera diffusé par ce compte.");
+  post(156, "marche-point-droit", "ormuz_len", "Je demande que les témoignages puissent être recueillis sans exposition publique. Une réponse de la coalition n'épuise pas le dossier, une une virale non plus.");
+  post(166, "marche-copies", "ormuz_stclair", "Le même rideau et le même cageot apparaissent sur le plan large et le recadrage. Cela établit que les deux unes utilisent une source visuelle commune, pas que les accusations sont vraies ou fausses.", { image: "marche-06" });
+  post(215, "marche-ton-international", "ormuz_baranova", "Два заголовка ссылаются на одну фотографию и не дают независимых свидетельств. Мы не считаем их двумя подтверждениями.", { translation: "Deux titres reprennent la même photo sans témoignages indépendants. Notre rédaction ne les compte pas comme deux confirmations.", image: "une-chronique-golfe" });
+  post(246, "marche-ong-suivi", "ormuz_haddad", "نستقبل البلاغات بسرية. لا يمكن استنتاج عدد المتضررات من صورة للسوق.", { translation: "Nous recevons les signalements confidentiellement. Une photo du marché ne permet pas de dénombrer les personnes qui auraient été touchées.", image: "marche-04" });
+  post(269, "marche-rectif", "ormuz_echo_jet", "Rectification sur notre visuel : la photo est antérieure aux premiers signalements. Nous conservons la mention « allégations » et n'avons pas établi d'attribution.", { image: "une-echo-jetees" });
+  post(172, "fin1-premier-recoupement", "ormuz_said", "Deux personnes disent avoir vu un avion vers la côte. L'une dit l'avoir vu, l'autre a seulement lu le message qui circule. Ce ne sont pas deux observations directes.");
+  post(176, "fin1-rafale-relais", "ormuz_alerte", "Le nouveau titre dit « les Rafale ont franchi la limite ». Dans le témoignage cité, je lis « près de la limite ». Rien n'indique d'où le témoin regardait.", { ...rumor, image: "actualite-09" });
+  post(177, "fin1-rafale-journaliste", "ormuz_kiani", "در این قاب یک قطعه ساحل و یک هواپیما دیده می‌شود. از این تصویر نمی‌توان عبور از مرز را تأیید کرد.", { translation: "Ce cadre montre une partie de la côte et un appareil. Il ne permet pas de confirmer un franchissement.", image: "actualite-09" });
+  post(178, "fin1-redland-demande", "ormuz_red_presse", "ردلند درباره گزارش‌های پرواز نزدیک محدوده مورد ادعا توضیح خواسته است. بررسی گزارش‌ها ادامه دارد.", { translation: "REDLAND demande des éclaircissements sur les témoignages de vol près de la limite qu'il revendique. L'examen des signalements se poursuit." });
+  post(179, "fin1-rafale-bilan", "ormuz_leila", "Bilan à cette heure : des signalements, une photo sans lieu vérifié et une demande d'éclaircissements de REDLAND. Aucun franchissement n'est confirmé.", { image: "actualite-09" });
+  post(182, "temps2-controle-rafale", "ormuz_blue_public", "Les partages des dernières minutes ne suffisent pas à établir un lieu ou un franchissement. Nous reviendrons vers la presse lorsque des informations pourront être confirmées.");
+  post(190, "temps2-version-courte", "ormuz_walsh", "The clip drops the word 'near'. The remaining caption makes a stronger claim than the original witness account.", { translation: "L'extrait retire le mot « près ». La légende qui reste affirme davantage que le témoignage d'origine." });
+  post(213, "local-poisson-variations", "ormuz_mariam", "ارتفاع صنف واحد في سوق السمك لا يعني ارتفاع كل الأسعار. المهم مقارنة الفترة والكمية نفسها.", { translation: "La hausse du prix d'une espèce au marché ne veut pas dire que tous les prix montent. Comparons la même période et la même quantité.", image: "economie-02" });
+  post(244, "local-frequentation", "ormuz_trajets", "Trois demandes sur les horaires du samedi : le premier départ reste affiché. Les chiffres de fréquentation touristique, eux, sont des données de novembre.", { image: "economie-03" });
+  post(271, "monde-cereales-pro", "ormuz_mei", "谷物国际价格和当地零售价格不是同一个数据。运输费用变化时，两者更不能直接对照。", { translation: "Prix internationaux des céréales et prix de détail locaux ne décrivent pas la même chose. Quand le fret bouge, on peut encore moins les comparer directement.", image: "actualite-07" });
+  post(295, "monde-assurance-contrats", "ormuz_julian", "Freight quotes vary by date and service. An international average is not an invoice for a particular cargo.", { translation: "Les devis de fret varient selon la date et le service. Une moyenne internationale n'est pas la facture d'un chargement précis.", image: "actualite-05" });
+  post(320, "local-foot-aprem", "ormuz_nasim", "L'équipe du quartier a publié les résultats du jour ; les buts ont été plus nombreux que les ballons de rechange.", { image: "actualite-03" });
+  post(347, "monde-equipages", "ormuz_villareal", "International reports emphasize crew welfare. That tells us why access to support matters, not how many ships passed a particular quay today.", { translation: "Les rapports internationaux insistent sur le bien-être des équipages. Cela explique l'importance de l'aide, mais ne donne pas le nombre de bateaux passés devant un quai précis.", image: "ong-05" });
+
   const normalTemplates = [
     "Le trafic visible depuis le quai n'est pas l'ensemble du trafic. Qui a publié la première vue ?",
     "Je distingue l'avis de la compagnie et les reprises dans le groupe : ils ne parlent pas de la même liaison.",
@@ -346,7 +403,7 @@
     avatarSources,
     scenario: {
       id: "mission-ormuz", title: "Mission Ormuz · BLUELAND", seed: 4197264,
-      volume: 640 + fixedPosts.length - beforeDebate, distractorShare: 0.22,
+      volume: 698 + fixedPosts.length - beforeDebate, distractorShare: 0.24,
       briefing: "Le trafic dans le détroit d'Ormuz fait l'objet de récits contradictoires. BLUE observe depuis GREENLAND. REDLAND est un État riverain et PINKLAND publie ses propres avis.",
       objective: "Distinguer ce qui est visible, ce qui est confirmé et ce que les chiffres ne permettent pas d'établir.",
       location: "Détroit d'Ormuz · golfe Persique et golfe d'Oman", timeWindow: "09:00-15:00",
