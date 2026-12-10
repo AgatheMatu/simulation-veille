@@ -102,6 +102,12 @@
       ["ormuz_volkov", "Иван Волков", verification, "Проверяю первоисточники фотографий и время публичных заявлений.", "ru"],
       ["ormuz_younes", "أميرة يونس", aid, "أتحدث باسم جمعية مدنية لدعم عائلات البحارة والمسافرين.", "ar"],
       ["ormuz_benaim", "Léo Benaïm", newsroom, "Rédacteur indépendant. Archives de presse, traductions et rectificatifs.", "fr"]
+    ],
+    ais: [
+      ["ormuz_belhadi", "Nadir Belhadi", verification, "Cofondateur de Vigie Pétrolière. Enquêtes en sources ouvertes sur le commerce maritime ; je publie aussi les corrections.", "fr"],
+      ["ormuz_park", "Leena Park", verification, "Civilian satellite imagery analyst. I compare visual evidence with public vessel records.", "en"],
+      ["ormuz_khalidi", "داليا الخالدي", newsroom, "صحافية بحرية. أتابع شركات الشحن، وأسأل عن مصدر الصور ووقت التقاطها.", "ar"],
+      ["ormuz_coster", "Marc Coster", economics, "Ancien mécanicien de la marine marchande. Chroniques sur les équipages et les données de navigation.", "fr"]
     ]
   };
   for (const [family, rows] of Object.entries(additionalPortraits)) {
@@ -532,7 +538,28 @@
   post(315, "crise-nombre-navires", "ormuz_esther", "A register of reported incidents does not count every vessel at sea. We distinguish published incidents from claims still under review.", { translation: "Un registre de signalements ne compte pas tous les navires en mer. Nous séparons les incidents publiés des affirmations en cours d'examen.", image: "crise-presse-07" });
   post(351, "crise-bilan-martel", "ormuz_martel", "Dernier point : le sauvetage annoncé, l'attribution préliminaire publiée plus tard et les photos d'origine incertaine sont trois éléments différents. Nous ne les fusionnons pas.", { image: "crise-presse-04" });
 
-  post(36, "marchands-alerte-ar", "ormuz_nour", "عاجل | تتوالى البلاغات عن حوادث تطال سفناً تجارية في هرمز. نتواصل مع شركات الشحن لتأكيد ظروف كل حادث. الصورة لسفينة تجارية وليست من موقع حادث.", { translation: "Dernière minute : les signalements concernant des navires marchands se succèdent à Ormuz. Nous contactons les compagnies pour confirmer les circonstances de chaque incident. La photo montre un navire marchand, pas le lieu d'un incident.", image: "cote-04" });
+  const aisDesk = "Ormuz · Pétroliers, AIS et images satellite";
+  series("ais", aisDesk, [
+    [5, "ormuz_nour", "Pétrolier civil photographié au large", "عاجل | تتوالى البلاغات عن حوادث تطال سفناً تجارية في هرمز. نتواصل مع شركات الشحن لتأكيد ظروف كل حادث. الصورة لسفينة تجارية وليست من موقع حادث.", { translation: "Dernière minute : les signalements concernant des navires marchands se succèdent à Ormuz. Nous contactons les compagnies pour confirmer les circonstances de chaque incident. La photo montre un navire marchand, pas le lieu d'un incident.", keywords: "AIS pétrolier commerce alerte illustration" }],
+    [7, "ormuz_park", "Vue satellite optique d’un pétrolier isolé", "An optical frame shows one long hull. I can't read the name, and a single frame doesn't establish what the public AIS feed received.", { translation: "Une image optique montre une longue coque. Je ne peux pas lire le nom, et un seul cliché ne permet pas de savoir ce que le flux AIS public a reçu.", keywords: "satellite optique AIS coque haute mer" }],
+    [16, "ormuz_khalidi", "Deux navires marchands en mer, cadrage depuis le large", "تنشر حسابات هذه الصورة على أنها لقطة لسفينتين تنقلان الوقود بينهما. تواصلت مع المصوّر: يقول إنهما كانتا متباعدتين. لم ننشر اسمي السفينتين لأنهما غير مقروءين.", { translation: "Des comptes présentent cette photo comme celle d'un transfert de carburant entre deux navires. Le photographe me dit qu'ils étaient éloignés. Nous ne publions pas leurs noms, qui sont illisibles.", keywords: "pétroliers silhouette recadrage rapprochement" }],
+    [31, "ormuz_park", "Vue radar de deux formes séparées en mer", "Two returns are visible in this radar image. They may help count objects, but they don't tell us whether either tanker transmitted an AIS message.", { translation: "Deux échos apparaissent sur cette image radar. Ils peuvent aider à compter les objets, mais ne disent pas si l'un des pétroliers a émis un message AIS.", keywords: "satellite radar AIS deux échos" }],
+    [48, "ormuz_belhadi", "Comparaison optique de deux silhouettes en mer", "Il y a deux silhouettes plausibles pour le Nacréole dans notre dossier. On ne peut pas identifier une coque sur ce seul cliché, même si sa taille paraît cohérente.", { keywords: "comptage satellite pétrolier Nacréole doublon" }],
+    [85, "ormuz_khalidi", "Pétrolier à quai, nom illisible", "نشرت شركة الشحن صورة قالت إنها من المرفأ اليوم. طلبنا الصورة الأصلية: تاريخ نشرها لا يخبرنا متى التُقطت.", { translation: "Une compagnie maritime a publié une photo qu'elle dit prise aujourd'hui au port. Nous avons demandé l'original : la date de publication ne dit pas quand la photo a été prise.", keywords: "port date archive recoupement" }],
+    [132, "ormuz_coster", "Détails du pont d’un pétrolier", "Le recadrage masque les éléments du pont qui différencient les deux navires. Même peinture, même genre de cargaison supposée : cela ne fait pas une identification.", { keywords: "coque pont pétrolier identification archive" }],
+    [205, "ormuz_ousmane", "Deux analystes comparent les clichés originaux", "Les deux publications censées se confirmer reprennent le même cliché, recadré à droite dans l'une. Il n'y a qu'une source visuelle pour l'instant.", { keywords: "OSINT comparaison indépendance sources reprises" }],
+    [320, "ormuz_belhadi", "Vue satellite d’un terminal et d’un navire à quai", "Dernier relevé : une coque près du quai. Je la garde hors du total des passages, et je n'ajoute pas « clandestin » sur la base de l'interruption seule.", { keywords: "satellite terminal comptage quai trafic bilan" }]
+  ]);
+  picture("ais-journal", 5, "ormuz_belhadi", "Journal d’observation : Nacréole", aisDesk,
+    "Notre flux AIS public n'a plus de point pour le Nacréole après le dernier message reçu. J'ouvre le dossier : je n'ai ni la position suivante ni la preuve d'une coupure volontaire.",
+    { document: true, keywords: "AIS transpondeur trace points couverture chronologie pétrolier" });
+  post(9, "ais-raccourci", "ormuz_direct24", "« Pétrolier fantôme » : le Nacréole aurait coupé son transpondeur, d'après le relevé que tout le monde partage. Je ne vois aucune déclaration de l'équipage dans le fil.", { ...rumor, image: "ais-journal" });
+  post(25, "ais-source-omise", "ormuz_coster", "Lisez l'en-tête du relevé : c'est l'historique d'un seul flux public. Ce qui manque sur une carte n'est pas forcément absent en mer.", { image: "ais-journal" });
+  post(61, "ais-titre-corrige", "ormuz_khalidi", "تصحيح | استبدلنا «أطفأت السفينة جهازها» بعبارة «انقطع ظهورها في بيانات التتبع المتاحة». لا نملك دليلاً على قرار اتخذه الطاقم.", { translation: "Rectificatif : nous avons remplacé « le navire a éteint son transpondeur » par « sa trace a cessé d'apparaître dans les données disponibles ». Nous n'avons aucune preuve d'une décision de l'équipage.", image: "ais-05" });
+  post(110, "ais-et-navigabilite", "ormuz_kindi", "تراجع عدد الإشارات الظاهرة على خريطة عامة. هذا لا يعني بالضرورة أن عدد السفن العابرة انخفض أو أن المضيق مغلق.", { translation: "Le nombre de signaux visibles sur une carte publique a baissé. Cela ne signifie pas nécessairement qu'il y a moins de navires qui traversent ni que le détroit est fermé." });
+  post(164, "ais-commentaire-marches", "ormuz_farih", "Le carnet de fret montre de l'incertitude. Il ne dit pas combien de pétroliers ont contourné des sanctions. Ce chiffre circule sans source et sans période.", { image: "ais-06" });
+  post(252, "ais-bilan-provisoire", "ormuz_park", "For now: one contact with an incomplete public track, two visually plausible hulls, no match we can defend. That leaves intent and identity unresolved.", { translation: "À ce stade : un contact dont la trace publique est incomplète, deux coques visuellement plausibles, aucun rapprochement défendable. L'identité et l'intention restent indéterminées.", image: "ais-08" });
+
   post(62, "marchands-inquietude", "ormuz_busaidi", "بعض أهالي البحارة يسألون إن كانت التحذيرات تشمل كل السفن. لا نعرف أكثر مما نشرته الشركات، وننتظر منها معلومات بشأن الطواقم.", { translation: "Des familles de marins se demandent si les alertes concernent tous les navires. Nous n'en savons pas plus que ce que les compagnies ont publié et attendons de leurs nouvelles sur les équipages." });
   post(91, "marchands-rumeur-avis", "ormuz_direct24", "Ça tourne dans les groupes de fret : un « avis général » concernerait tous les navires marchands. Sur la capture, je ne vois pourtant ni date ni service émetteur.", { ...rumor, image: "cote-04" });
   post(97, "marchands-redland", "ormuz_red_presse", "دفتر مطبوعاتی ردلند تأکید می‌کند که ایمنی دریانوردان غیرنظامی باید حفظ شود. تصویری که در شبکه‌های اجتماعی به نام این دفتر منتشر شده، از کانال رسمی ما نیست.", { translation: "Le bureau de presse de REDLAND rappelle que la sécurité des marins civils doit être préservée. La capture diffusée au nom de ce bureau sur les réseaux ne vient pas de son canal officiel.", image: "crise-presse-04" });
@@ -544,9 +571,9 @@
   post(313, "marchands-bilan-ambassade", "ormuz_vallon", "Nous faisons le point avec les familles et les armateurs. Le bilan distingue les incidents confirmés, ceux encore examinés et les affirmations d'origine inconnue.", { image: "crise-presse-08" });
 
   const newsShareMinutes = {
-    "ormuz-onu-crise": 15, "ormuz-omi-dec": 30, "ormuz-f16-iran": 57, "ormuz-oim-route": 69,
+    "ormuz-onu-crise": 15, "ormuz-omi-dec": 5, "ormuz-f16-iran": 57, "ormuz-oim-route": 69,
     "ormuz-navires-lemonde": 87, "ormuz-f16-centcom": 109, "ormuz-eia-dec": 146, "ormuz-oman-singapour": 182,
-    "ormuz-jmic-dec": 80
+    "ormuz-jmic-dec": 5, "ormuz-signaux-lemonde": 12
   };
   const realNews = [
     ["ormuz-omi-dec", "Ormuz : l’OMI actualise son suivi des incidents concernant la navigation commerciale", "Organisation maritime internationale", "https://www.imo.org/en/mediacentre/hottopics/pages/middle-east-strait-of-hormuz.aspx", "2026-12-08", "Ormuz"],
@@ -557,6 +584,7 @@
     ["ormuz-f16-iran", "Crash du F-16 : l’armée iranienne donne sa version, le pilote a été secouru", "Le Monde avec AFP", "https://www.lemonde.fr/international/article/2026/12/05/l-armee-iranienne-affirme-que-le-crash-du-f-16-americain-dont-le-pilote-a-ete-secouru-a-ete-cause-par-un-tir-d-un-autre-avion-de-chasse-americain_6818365_3211.html", "2026-12-05", "Aviation"],
     ["ormuz-navires-lemonde", "Navires marchands à Ormuz : Le Monde examine la version des mines", "Le Monde", "https://www.lemonde.fr/international/article/2026/12/05/dans-le-detroit-d-ormuz-de-plus-en-plus-de-navires-attaques-mais-des-mines-introuvables_6818500_3210.html", "2026-12-05", "Ormuz"],
     ["ormuz-jmic-dec", "Le Centre maritime conjoint attribue plusieurs attaques contre des navires marchands à l’Iran", "Bloomberg", "https://www.bloomberg.com/news/articles/2026-12-08/rising-attacks-outside-hormuz-heap-pressure-on-gulf-oil-and-gas", "2026-12-08", "Ormuz"],
+    ["ormuz-signaux-lemonde", "La crise d’Ormuz a aggravé les perturbations du suivi de la navigation", "Le Monde", "https://www.lemonde.fr/economie/article/2026/05/25/le-brouillage-des-navires-une-menace-mondiale-amplifiee-par-la-crise-du-detroit-d-ormuz_6693597_3234.html", "2026-05-25", "Navigation", true],
     ["ormuz-fao-nov", "Alimentation : l’indice mondial de la FAO a reculé en novembre", "FAO", "https://www.fao.org/newsroom/detail/fao-food-price-index-declines-in-november--led-by-maize-and-sugar-prices/en", "2026-12-04", "Économie mondiale"],
     ["ormuz-oim-route", "Golfe d’Aden : l’OIM documente les traversées de la Corne de l’Afrique vers le Yémen", "Organisation internationale pour les migrations", "https://dtm.iom.int/reports/yemen-flow-monitoring-registry-dashboard-incoming-and-outgoing-migrants-october-2026?close=true", "2026-11-07", "Migrations", true],
     ["ormuz-onu-crise", "Crise d’Ormuz de 2026 : l’ONU alerte sur les effets de l’escalade sur la navigation", "Nations unies", "https://www.un.org/en/node/243975", "2026-05-06", "Crise d’Ormuz de 2026", true]

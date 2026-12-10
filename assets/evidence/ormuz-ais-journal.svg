@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="625" viewBox="0 0 1000 625" role="img" aria-labelledby="titre">
+  <title id="titre">Journal du flux AIS public pour le Nacréole</title>
+  <rect width="1000" height="625" fill="#eef2f4"/>
+  <rect x="34" y="32" width="932" height="561" rx="8" fill="#fff" stroke="#cad6df" stroke-width="2"/>
+  <g font-family="system-ui, sans-serif" fill="#183449">
+    <path d="M56 78h17l8-10 12 23 10-13h19" fill="none" stroke="#176d74" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="144" y="85" fill="#176d74" font-size="21" font-weight="700">VIGIE PÉTROLIÈRE</text>
+    <path d="M56 107h888" stroke="#d7e1e6" stroke-width="2"/>
+    <text x="58" y="158" font-size="36" font-weight="700">Nacréole</text>
+    <text x="59" y="196" font-size="23">Journal des messages reçus · 1 flux AIS public</text>
+    <rect x="60" y="237" width="880" height="207" rx="6" fill="#f3f6f7"/>
+    <path d="M99 349h454" stroke="#18848a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M553 349h345" stroke="#96a5b0" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
+    <g fill="#18848a">
+      <circle cx="127" cy="349" r="8"/>
+      <circle cx="260" cy="349" r="8"/>
+      <circle cx="413" cy="349" r="8"/>
+      <circle cx="553" cy="349" r="10"/>
+    </g>
+    <text x="100" y="301" font-size="21" font-weight="700">Messages présents</text>
+    <text x="604" y="301" font-size="21" font-weight="700">Aucun nouveau message reçu</text>
+    <g fill="#30495c" font-size="18">
+      <text x="100" y="398">−19 min</text>
+      <text x="232" y="398">−13 min</text>
+      <text x="391" y="398">−6 min</text>
+      <text x="514" y="398">Dernier reçu</text>
+    </g>
+    <text x="60" y="493" font-size="21" font-weight="700">Périmètre du relevé : une seule source.</text>
+    <text x="60" y="531" fill="#466176" font-size="20">Les points représentent des messages dans le temps, pas un trajet.</text>
+  </g>
+</svg>
