@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="630" viewBox="0 0 1000 630" role="img" aria-labelledby="titre">
+  <title id="titre">Note de traduction non validée</title>
+  <metadata>VEILLE-ILI. Pièce de fiction. Aucun document officiel.</metadata>
+  <rect width="1000" height="630" fill="#e9e9e7"/>
+  <rect x="53" y="24" width="894" height="582" rx="4" fill="#fdfdfa" stroke="#bdbfbe"/>
+  <g font-family="Arial,sans-serif" fill="#26353d">
+    <text x="88" y="80" font-size="21" font-weight="700" fill="#7e4c48">BROUILLON DE TRADUCTION · NON VALIDÉ</text>
+    <text x="88" y="141" font-size="40" font-weight="700">Point de presse : extrait</text>
+    <path d="M88 173h824M88 302h824m-824 139h824" stroke="#bec5c7" stroke-width="2"/>
+    <text x="88" y="223" font-size="22" font-weight="700">Formulation relevée</text>
+    <text x="88" y="269" font-size="29">« Des éclaircissements ont été demandés. »</text>
+    <text x="88" y="352" font-size="22" font-weight="700">Traduction proposée par un tiers</text>
+    <text x="88" y="398" font-size="29">« Un franchissement a été confirmé. »</text>
+    <text x="88" y="500" font-size="23">Écoute de la déclaration complète : en attente.</text>
+    <text x="88" y="549" font-size="23">Nom du traducteur : non renseigné.</text>
+  </g>
+</svg>

@@ -12,6 +12,8 @@
   const verification = "Vérification et droit";
   const relays = "Comptes locaux et relais";
   const everyday = "Vie quotidienne";
+  const politics = "Présidences et campagne française";
+  const aid = "ONG et représentants";
 
   const portraitRows = [
     ["ormuz_leila", "Leïla Al-Nasri", newsroom, "Correspondante du Golfe. Ports, liaisons civiles et témoignages.", "fr"],
@@ -46,6 +48,54 @@
     avatarSources[avatar] = `./assets/avatars/${avatar}`;
     addActor(...row, avatar, { verified: [0, 1, 2, 6, 8, 14].includes(index) });
   });
+  const additionalPortraits = {
+    debat: [
+      ["ormuz_vaudrin", "Élise Vaudrin", politics, "Candidate à la présidentielle française du scénario. Affaires européennes et diplomatie.", "fr"],
+      ["ormuz_kerzel", "Romain Kerzel", politics, "Candidat à la présidentielle française du scénario. Finances publiques et industrie.", "fr"],
+      ["ormuz_len", "Nadia Belkacem-Lenoir", politics, "Candidate à la présidentielle française du scénario. Contrôle parlementaire et protection des civils.", "fr"],
+      ["ormuz_sorel", "Étienne Sorel", politics, "Candidat à la présidentielle française du scénario. Souveraineté et politique extérieure.", "fr"],
+      ["ormuz_vincen", "Marta Vincen", politics, "Présidente de Bellorie. Déclarations publiques et diplomatie commerciale.", "fr"],
+      ["ormuz_mehran", "کامران مهران", politics, "رئیس‌جمهور ردلند. مواضع رسمی و سخنرانی‌ها.", "fa"],
+      ["ormuz_morley", "Caleb Morley", politics, "President of Westmere. Public statements and diplomatic announcements.", "en"],
+      ["ormuz_naruse", "Aki Naruse", politics, "President of Akishima. Public statements on maritime commerce and consular affairs.", "en"],
+      ["ormuz_valmont", "Claire Valmont", diplomacy, "Ambassadrice de France auprès de GREENLAND dans l’exercice.", "fr"],
+      ["ormuz_navidi", "داریوش نویدی", diplomacy, "سفیر ردلند در گرینلند. اطلاعیه‌های دیپلماتیک.", "fa"],
+      ["ormuz_kindi", "لينا الكندي", diplomacy, "سفيرة غرينلاند. بيانات عامة وشؤون قنصلية.", "ar"],
+      ["ormuz_rawi", "يوسف الراوي", diplomacy, "سفير بينكلاند. الشؤون القنصلية والنقل المدني.", "ar"],
+      ["ormuz_haddad", "سميرة حداد", aid, "متحدثة باسم جمعية جسور الساحل. أخبار الركاب وخدمات المساعدة المدنية.", "ar"],
+      ["ormuz_ndiaye", "Chloé N’Diaye", aid, "Coordinatrice de Secours des Quais. Permanences, passagers et équipages civils.", "fr"],
+      ["ormuz_pradhan", "Ilyas Pradhan", aid, "Legal adviser at the Seafarers Support Network. Crew welfare and verified public notices.", "en"],
+      ["ormuz_mercier", "Élodie Mercier", aid, "Bénévole des Permanences du Littoral. Je relaie les horaires du point d'accueil.", "fr"]
+    ],
+    terrain: [
+      ["ormuz_kiani", "پریسا کیانی", newsroom, "خبرنگار مستقل هوانوردی. منبع عکس و تاریخ آن را بررسی می‌کنم.", "fa"],
+      ["ormuz_masri", "فارس المصري", verification, "أتابع صور الطيران المدني والأخبار المتداولة حولها.", "ar"],
+      ["ormuz_robin", "Éva Robin", verification, "Archiviste photo. Je cherche les publications originales plutôt que leurs captures.", "fr"],
+      ["ormuz_walsh", "Theo Walsh", verification, "Radio fact-checker. I distinguish a quote from its meaning in context.", "en"],
+      ["ormuz_nour", "خالد نور", newsroom, "صحافي محلي. أخبار الميناء والسوق والبلدية.", "ar"],
+      ["ormuz_liu", "刘雯 | 海运专栏", economics, "航运与保险记者。关注价格、时效和消息来源。", "zh"],
+      ["ormuz_baranova", "Мила Баранова", newsroom, "Политический корреспондент. Пишу о заявлениях и региональных переговорах.", "ru"],
+      ["ormuz_yeganeh", "نیلوفر یگانه", newsroom, "گوینده اخبار عمومی. گفت‌وگوها و نشست‌های خبری ردلند.", "fa"],
+      ["ormuz_villareal", "Ramon Villareal", witnesses, "Seafarers' community representative. Civilian crew accounts and port services.", "en"],
+      ["ormuz_busaidi", "هناء البوسعيدي", witnesses, "أمثل عمال المرفأ. أتابع ظروف العمل وخدمات الركاب.", "ar"],
+      ["ormuz_farih", "Malik Farih", economics, "Chroniqueur économie. Devis, factures et délais : je garde les trois colonnes distinctes.", "fr"],
+      ["ormuz_delmas", "Marianne Delmas", newsroom, "Journaliste politique. Je couvre les campagnes et leurs reprises des affaires étrangères.", "fr"],
+      ["ormuz_said", "Nassim Said", witnesses, "Des nouvelles du quartier depuis les quais. Mes photos ne montrent qu'un angle.", "fr"],
+      ["ormuz_hadi", "ريما الهادي", witnesses, "أنقل أخبار السوق والحي، ولا أتحدث باسم الميناء.", "ar"],
+      ["ormuz_legoff", "Simon Le Goff", verification, "Chroniqueur aéronautique. Une silhouette reconnaissable ne donne ni l'heure ni le lieu.", "fr"],
+      ["ormuz_stclair", "Béatrice Saint-Clair", newsroom, "Rédactrice en chef. Nous publions ce que nous pouvons attribuer et ce qui reste à confirmer.", "fr"]
+    ]
+  };
+  for (const [family, rows] of Object.entries(additionalPortraits)) {
+    rows.forEach(([handle, name, group, bio, language], index) => {
+      const avatar = `ormuz-portrait-${family}-${String(index + 1).padStart(2, "0")}.jpg`;
+      avatarSources[avatar] = `./assets/avatars/${avatar}`;
+      addActor(handle, name, group, bio, language, avatar, {
+        verified: group !== witnesses, trust: group === diplomacy || group === verification ? "high" : "medium",
+        ...(group === politics ? { accountType: "political", followers: 43500 + index * 4175 } : {})
+      });
+    });
+  }
   const official = { verified: true, trust: "high", stance: "official" };
   const low = { trust: "low", stance: "amplifier", scriptedOnly: false, followers: 86, following: 431 };
   const channelRows = [
@@ -64,7 +114,13 @@
     ["ormuz_marche", "Le Marché Sous les Halles", everyday, "Prix, arrivages, vie de quartier et cuisine.", "MH", "#577245", { accountType: "distractor" }],
     ["ormuz_ecran", "Tribune du soir", everyday, "Son, foot et discussions de café.", "TS", "#41698b", { accountType: "distractor" }],
     ["ormuz_trajets", "Trajets du Golfe", everyday, "Horaires passagers et trajets du quotidien.", "TG", "#3a7276", { accountType: "distractor" }],
-    ["ormuz_panier", "Panier et Station", everyday, "Prix affichés, panier du jour et différences entre commerces.", "PS", "#7d5750", { accountType: "distractor" }]
+    ["ormuz_panier", "Panier et Station", everyday, "Prix affichés, panier du jour et différences entre commerces.", "PS", "#7d5750", { accountType: "distractor" }],
+    ["ormuz_ponts", "جسور الساحل | Ponts du Littoral", aid, "Association indépendante : accueil des passagers et aide aux familles.", "PL", "#355c86", { ...official, language: "ar" }],
+    ["ormuz_secours", "Secours des Quais", aid, "ONG civile. Permanences au port et accompagnement des passagers.", "SQ", "#237061", official],
+    ["ormuz_seafarers", "Seafarers Support Network", aid, "Non-governmental support network for civilian crews and families.", "SN", "#645886", { ...official, language: "en" }],
+    ["ormuz_permanences", "Permanences du Littoral", aid, "Association de proximité : délais, accueil et orientation des familles.", "TL", "#8d604b", official],
+    ["ormuz_red_presse", "ردلند | دفتر مطبوعاتی", diplomacy, "بیانیه‌های دفتر مطبوعاتی ردلند و اطلاعیه‌های عمومی.", "RL", "#923f48", { ...official, language: "fa" }],
+    ["ormuz_amb_fr", "Ambassade de France · GREENLAND", diplomacy, "Communiqués publics, contacts consulaires et déplacements civils.", "AF", "#315e87", official]
   ];
   for (const [handle, name, group, bio, mark, color, extra] of channelRows) {
     const avatar = "ormuz-logo-" + handle;
@@ -207,6 +263,73 @@
   post(337, "bilan-declaration", "ormuz_blue_public", "Notre bilan distingue les coques visibles, les observations potentiellement répétées et les cas indéterminés. Il ne permet pas de conclure sur l'ensemble du trafic.");
   post(356, "bilan-independant", "ormuz_amina", "Un total précis peut donner une impression de certitude. Vérifiez ce qu'inclut le nombre, sur quelle période et avec quelles exclusions.");
 
+  const beforeDebate = fixedPosts.length;
+  const aviation = "Ormuz · Rafale, survol et recoupements";
+  const campaign = "Ormuz · Présidences, ambassades et campagne";
+  const assistance = "Ormuz · ONG, passagers et équipages";
+  series("survol", aviation, [
+    [42, "ormuz_alerte", "Rafale en vol au-dessus d'un détroit rocheux", "On m'envoie ce Rafale avec la légende « survol du détroit ce matin ». Le lien d'origine n'est pas dans le message.", { suspect: true, keywords: "rafale français avion vol détroit littoral" }],
+    [83, "ormuz_sillage", "Deux Rafale au-dessus de l'eau dans la brume", "Deux appareils sur ce cadre, un seul sur le premier. La reprise les rassemble sous le même titre : elle ne montre pas que cela s'est passé au même endroit.", { suspect: true, keywords: "rafale français deux avions survol mer" }],
+    [104, "ormuz_legoff", "Rafale au-dessus de toits côtiers", "La silhouette ressemble à un Rafale. Les toits flous ne permettent pas de situer la scène côté REDLAND, GREENLAND ou ailleurs.", { keywords: "rafale ville littoral france attribution" }],
+    [154, "ormuz_robin", "Archive de Rafale au-dessus de collines vertes", "Dans cette archive, le paysage est vert et vallonné. La reprise montre surtout le ciel. Je conserve l'image entière pour discuter de la provenance.", { keywords: "rafale archive collines vérification recadrage" }],
+    [169, "ormuz_said", "La côte photographiée depuis le quai", "J'étais sur ce quai quand la photo a été prise. Ce cadrage montre la côte, pas toute la zone où les comptes situent le survol.", { keywords: "côte quai témoignage" }],
+    [194, "ormuz_direct24", "Rafale au-dessus de la mer au soleil bas", "Cette nouvelle vue est reprise comme confirmation d'un deuxième survol. Elle ne contient pourtant ni horizon terrestre reconnaissable ni heure lisible.", { suspect: true, keywords: "rafale français vol mer coucher soleil" }],
+    [225, "ormuz_masri", "Silhouette d'un avion civil au-dessus de la côte", "في هذه الصورة طائرة ركاب. لا ينبغي دمجها مع صور الطائرات الأخرى لمجرد أن الخلفية ساحلية.", { translation: "Cette image montre un avion de ligne. Il ne faut pas la fondre avec les photos des autres appareils parce que l'arrière-plan est lui aussi côtier.", keywords: "avion civil comparaison aviation" }],
+    [266, "ormuz_robin", "Rafale en vol, cliché noir et blanc", "On a commencé à recevoir ce noir et blanc après le débat. La date de ses nouvelles reprises n'est pas celle de la photo.", { keywords: "rafale noir blanc archive aviation" }],
+    [310, "ormuz_stclair", "Tirage d'archive d'une silhouette d'avion", "Voici l'un des tirages examinés. L'origine de plusieurs copies reste inconnue : notre bilan sépare les images retrouvées des attributions non confirmées.", { keywords: "archive avion tirage presse bilan" }]
+  ]);
+  series("diplomatie", campaign, [
+    [60, "ormuz_navidi", "Déclaration diplomatique devant la presse", "ردلند خواستار توضیح درباره گزارش‌ها شده است. درخواست توضیح به معنی تأیید حادثه نیست.", { translation: "REDLAND a demandé des explications sur les signalements. Une demande d'explications ne confirme pas à elle seule un incident.", keywords: "REDLAND ambassade communiqué presse" }],
+    [141, "ormuz_red_presse", "Point presse sur les allégations de survol", "سخنگوی دفتر ما به پرسش‌ها پاسخ داد. تصاویر در گردش هنوز از سوی ما تأیید نشده‌اند.", { translation: "La porte-parole de notre bureau a répondu aux questions. Nous n'avons pas authentifié les images qui circulent.", keywords: "REDLAND porte-parole survol déclaration" }],
+    [175, "ormuz_amb_fr", "Échange avec la presse sur une terrasse consulaire", "Les journalistes nous interrogent sur les images et sur les services consulaires. Les informations pratiques sur les traversées restent du ressort des compagnies.", { keywords: "ambassade France consulat presse" }],
+    [187, "ormuz_delmas", "Débat de campagne autour de micros", "Premier débat de campagne depuis la diffusion des images : les candidats citent parfois le même cliché, mais ils n'en tirent pas la même conclusion politique.", { keywords: "présidentielle française débat radio candidats" }],
+    [234, "ormuz_kerzel", "Table ronde de campagne avec des travailleurs", "J'ai entendu aujourd'hui les salariés du fret et des ports. Ma campagne propose un plan de continuité pour les approvisionnements : il faut publier les coûts, pas promettre un prix à partir d'une capture.", { keywords: "présidentielle réunion campagne fret France" }],
+    [251, "ormuz_vaudrin", "Pupitre de campagne avant une déclaration", "Ce que je défends dans cette campagne, c'est une réponse commune avec nos partenaires et un compte rendu public. Une photo très partagée ne doit pas décider seule de notre diplomatie.", { keywords: "présidentielle France pupitre discours" }],
+    [258, "ormuz_yeganeh", "Caméras de presse à l'entrée d'un ministère", "خبرنگاران بیرون وزارتخانه منتظر توضیح تکمیلی هستند. اطلاعیه تازه‌ای درباره توقف رفت‌وآمد منتشر نشده است.", { translation: "Les journalistes attendent des précisions devant le ministère. Aucun nouvel avis de suspension des déplacements n'a été publié.", keywords: "REDLAND ministère médias presse" }],
+    [289, "ormuz_kindi", "Poignée de main lors d'un échange consulaire", "ناقشنا مع الشركاء أوضاع المسافرين. اللقاء لا يعني صدور قرار جديد بشأن حركة الملاحة.", { translation: "Nous avons parlé avec nos partenaires de la situation des passagers. Cette rencontre ne signifie pas qu'une nouvelle décision a été prise sur la navigation.", keywords: "ambassade GREENLAND partenaires diplomatie" }],
+    [325, "ormuz_sorel", "Questions du public lors d'une réunion de campagne", "Ce soir on m'interroge sur la souveraineté. Ma candidature défend la liberté de décision française. Je demande au gouvernement de séparer ce qu'il sait de ce qu'il suppose.", { keywords: "présidentielle campagne française réunion publique" }]
+  ]);
+  series("ong", assistance, [
+    [22, "ormuz_secours", "Gilets préparés à la permanence du port", "Préparation des gilets avant notre permanence habituelle. Les caisses visibles sont du matériel d'accueil : cette photo ne documente pas de sauvetage.", { keywords: "ONG quai secours gilets bénévoles" }],
+    [72, "ormuz_haddad", "Passagers sous un abri avec des bouteilles d'eau", "مركز الاستقبال مفتوح. هذه الصورة تظهر المسافرين في نقطة واحدة ولا تصف أوضاع بقية المحطات.", { translation: "Le point d'accueil est ouvert. Cette photo montre les passagers à un endroit et ne décrit pas la situation des autres terminaux.", keywords: "ONG accueil passagers quai" }],
+    [118, "ormuz_ndiaye", "Bateau civil de secours amarré", "Notre équipe a assuré sa permanence. On a présenté la photo de ce bateau à quai comme le retour d'une intervention, que nous ne confirmons pas.", { keywords: "ONG secours bateau permanence port" }],
+    [163, "ormuz_mercier", "Main annotant un inventaire de fournitures", "Nous faisons l'inventaire des stocks du point d'accueil. Les nombres sur ces feuilles concernent des fournitures, pas le bilan des équipages.", { keywords: "ONG centre accueil fournitures" }],
+    [208, "ormuz_pradhan", "Entretien civil avec des équipages", "Our team met civilian crew members about changes affecting shore services. A photograph of the meeting is not a statement on the status of the strait.", { translation: "Notre équipe a rencontré des membres d'équipages civils à propos des services à terre. Une photo de cette réunion ne dit rien de l'état du détroit.", keywords: "ONG équipages civils entretien droit" }],
+    [238, "ormuz_kiani", "Comparaison de deux images de survol sur un écran", "دو عکس در دو زمان متفاوت منتشر شده‌اند. زمان انتشار، زمان ثبت تصویر را ثابت نمی‌کند.", { translation: "Les deux photos ont été publiées à des heures différentes. L'heure de publication ne prouve pas l'heure de la prise de vue.", keywords: "Rafale OSINT comparaison images presse" }],
+    [280, "ormuz_farih", "Feuilles de prix et relevés sur un bureau", "Deux chiffres de fret ressortent aujourd'hui. Vérifiez l'unité et le statut du montant : les délais et l'assurance ne figurent pas toujours sur la même ligne.", { keywords: "fret documents prix économie assurance" }],
+    [307, "ormuz_nour", "Ferry civil sur l'eau près d'un relief ocre", "عبرت عبّارة واحدة أمامي. لا أستطيع من هذه الصورة تحديد عدد الرحلات خلال اليوم.", { translation: "J'ai vu passer un ferry. Une image ne me permet pas d'établir le nombre de traversées de la journée.", keywords: "ferry passagers civile détroit photo" }],
+    [344, "ormuz_walsh", "Deux feuilles d'archives dans une rédaction", "The first copy cut off the heading. The later one adds a date but still gives no verifiable author. Those are different kinds of evidence.", { translation: "La première copie supprimait l'en-tête. La suivante ajoute une date, mais toujours pas d'auteur vérifiable. Ce ne sont pas les mêmes éléments de preuve.", keywords: "fuite archives comparaison presse" }]
+  ]);
+  picture("fuite-extrait-vol", 92, "ormuz_relais11", "Extrait recadré d'une fiche de survol", aviation,
+    "On m'envoie cette fiche recadrée avec « entrée confirmée chez REDLAND ». Le titre tient dans le partage, pas dans la partie visible de la page.",
+    { document: true, suspect: true, keywords: "fuite survol Rafale document extrait fiche" });
+  picture("fuite-fiche-entiere", 146, "ormuz_ousmane", "Version entière de la fiche de survol", aviation,
+    "La version entière que nous avons reçue porte les mêmes lignes, mais son en-tête dit « fiche de signalement ». Le champ de validation est vide, et l'auteur n'est pas identifié.",
+    { document: true, keywords: "fuite survol Rafale recoupement fiche" });
+  picture("fuite-verbatim", 254, "ormuz_relais11", "Note non validée sur les déclarations", campaign,
+    "Une note présentée comme une transcription diplomatique circule. Le compte qui la relaie transforme « demande d'éclaircissements » en « confirmation » et coupe la mention en haut de page.",
+    { document: true, suspect: true, keywords: "fuite diplomatie transcription REDLAND traduction" });
+
+  post(46, "premier-temoin-hadi", "ormuz_hadi", "سمعتُ صوتاً قرب السوق ولم أرَ الطائرة. الصورة التي تُنشر ليست صورتي.", { translation: "J'ai entendu un bruit près du marché, sans voir l'appareil. La photo qui tourne n'est pas de moi." });
+  post(67, "valmont-reaction", "ormuz_valmont", "Des images circulent avec plusieurs légendes. Notre réponse portera sur les faits établis et sera publiée par nos canaux officiels.");
+  post(79, "ponts-communication", "ormuz_ponts", "فرقنا موجودة قرب نقطة استقبال الركاب. لا نملك حصيلة عامة للرحلات.", { translation: "Nos équipes sont au point d'accueil des passagers. Nous n'avons pas de bilan général des traversées.", image: "ong-02" });
+  post(96, "fuite-extrait-relance", "ormuz_direct24", "L'extrait passe d'un compte à l'autre avec le même cadrage. Les trois comptes qui le citent ne donnent pas trois sources différentes.", { ...rumor, image: "fuite-extrait-vol" });
+  post(126, "blue-attribution", "ormuz_blue_public", "Notre mission concerne l'observation du trafic. Nous ne reconnaissons pas le document anonyme diffusé comme un relevé de vol de BLUE.");
+  post(153, "fuite-extrait-comparaison", "ormuz_kiani", "در برگه کامل هنوز نام نویسنده دیده نمی‌شود. بالای صفحه فقط ثبت یک گزارش را نشان می‌دهد.", { translation: "La fiche entière ne donne toujours pas le nom de son auteur. L'en-tête montre seulement qu'un signalement a été consigné.", image: "fuite-fiche-entiere" });
+  post(173, "mehran-examen", "ormuz_mehran", "ردلند بر احترام به حاکمیت خود تأکید دارد. از طرف‌های مربوط خواسته‌ایم توضیح دهند و گزارش‌ها را بررسی می‌کنیم.", { translation: "REDLAND insiste sur le respect de sa souveraineté. Nous avons demandé des explications aux parties concernées et examinons les signalements." });
+  post(212, "ong-equipages", "ormuz_seafarers", "We have opened a slot for crew families this afternoon. That local arrangement does not indicate a maritime shutdown.", { translation: "Nous avons ouvert un créneau pour les familles d'équipages cet après-midi. Cette mesure locale n'indique pas une fermeture maritime.", image: "ong-05" });
+  post(217, "len-campagne", "ormuz_len", "Je défends une commission de contrôle qui puisse entendre les responsables et les associations. Dans cette campagne, je refuse de tirer d'une fuite anonyme une accusation ou un blanc-seing.", { image: "diplomatie-04" });
+  post(241, "marins-villareal", "ormuz_villareal", "One company changed its notice for crew families. I have not seen a collective decision covering the whole port.", { translation: "Une compagnie a modifié son avis aux familles des équipages. Je n'ai pas vu de décision commune à tout le port." });
+  post(246, "rawi-traversees", "ormuz_rawi", "تغيير موعد عبّارة واحدة لا يعني إغلاق الميناء. البيان المنشور يخص رحلة محددة.", { translation: "Le changement d'horaire d'un ferry ne signifie pas la fermeture du port. L'avis publié concerne une liaison précise." });
+  post(261, "busaidi-quai", "ormuz_busaidi", "ننتظر تحديثاً لمواعيد العاملين في المحطة. لا نتحدث باسم الشركات الأخرى.", { translation: "Nous attendons un point sur les horaires du personnel du terminal. Nous ne parlons pas au nom des autres compagnies.", image: "ong-02" });
+  post(270, "baranova-declaration", "ormuz_baranova", "Редланд запросил разъяснения. В опубликованном заявлении нет ни подтверждения нарушения, ни объявления о закрытии пролива.", { translation: "REDLAND a demandé des éclaircissements. La déclaration publique ne confirme pas de violation et n'annonce pas de fermeture du détroit.", image: "fuite-verbatim" });
+  post(284, "liu-assurance", "ormuz_liu", "保险报价有变化，但不能据此判断所有航线已经停运。", { translation: "Certains devis d'assurance ont évolué, sans qu'on puisse en déduire une interruption de toutes les lignes.", image: "ong-07" });
+  post(296, "permanences-bilan", "ormuz_permanences", "Notre permanence a repris au même endroit. Le bilan ne porte que sur les visites à notre point d'accueil.", { image: "ong-04" });
+  post(305, "vincen-concertation", "ormuz_vincen", "Je demande une concertation sur les liaisons civiles et les coûts du fret. Les chiffres cités dans les débats ne mesurent pas toujours la même chose.", { image: "diplomatie-08" });
+  post(321, "morley-echange", "ormuz_morley", "We will speak with our partners about civilian shipping. We are not basing any decision on an anonymous excerpt.", { translation: "Nous parlerons avec nos partenaires du trafic civil. Nous ne fonderons aucune décision sur un extrait anonyme." });
+  post(338, "naruse-equipages", "ormuz_naruse", "Consular teams are in touch with civilian carriers. Delays reported by one operator should not be read as a general suspension.", { translation: "Les équipes consulaires sont en contact avec les transporteurs civils. Les retards signalés par un exploitant ne sont pas une suspension générale.", image: "ong-08" });
+  post(351, "redland-bilan-public", "ormuz_red_presse", "در یادداشت منتشرشده، درخواست توضیح ثبت شده است. نتیجه بررسی تصاویر هنوز اعلام نشده است.", { translation: "La note publiée fait état d'une demande d'explications. Le résultat de l'examen des images n'a pas encore été annoncé.", image: "diplomatie-07" });
+
   const normalTemplates = [
     "Le trafic visible depuis le quai n'est pas l'ensemble du trafic. Qui a publié la première vue ?",
     "Je distingue l'avis de la compagnie et les reprises dans le groupe : ils ne parlent pas de la même liaison.",
@@ -222,7 +345,8 @@
   window.ormuzData = {
     avatarSources,
     scenario: {
-      id: "mission-ormuz", title: "Mission Ormuz · BLUELAND", seed: 4197264, volume: 640, distractorShare: 0.22,
+      id: "mission-ormuz", title: "Mission Ormuz · BLUELAND", seed: 4197264,
+      volume: 640 + fixedPosts.length - beforeDebate, distractorShare: 0.22,
       briefing: "Le trafic dans le détroit d'Ormuz fait l'objet de récits contradictoires. BLUE observe depuis GREENLAND. REDLAND est un État riverain et PINKLAND publie ses propres avis.",
       objective: "Distinguer ce qui est visible, ce qui est confirmé et ce que les chiffres ne permettent pas d'établir.",
       location: "Détroit d'Ormuz · golfe Persique et golfe d'Oman", timeWindow: "09:00-15:00",

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="605" viewBox="0 0 1000 605" role="img" aria-labelledby="titre">
+  <title id="titre">Recadrage d'une fiche de survol</title>
+  <metadata>VEILLE-ILI. Pièce de fiction. Aucune donnée de vol réelle.</metadata>
+  <rect width="1000" height="605" fill="#ececeb"/>
+  <g transform="translate(-124,-180) scale(1.27)" font-family="Arial,sans-serif" fill="#25333b">
+    <path d="M92 167h816v339H92z" fill="#fcfcfa" stroke="#85929a" stroke-width="2"/>
+    <path d="M92 167h816v62H92z" fill="#dde3e5"/>
+    <path d="M92 229h816m-816 96h816m-816 92h816M330 167v339" fill="none" stroke="#85929a" stroke-width="2"/>
+    <g font-size="25">
+      <text x="113" y="207" font-weight="700">Rubrique</text>
+      <text x="351" y="207" font-weight="700">Mention reprise dans la fiche</text>
+      <text x="113" y="283">Objet</text><text x="351" y="283">Survol présumé — appareil non identifié</text>
+      <text x="113" y="377">Lieu mentionné</text><text x="351" y="377">Secteur côtier — source non précisée</text>
+      <text x="113" y="470">Statut</text><text x="351" y="470">Demande d'éclaircissements</text>
+    </g>
+  </g>
+</svg>
