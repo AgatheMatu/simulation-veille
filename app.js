@@ -40124,6 +40124,12 @@ function updateSimulationUi(forceRender = false) {
   const clockLabel = formatSimulationClock(seconds);
   const awaitingSecondPhase = simulationClock.status === "ended" && phaseEnded && !hasSinglePhase() && simulationClock.phase === 1;
   if (els.simulationClock) els.simulationClock.textContent = clockLabel;
+  if (els.pauseSimulation) els.pauseSimulation.disabled = simulationClock.status !== "running";
+  if (els.resumeSimulation) {
+    els.resumeSimulation.disabled = simulationClock.status === "running" || (phaseEnded && !awaitingSecondPhase);
+    els.resumeSimulation.textContent = awaitingSecondPhase ? "Lancer le temps 2"
+      : simulationClock.status === "waiting" ? "Lancer" : "Reprendre";
+  }
   if (els.simulationSpeed && els.simulationSpeed.value !== String(simulationClock.speed)) {
     els.simulationSpeed.value = String(simulationClock.speed);
   }
@@ -40132,7 +40138,8 @@ function updateSimulationUi(forceRender = false) {
       waiting: "En attente de lancement",
       running: "Simulation en cours",
       paused: "Simulation en pause",
-      ended: awaitingSecondPhase ? "Temps 1 terminé · Temps 2 à lancer" : "Simulation terminée"
+      ended: awaitingSecondPhase ? "Temps 1 terminé · Temps 2 à lancer"
+        : phaseEnded ? "Simulation terminée" : "Simulation arrêtée · Reprise possible"
     }[simulationClock.status] || "En attente";
   }
   const connection = els.liveClassStatus?.dataset.kind;
@@ -40194,8 +40201,29 @@ async function pauseSimulation() {
 }
 
 async function resumeSimulation() {
-  if (simulationClock.status !== "paused") return;
-  setSimulationPosition("running", simulationClock.baseSeconds);
+  const scenarioId = state.scenario?.id;
+  if (!isTeacherPage() || !scenarioId || simulationClock.status === "running") return;
+  const phase = simulationClock.phase;
+  const seconds = simulationElapsedSeconds();
+  if (seconds >= phaseBounds(phase).end) {
+    if (!hasSinglePhase() && phase === 1) await startLocalSession(2);
+    return;
+  }
+  if (simulationClock.status === "waiting") {
+    await startLocalSession(phase);
+    return;
+  }
+  if (!liveSync.enabled && liveSync.mode === "shared" && liveSync.room
+      && liveSync.scenarioId === scenarioId && !isStandingFeed(liveSync.room)
+      && liveSync.expiresAt > Date.now()) {
+    liveSync.enabled = true;
+    saveLiveConfig();
+  } else if (!liveSync.enabled && window.location.protocol === "https:") {
+    await prepareTeacherFeed();
+  }
+  if (state.scenario?.id !== scenarioId) return;
+  setSimulationPosition("running", seconds, phase);
+  if (liveSync.enabled) setLiveStatus("connected", standingFeedStatus());
   await syncSimulationMeta();
 }
 
@@ -40485,11 +40513,12 @@ async function publishSharedEvent(type, payload) {
     body: envelope,
     signal: AbortSignal.timeout(12000)
   });
+  const retryable = type === "post" || type === "meta";
   let response = await send().catch((error) => {
-    if (type !== "post" || (error.name !== "TimeoutError" && error.name !== "TypeError")) throw error;
+    if (!retryable || (error.name !== "TimeoutError" && error.name !== "TypeError")) throw error;
     return null;
   });
-  if (type === "post" && (!response || [502, 503, 504].includes(response.status))) {
+  if (retryable && (!response || [502, 503, 504].includes(response.status))) {
     await new Promise((resolve) => setTimeout(resolve, 750));
     if (!liveSync.enabled || liveSync.room !== room) throw new Error("La séance a changé pendant l'envoi.");
     response = await send();
@@ -41004,8 +41033,9 @@ async function startLocalSession(phase = 1) {
 }
 
 async function stopLiveSession() {
-  const keepSharing = liveSync.enabled && isStandingFeed(liveSync.room);
-  if (liveSync.enabled) {
+  const wasSharing = liveSync.enabled;
+  const keepSharing = wasSharing && isStandingFeed(liveSync.room);
+  if (wasSharing) {
     setSimulationPosition("ended", simulationElapsedSeconds());
     const stoppedMeta = { active: false, updatedAt: new Date().toISOString(), ...simulationMetaPayload() };
     try {
@@ -41019,6 +41049,7 @@ async function stopLiveSession() {
     setLiveStatus("connected", standingFeedStatus());
     return;
   }
+  if (wasSharing && simulationClock.status !== "ended") return;
   liveSync.enabled = false;
   if (simulationClock.status !== "ended") setSimulationPosition("ended", simulationElapsedSeconds());
   window.clearTimeout(liveSync.timer);

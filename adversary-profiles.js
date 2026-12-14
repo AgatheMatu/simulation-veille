@@ -39,6 +39,10 @@
   };
   const palettes = { redland: ["#281b21", "#da836c"], m4: ["#202734", "#d9b36f"], ormuz: ["#193134", "#a9d2c8"] };
   const sourceRoles = { 2: "Groupe terroriste (scénario)", 4: "Porte-parole de groupe armé", 8: "Relais affilié" };
+  const dryPortraits = {
+    redland: { 4: "opposition-terrain-02.jpg", 8: "opposition-terrain-01.jpg" },
+    ormuz: { 4: "opposition-terrain-04.jpg", 8: "opposition-terrain-03.jpg" }
+  };
   const channelMarks = {
     2: '<path d="M36 116V47l44-19 44 19v69l-44 20z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M48 102 66 66l12 12 14-30 20 54H93l-7-13-8 15H65l-2-9-5 7z" fill="currentColor"/>',
     4: '<path d="m80 23 50 56-50 58-50-58z" fill="none" stroke="currentColor" stroke-width="4"/><path d="m58 47 45 12-19 22 17 10-28 25-11-28 15-15z" fill="currentColor"/>'
@@ -55,9 +59,9 @@
     id, rows.map(([slug, name, language, bio, composeTone, ...composeDrafts], index) => ({
       handle: `@${prefix}_opposition_${slug}`, name, language, bio, composeTone, composeDrafts,
       composeRole: sourceRoles[index] || "",
-      avatar: index === 8 ? `${prefix}-portrait-opposition-masque-01.jpg`
-        : `${prefix}-portrait-opposition-${String(index + 1).padStart(2, "0")}.${channelMarks[index] ? "svg" : "jpg"}`,
-      avatarArtwork: channelAvatar(prefix, index),
+      avatar: dryPortraits[prefix]?.[index] || (index === 8 ? `${prefix}-portrait-opposition-masque-01.jpg`
+        : `${prefix}-portrait-opposition-${String(index + 1).padStart(2, "0")}.${channelMarks[index] ? "svg" : "jpg"}`),
+      avatarArtwork: dryPortraits[prefix]?.[index] ? "" : channelAvatar(prefix, index),
       composeGroup: "Méchants", teacherOnly: true, scriptedOnly: true,
       trust: "low", stance: "opposition", followers: 60 + (index * 583) % 4400, following: 115 + index * 12
     }))
