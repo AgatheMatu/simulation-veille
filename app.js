@@ -34540,6 +34540,11 @@ if (ormuzData?.scenario) {
   }
   builtInScenarios.push(ormuzData.scenario);
 }
+for (const scenario of builtInScenarios) {
+  const opposition = window.adversaryProfiles?.[scenario.id] || [];
+  scenario.actors.push(...opposition);
+  for (const actor of opposition) avatarAssets[actor.avatar] = actor.avatarArtwork || `./assets/avatars/${actor.avatar}`;
+}
 for (let index = 127; index <= 136; index += 1) {
   const asset = `deir-ez-zor-convoi-francais_${index}.jpg`;
   evidenceAssets[asset] = `./assets/evidence/${asset}`;
@@ -38417,17 +38422,86 @@ function renderComments(post) {
   `;
 }
 
+const openPostTranslations = new Set();
+const automaticPostTranslations = new Map();
+
+function offeredPostTranslation(post) {
+  const text = isTeacherPage() || !post.teacherCreated
+    ? post.translation || post.studentTranslation : post.studentTranslation;
+  return typeof text === "string" ? text.trim().slice(0, 1040) : "";
+}
+
+function postTranslationText(post) {
+  const automatic = automaticPostTranslations.get(post.id);
+  return offeredPostTranslation(post) || automatic?.text || automatic?.status || "";
+}
+
 function renderPostTranslation(post) {
-  if (!isTeacherPage() || !post.translation || !post.language || post.language === "fr") return "";
-  const sourceLanguage = post.language === post.actor?.language
-    ? accountLanguageLabel(post.actor) : accountLanguageLabel({ language: post.language });
+  const language = post.language || post.actor?.language;
+  if (!language || language === "fr") return "";
+  const open = openPostTranslations.has(post.id);
   return `
-    <button type="button" class="translate-post-button" data-action="translate-post" aria-expanded="false">Voir la traduction</button>
-    <div class="post-translation" lang="fr" hidden>
-      <span>Traduction française · ${escapeHtml(sourceLanguage)}</span>
-      <p>${linkify(escapeHtml(post.translation))}</p>
+    <button type="button" class="translate-post-button" data-action="translate-post" aria-expanded="${open}">${open ? "Masquer la traduction" : "Traduction"}</button>
+    <div class="post-translation" lang="fr"${open ? "" : " hidden"}>
+      <p aria-live="polite">${open ? linkify(escapeHtml(postTranslationText(post))) : ""}</p>
     </div>
   `;
+}
+
+function updatePostTranslationView(post) {
+  const article = [...els.feed.querySelectorAll(".post")].find((item) => item.dataset.postId === post.id);
+  const button = article?.querySelector('[data-action="translate-post"]');
+  const panel = article?.querySelector(".post-translation");
+  if (!button || !panel) return;
+  const open = openPostTranslations.has(post.id);
+  panel.hidden = !open;
+  button.setAttribute("aria-expanded", String(open));
+  button.textContent = open ? "Masquer la traduction" : "Traduction";
+  panel.querySelector("p").innerHTML = open ? linkify(escapeHtml(postTranslationText(post))) : "";
+}
+
+async function translatePublishedText(content, language) {
+  if (typeof globalThis.Translator?.create === "function") {
+    try {
+      const translator = await globalThis.Translator.create({ sourceLanguage: language, targetLanguage: "fr" });
+      try {
+        return await translator.translate(content);
+      } finally {
+        translator.destroy?.();
+      }
+    } catch (error) {
+      if (!canUseComposeFallback(language)) throw error;
+    }
+  }
+  if (!canUseComposeFallback(language)) throw new Error("Traduction indisponible.");
+  const engine = await loadLocalTranslationEngine();
+  const result = await engine.translate({ from: language, to: "fr", text: content, html: false });
+  return result.target.text;
+}
+
+async function togglePostTranslation(postId) {
+  const post = state.posts.find((item) => item.id === postId);
+  if (!post) return;
+  if (openPostTranslations.delete(postId)) {
+    updatePostTranslationView(post);
+    return;
+  }
+  openPostTranslations.add(postId);
+  const cached = automaticPostTranslations.get(postId);
+  if (offeredPostTranslation(post) || cached?.loading || cached?.text) {
+    updatePostTranslationView(post);
+    return;
+  }
+  automaticPostTranslations.set(postId, { loading: true, status: "Traduction en cours…" });
+  updatePostTranslationView(post);
+  try {
+    const text = (await translatePublishedText(post.content, post.language || post.actor?.language)).trim();
+    if (!text) throw new Error("Traduction vide.");
+    automaticPostTranslations.set(postId, { text });
+  } catch (error) {
+    automaticPostTranslations.set(postId, { status: "Traduction automatique indisponible sur cet appareil." });
+  }
+  updatePostTranslationView(post);
 }
 
 function renderPostArticle(article, open) {
@@ -38631,6 +38705,10 @@ function loadScenario(id) {
   const selectable = state.scenarios.filter(isSelectableScenario);
   const scenario = selectable.find((item) => item.id === id) || selectable[0];
   if (!scenario) return;
+  if (state.scenario?.id !== scenario.id) {
+    openPostTranslations.clear();
+    automaticPostTranslations.clear();
+  }
   state.scenario = structuredClone(scenario);
   if (els.scenarioSelect) els.scenarioSelect.value = scenario.id;
   updateStudentPageLink();
@@ -39752,6 +39830,7 @@ function serializeTeacherPost(post) {
     language: post.language || post.actor.language || "fr",
     translation: post.translation || "",
     translationLanguage: post.translationLanguage || "fr",
+    ...(post.studentTranslation ? { studentTranslation: post.studentTranslation } : {}),
     suspect: Boolean(post.suspect),
     reason: post.reason || "",
     likes: Number(post.likes) || 0,
@@ -41147,8 +41226,9 @@ function ensureComposeLanguageControls() {
     els.composeTranslation = document.querySelector("#composeTranslation");
   }
   if (els.composeLanguage) {
-    els.composeLanguage.innerHTML = '<option value="" selected>Langue du compte par défaut</option>'
-      + Object.entries(composeLanguages).map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
+    els.composeLanguage.innerHTML = Object.entries(composeLanguages)
+      .map(([code, label]) => `<option value="${code}">${label}</option>`).join("");
+    els.composeLanguage.value = "fr";
   }
 }
 
@@ -41156,13 +41236,9 @@ function selectedComposeActor() {
   return state.scenario?.actors.find((actor) => actor.handle === els.composeActorSelect?.value && !actor.readOnly);
 }
 
-function composeAccountLanguage(actor) {
-  return Object.hasOwn(composeLanguages, actor?.language) ? actor.language : "fr";
-}
-
-function effectiveComposeLanguage(actor) {
+function effectiveComposeLanguage() {
   const selected = els.composeLanguage?.value;
-  return Object.hasOwn(composeLanguages, selected) ? selected : composeAccountLanguage(actor);
+  return Object.hasOwn(composeLanguages, selected) ? selected : "fr";
 }
 
 function composeSuspect(actor) {
@@ -41231,12 +41307,8 @@ function updateComposePreview(src = "") {
 }
 
 function setComposeLanguage(language) {
-  if (els.composeLanguage) els.composeLanguage.value = Object.hasOwn(composeLanguages, language) ? language : "";
-  const actor = selectedComposeActor();
-  const accountLanguage = composeAccountLanguage(actor);
-  const active = effectiveComposeLanguage(actor);
-  const autoOption = els.composeLanguage?.options[0];
-  if (autoOption) autoOption.textContent = `Automatique : ${composeLanguages[accountLanguage]}`;
+  if (els.composeLanguage) els.composeLanguage.value = Object.hasOwn(composeLanguages, language) ? language : "fr";
+  const active = effectiveComposeLanguage();
   if (els.composeTranslationField) els.composeTranslationField.hidden = active === "fr";
   const label = document.querySelector("#composeTranslationLabel");
   if (label) label.textContent = `Texte publié · ${composeLanguages[active]}`;
@@ -41274,14 +41346,18 @@ function canUseComposeFallback(language) {
       || (composeExtendedFallbackLanguages.has(language) && typeof DecompressionStream === "function"));
 }
 
-async function composeFallbackTranslator(language) {
+function loadLocalTranslationEngine() {
   composeFallbackEngine ||= import("./assets/translation/teacher-translator.js?v=20261207g")
     .then(({ createTeacherTranslator }) => createTeacherTranslator())
     .catch((error) => {
       composeFallbackEngine = null;
       throw error;
     });
-  const engine = await composeFallbackEngine;
+  return composeFallbackEngine;
+}
+
+async function composeFallbackTranslator(language) {
+  const engine = await loadLocalTranslationEngine();
   return {
     async translate(text, { signal } = {}) {
       const result = await engine.translate({ from: "fr", to: language, text, html: false }, { signal });
@@ -41321,7 +41397,7 @@ function composeTranslatorFor(language, useNative) {
 
 function queueComposeTranslation({ retry = false, immediate = false } = {}) {
   const revision = cancelComposeTranslation();
-  const language = effectiveComposeLanguage(selectedComposeActor());
+  const language = effectiveComposeLanguage();
   const source = els.composeText?.value.trim();
   if (!els.composeTranslation) return;
   els.composeTranslation.value = "";
@@ -41372,6 +41448,23 @@ function queueComposeTranslation({ retry = false, immediate = false } = {}) {
   }, retry || immediate ? 0 : 350);
 }
 
+function renderComposeActorTone() {
+  const note = document.querySelector("#composeActorTone");
+  if (!note) return;
+  const actor = selectedComposeActor();
+  const tone = actor?.composeTone;
+  note.hidden = !tone;
+  note.textContent = tone || "";
+  const preview = document.querySelector("#composeActorPreview");
+  if (preview) {
+    preview.hidden = !tone;
+    const image = preview.querySelector("img");
+    const avatar = tone ? avatarAssetFor(actor) : null;
+    if (avatar) image.src = avatar.src;
+    else image.removeAttribute("src");
+  }
+}
+
 function openPostComposer() {
   if (!isTeacherPage() || !state.scenario || !els.composeDialog) return;
   const actors = state.scenario.actors.filter((actor) => !actor.readOnly);
@@ -41388,6 +41481,7 @@ function openPostComposer() {
     ${entries.map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`).join("")}
   </optgroup>`).join("");
   if (actors.length) els.composeActorSelect.value = actors[0].handle;
+  renderComposeActorTone();
   els.composeMediaSelect.value = "";
   if (els.composeMediaSearch) els.composeMediaSearch.value = "";
   renderComposeMediaOptions();
@@ -41396,7 +41490,9 @@ function openPostComposer() {
   cancelComposeTranslation();
   showComposeTranslationStatus();
   state.composePostId = "";
-  setComposeLanguage("");
+  setComposeLanguage("fr");
+  const share = document.querySelector("#composeShareTranslation");
+  if (share) share.checked = true;
   els.composeUpload.value = "";
   state.composeVisual = null;
   updateComposePreview();
@@ -41448,6 +41544,11 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
   const scenario = state.scenario;
   const redland = scenario.id === STUDENT_SCENARIO_ID;
   if (!Object.hasOwn(composeLanguages, language)) return null;
+  if (actor.composeDrafts?.length) {
+    const previousFrench = els.composeText?.value || previousContent;
+    const alternatives = actor.composeDrafts.filter((draft) => draft !== previousFrench);
+    return { language: "fr", content: pick(alternatives.length ? alternatives : actor.composeDrafts, random) };
+  }
   if (usesStagedMedia(scenario)) {
     const minute = simulationElapsedSeconds() / 60;
     const profileDrafts = scenario.fixedPosts.filter((post) => post.actor === actor.handle && post.minute <= minute
@@ -41523,7 +41624,7 @@ function generateComposeText() {
     els.composeActorSelect?.focus();
     return false;
   }
-  const language = effectiveComposeLanguage(actor);
+  const language = effectiveComposeLanguage();
   const random = mulberry32(hashSeed(`${state.scenario.id}:${actor.handle}:${Date.now()}`));
   const previous = language === "fr" ? els.composeText.value : els.composeTranslation.value;
   const draft = selectComposeDraft(actor, language, composeSelectedMedia(), random, previous);
@@ -41658,7 +41759,7 @@ async function publishComposePost() {
     els.composeActorSelect?.focus();
     return;
   }
-  const language = effectiveComposeLanguage(actor);
+  const language = effectiveComposeLanguage();
   const french = els.composeText?.value.trim();
   if (!french) {
     if (status) status.textContent = "Rédigez ou générez un message avant de publier.";
@@ -41698,6 +41799,7 @@ async function publishComposePost() {
       content,
       language,
       translation: language === "fr" ? "" : french,
+      studentTranslation: language !== "fr" && document.querySelector("#composeShareTranslation")?.checked ? french : "",
       suspect,
       reason: "Publication créée en direct par l'enseignant.",
       likes: 4 + Math.floor(Math.random() * 15),
@@ -41781,9 +41883,7 @@ function bindEvents() {
   if (els.composePostBtn) els.composePostBtn.addEventListener("click", openPostComposer);
   if (els.generateComposeText) els.generateComposeText.addEventListener("click", generateComposeText);
   if (els.generateComposeVisual) els.generateComposeVisual.addEventListener("click", proposeComposeVisual);
-  if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", () => {
-    setComposeLanguage(els.composeLanguage?.value);
-  });
+  if (els.composeActorSelect) els.composeActorSelect.addEventListener("change", renderComposeActorTone);
   if (els.composeLanguage) els.composeLanguage.addEventListener("change", () => {
     setComposeLanguage(els.composeLanguage.value);
   });
@@ -41791,7 +41891,7 @@ function bindEvents() {
   if (els.composeTranslation) els.composeTranslation.addEventListener("input", () => {
     cancelComposeTranslation();
     const translated = Boolean(els.composeTranslation.value.trim());
-    const language = effectiveComposeLanguage(selectedComposeActor());
+    const language = effectiveComposeLanguage();
     showComposeTranslationStatus(translated ? "Traduction modifiée" : "",
       !translated && Boolean(els.composeText?.value.trim())
       && (typeof globalThis.Translator?.create === "function" || canUseComposeFallback(language)));
@@ -41830,14 +41930,7 @@ function bindEvents() {
     if (button.dataset.action === "flag") toggleFlag(post.dataset.postId);
     if (button.dataset.action === "annotate") openAnnotation(post.dataset.postId);
     if (button.dataset.action === "delete-teacher") deleteTeacherPost(post.dataset.postId);
-    if (button.dataset.action === "translate-post") {
-      const translation = post.querySelector(".post-translation");
-      if (translation) {
-        translation.hidden = !translation.hidden;
-        button.setAttribute("aria-expanded", String(!translation.hidden));
-        button.textContent = translation.hidden ? "Voir la traduction" : "Masquer la traduction";
-      }
-    }
+    if (button.dataset.action === "translate-post") void togglePostTranslation(post.dataset.postId);
   });
   if (els.clearFlags) els.clearFlags.addEventListener("click", () => {
     state.flags.clear();

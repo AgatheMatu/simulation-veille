@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VEILLE-ILI - veille informationnelle</title>
-    <link rel="stylesheet" href="./styles.css?v=20261208c" />
+    <link rel="stylesheet" href="./styles.css?v=20261214a" />
   </head>
   <body data-mode="teacher">
     <header class="topbar">
@@ -114,7 +114,11 @@
         </div>
         <div class="compose-grid">
           <label>Compte
-            <select id="composeActorSelect"></select>
+            <select id="composeActorSelect" aria-describedby="composeActorTone"></select>
+            <span id="composeActorPreview" class="compose-actor-preview" hidden>
+              <img alt="" width="34" height="34" />
+              <small id="composeActorTone" class="helper" aria-live="polite" hidden></small>
+            </span>
           </label>
         </div>
         <div class="compose-copy">
@@ -124,8 +128,7 @@
           <div class="compose-output">
             <label>Langue de publication
               <select id="composeLanguage">
-                <option value="" selected>Langue du compte par défaut</option>
-                <option value="fr">Français</option>
+                <option value="fr" selected>Français</option>
                 <option value="ar">Arabe</option>
                 <option value="en">Anglais</option>
                 <option value="ru">Russe</option>
@@ -144,6 +147,7 @@
                 <span id="composeTranslationStatus" class="helper" role="status"></span>
                 <button type="button" id="composeTranslate" class="text-button" hidden>Traduire</button>
               </div>
+              <label class="compose-share-check"><input id="composeShareTranslation" type="checkbox" checked /> Partager la version française avec les élèves</label>
             </div>
           </div>
         </div>
@@ -237,6 +241,7 @@
     <script src="./m4-orvale-threads.js?v=20261209a"></script>
     <script src="./m4-orvale-reportage.js?v=20261209b"></script>
     <script src="./mission-ormuz.js?v=20261210f"></script>
-    <script src="./app.js?v=20261210f"></script>
+    <script src="./adversary-profiles.js?v=20261214a"></script>
+    <script src="./app.js?v=20261214a"></script>
   </body>
 </html>
