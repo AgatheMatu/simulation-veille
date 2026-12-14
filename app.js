@@ -34544,6 +34544,11 @@ for (const scenario of builtInScenarios) {
   const opposition = window.adversaryProfiles?.[scenario.id] || [];
   scenario.actors.push(...opposition);
   for (const actor of opposition) avatarAssets[actor.avatar] = actor.avatarArtwork || `./assets/avatars/${actor.avatar}`;
+  const incidentReserve = window.incidentAirReserve?.[scenario.id] || [];
+  if (incidentReserve.length) {
+    scenario.mediaLabels.push(...incidentReserve);
+    for (const media of incidentReserve) evidenceAssets[media.asset] = `./assets/evidence/${media.asset}`;
+  }
 }
 for (let index = 127; index <= 136; index += 1) {
   const asset = `deir-ez-zor-convoi-francais_${index}.jpg`;
@@ -38653,7 +38658,7 @@ function createRefreshBatch({ reloadNews = true, scrollToTop = true } = {}) {
 
 function refreshFeedManually() {
   createRefreshBatch();
-  void replaySharedMessages();
+  void replaySharedMessages({ userRequested: true });
 }
 
 function refreshLiveTimes() {
@@ -40058,9 +40063,8 @@ function simulationMetaPayload() {
 }
 
 function applySimulationMeta(meta = {}) {
-  const nextStatus = ["waiting", "running", "paused", "ended"].includes(meta.simulationStatus)
-    ? meta.simulationStatus
-    : "waiting";
+  const nextStatus = meta.simulationStatus;
+  if (!["waiting", "running", "paused", "ended"].includes(nextStatus)) return false;
   const nextBase = Math.max(0, Number(meta.simulationBaseSeconds) || 0);
   const nextBaseAt = Date.parse(meta.simulationBaseAt || meta.updatedAt || new Date().toISOString());
   const nextSpeed = Math.max(0.25, Math.min(10, Number(meta.simulationSpeed) || 1));
@@ -40080,6 +40084,7 @@ function applySimulationMeta(meta = {}) {
     simulationClock.lastRenderedMinute = -1;
     updateSimulationUi(true);
   }
+  return true;
 }
 
 function timelineIsActive() {
@@ -40111,23 +40116,33 @@ function simulationVisiblePosts(posts) {
 
 function updateSimulationUi(forceRender = false) {
   const seconds = simulationElapsedSeconds();
-  if (hasSinglePhase() && simulationClock.status === "running" && seconds >= phaseBounds(1).end) {
+  const phaseEnded = seconds >= phaseBounds(simulationClock.phase).end;
+  if (simulationClock.status === "running" && phaseEnded) {
     simulationClock.status = "ended";
     simulationClock.baseSeconds = seconds;
   }
   const clockLabel = formatSimulationClock(seconds);
+  const awaitingSecondPhase = simulationClock.status === "ended" && phaseEnded && !hasSinglePhase() && simulationClock.phase === 1;
   if (els.simulationClock) els.simulationClock.textContent = clockLabel;
+  if (els.simulationSpeed && els.simulationSpeed.value !== String(simulationClock.speed)) {
+    els.simulationSpeed.value = String(simulationClock.speed);
+  }
   if (els.simulationStatus) {
     els.simulationStatus.textContent = {
       waiting: "En attente de lancement",
       running: "Simulation en cours",
       paused: "Simulation en pause",
-      ended: "Simulation terminée"
+      ended: awaitingSecondPhase ? "Temps 1 terminé · Temps 2 à lancer" : "Simulation terminée"
     }[simulationClock.status] || "En attente";
   }
-  if (els.liveClassStatus?.dataset.kind === "connected" && timelineIsActive()) {
+  const connection = els.liveClassStatus?.dataset.kind;
+  if (connection && connection !== "waiting" && timelineIsActive()) {
     const text = els.liveClassStatus.querySelector("strong");
-    if (text) text.textContent = simulationClock.status === "waiting" ? "En attente du lancement" : clockLabel;
+    if (text && simulationClock.startedOnce) {
+      text.textContent = awaitingSecondPhase ? "Temps 1 terminé" : clockLabel;
+    } else if (text && connection === "connected") {
+      text.textContent = "En attente du lancement";
+    }
   }
   const minute = Math.floor(seconds / 60);
   if (forceRender || minute !== simulationClock.lastRenderedMinute) {
@@ -40142,6 +40157,7 @@ function startSimulationTimer() {
   simulationClock.timer = window.setInterval(() => {
     updateSimulationUi(false);
     if (Date.now() >= sidebarNewsExpiresAt) renderSidebarNews();
+    recoverSharedStudentFeed();
   }, 1000);
   updateSimulationUi(true);
 }
@@ -40186,7 +40202,8 @@ async function resumeSimulation() {
 async function adjustSimulation(minutes) {
   const { start, end } = phaseBounds(simulationClock.phase);
   const next = Math.min(end, Math.max(start, simulationElapsedSeconds() + Number(minutes) * 60));
-  setSimulationPosition(simulationClock.status === "waiting" ? "paused" : simulationClock.status, next);
+  const canResume = simulationClock.status === "waiting" || (simulationClock.status === "ended" && next < end);
+  setSimulationPosition(canResume ? "paused" : simulationClock.status, next);
   await syncSimulationMeta();
 }
 
@@ -40538,7 +40555,7 @@ async function prepareSharedPostPayload(payload) {
 
 function resetSharedReplay() {
   liveSync.seenMessageIds.clear();
-  liveSync.sharedReplay = { since: "12h", nextAt: 0, pending: false, metaAt: 0, meta: null, postTimes: new Map() };
+  liveSync.sharedReplay = { since: "12h", nextAt: 0, pending: false, streamAt: 0, metaAt: 0, meta: null, postTimes: new Map() };
 }
 
 function studentHistoryKey() {
@@ -40598,12 +40615,13 @@ function applySharedEvent(envelope, messageId = "") {
   const sentAt = Date.parse(envelope.sentAt) || 0;
   const replay = liveSync.sharedReplay;
   if (envelope.type === "meta") {
-    if (envelope.payload?.scenarioId && envelope.payload.scenarioId !== state.scenario?.id) return;
-    if (sentAt && replay.metaAt > sentAt) return;
-    replay.metaAt = Math.max(replay.metaAt, sentAt);
     const meta = envelope.payload || {};
+    if (meta.scenarioId && meta.scenarioId !== state.scenario?.id) return;
+    const updatedAt = Date.parse(meta.updatedAt || "") || sentAt;
+    if (updatedAt && replay.metaAt > updatedAt) return;
+    if (!applySimulationMeta(meta)) return;
+    replay.metaAt = Math.max(replay.metaAt, updatedAt);
     replay.meta = meta;
-    applySimulationMeta(meta);
     if (isStandingFeed(liveSync.room)) setLiveStatus("connected", standingFeedStatus());
     else if (meta.active === false) setLiveStatus("waiting", "Séance terminée");
     else setLiveStatus("connected", `Direct · ${formatSimulationClock()}`);
@@ -40639,29 +40657,41 @@ async function applyRelayMessage(line) {
   }
 }
 
-async function replaySharedMessages({ reconnect = false } = {}) {
+async function replaySharedMessages({ reconnect = false, userRequested = false } = {}) {
   if (!liveSync.enabled || liveSync.mode !== "shared" || !liveSync.room) return;
   const room = liveSync.room;
   const replay = liveSync.sharedReplay;
-  if (replay.pending || Date.now() < replay.nextAt) return;
+  const now = Date.now();
+  if (replay.pending || now < (userRequested ? replay.retryAt || 0 : replay.nextAt)) return;
   replay.pending = true;
-  replay.nextAt = Date.now() + (reconnect ? 30000 : 8000);
+  replay.nextAt = now + (reconnect ? 18000 + Math.floor(Math.random() * 10000) : 8000);
   try {
     const response = await fetch(`${SHARED_LIVE_SERVER}/${sharedTopicName(room)}/json?poll=1&since=${encodeURIComponent(replay.since)}`, {
       cache: "no-store",
       signal: AbortSignal.timeout(12000)
     });
-    if (!response.ok) return;
+    if (!response.ok) {
+      if (response.status === 429) replay.retryAt = replay.nextAt = Date.now() + 60000;
+      return;
+    }
     const text = await response.text();
     if (!liveSync.enabled || liveSync.room !== room || liveSync.sharedReplay !== replay) return;
     for (const line of text.split("\n")) {
       if (line.trim()) replay.since = await applyRelayMessage(line) || replay.since;
     }
+    if (!isTeacherPage()) setLiveStatus("connected", standingFeedStatus());
   } catch (error) {
     // The live connection can still recover on its next retry.
   } finally {
     replay.pending = false;
   }
+}
+
+function recoverSharedStudentFeed() {
+  if (isTeacherPage() || !liveSync.enabled || liveSync.mode !== "shared" || !liveSync.room) return;
+  const streamHealthy = liveSync.eventSource?.readyState === 1
+    && Date.now() - (liveSync.sharedReplay.streamAt || 0) < 90000;
+  if (!streamHealthy) void replaySharedMessages({ reconnect: true });
 }
 
 function connectSharedStream() {
@@ -40674,8 +40704,19 @@ function connectSharedStream() {
   if (liveSync.eventSource) liveSync.eventSource.close();
   const source = new EventSource(`${SHARED_LIVE_SERVER}/${sharedTopicName()}/sse?since=12h`);
   liveSync.eventSource = source;
-  source.onopen = () => setLiveStatus("connected", isStandingFeed(liveSync.room) ? standingFeedStatus() : `Direct · ${formatSimulationClock()}`);
-  source.onmessage = (event) => { void applyRelayMessage(event.data); };
+  const markActivity = () => {
+    if (liveSync.eventSource === source) liveSync.sharedReplay.streamAt = Date.now();
+  };
+  source.addEventListener("keepalive", markActivity);
+  source.onopen = () => {
+    markActivity();
+    setLiveStatus("connected", isStandingFeed(liveSync.room) ? standingFeedStatus() : `Direct · ${formatSimulationClock()}`);
+  };
+  source.onmessage = (event) => {
+    if (liveSync.eventSource !== source) return;
+    markActivity();
+    void applyRelayMessage(event.data);
+  };
   source.onerror = () => {
     if (liveSync.eventSource !== source) return;
     setLiveStatus("connecting", "Reconnexion au direct…");
@@ -41091,6 +41132,8 @@ function initializeLiveSync() {
     void prepareTeacherFeed();
   } else if (timelineIsActive() && !studentSessionCodeFromLocation()) {
     setLiveStatus("waiting", "En attente du lien enseignant");
+  } else if (!studentSessionCodeFromLocation()) {
+    setLiveStatus("waiting", "Hors séance en direct");
   }
   startSimulationTimer();
 }
@@ -41256,7 +41299,7 @@ function composeMediaOptions(scenario) {
   const seen = new Set();
   return (scenario?.mediaLabels || []).filter((media) => {
     if (!media.asset || !evidenceAssets[media.asset] || seen.has(media.asset)) return false;
-    if (redland && (!(redlandCoreBank.has(media.asset) || extraAssets.has(media.asset))
+    if (redland && (!(redlandCoreBank.has(media.asset) || extraAssets.has(media.asset) || media.exerciseType === "airIncident")
         || media.daily || media.group === "Actualité quotidienne")) return false;
     seen.add(media.asset);
     return true;
@@ -41454,7 +41497,7 @@ function renderComposeActorTone() {
   const actor = selectedComposeActor();
   const tone = actor?.composeTone;
   note.hidden = !tone;
-  note.textContent = tone || "";
+  note.textContent = tone ? [actor.composeRole, tone].filter(Boolean).join(" · ") : "";
   const preview = document.querySelector("#composeActorPreview");
   if (preview) {
     preview.hidden = !tone;
@@ -41478,7 +41521,10 @@ function openPostComposer() {
   actorGroups.delete("Autres comptes");
   if (otherActors) actorGroups.set("Autres comptes", otherActors);
   els.composeActorSelect.innerHTML = [...actorGroups].map(([group, entries]) => `<optgroup label="${escapeHtml(group)}">
-    ${entries.map((actor) => `<option value="${escapeHtml(actor.handle)}">${escapeHtml(actor.name)} · ${escapeHtml(actor.handle)}</option>`).join("")}
+    ${entries.map((actor) => {
+      const label = [actor.composeRole, actor.name, actor.handle].filter(Boolean).join(" · ");
+      return `<option value="${escapeHtml(actor.handle)}">${escapeHtml(label)}</option>`;
+    }).join("")}
   </optgroup>`).join("");
   if (actors.length) els.composeActorSelect.value = actors[0].handle;
   renderComposeActorTone();
@@ -41509,6 +41555,11 @@ function setComposeDeliveryMode() {
     ? (isStandingFeed(liveSync.room) ? standingFeedStatus() : "Diffusion en direct") : "Fil non connecté";
   if (els.publishComposePost && !els.publishComposePost.disabled) {
     els.publishComposePost.textContent = liveSync.enabled ? "Publier dans le fil élève" : "Publier dans le fil local";
+  }
+  const studentLink = document.querySelector("#composeStudentLink");
+  if (studentLink) {
+    studentLink.hidden = !liveSync.enabled || liveSync.mode !== "shared";
+    if (!studentLink.hidden) studentLink.href = buildStudentLiveUrl();
   }
 }
 
@@ -41548,6 +41599,9 @@ function selectComposeDraft(actor, language, media, random, previousContent = ""
     const previousFrench = els.composeText?.value || previousContent;
     const alternatives = actor.composeDrafts.filter((draft) => draft !== previousFrench);
     return { language: "fr", content: pick(alternatives.length ? alternatives : actor.composeDrafts, random) };
+  }
+  if (media?.exerciseType === "airIncident" && media.feedText?.normal?.length) {
+    return { language: "fr", content: pick(media.feedText.normal, random) };
   }
   if (usesStagedMedia(scenario)) {
     const minute = simulationElapsedSeconds() / 60;
