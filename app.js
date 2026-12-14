@@ -40117,7 +40117,7 @@ function simulationVisiblePosts(posts) {
 function updateSimulationUi(forceRender = false) {
   const seconds = simulationElapsedSeconds();
   const phaseEnded = seconds >= phaseBounds(simulationClock.phase).end;
-  if (simulationClock.status === "running" && phaseEnded) {
+  if (phaseEnded && ["running", "paused"].includes(simulationClock.status)) {
     simulationClock.status = "ended";
     simulationClock.baseSeconds = seconds;
   }
